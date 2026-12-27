@@ -9,6 +9,9 @@ try {
   await mkdir(".build", {recursive:true})
   const page = await browser.newPage()
   page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === "error" && message.location().url.startsWith("https://cleanslice.github.io/bloodshad/")) errors.push(message.text())
+  })
   const wasm = page.waitForResponse(res => res.url().endsWith("/site.wasm") && res.ok())
   await page.goto("https://bloodshad.org/", { waitUntil:"domcontentloaded" })
   const icon = await page.locator('head link[rel="icon"]').first().getAttribute("href")
@@ -76,6 +79,11 @@ try {
     await chartPicker(root.locator("#demo-dashboard"), "Bar")
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
   }
+  await root.locator("#search").fill("Command Dialog")
+  await root.locator("[data-bs-open=find-action]").click()
+  await root.locator("#find-option:focus").waitFor()
+  await page.keyboard.press("Escape")
+  await root.locator("#find-action").waitFor({state:"hidden"})
   assert.deepEqual(errors, [])
   console.log("OK – bloodshad.org PNG icon, both frames, Wasm, installation tabs, benefits, scrolling, search, live snippets and charts at seven widths")
 } finally {

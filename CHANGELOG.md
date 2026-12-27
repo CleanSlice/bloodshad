@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Command Dialog now places the search field first so opening the dialog focuses it without requesting autofocus when an embedded page loads.
+
 ## Website updates
 
 - Added a home page with copyable package and CLI commands, six links to working examples and guides, and a direct [Playground link](https://cleanslice.github.io/bloodshad/#playground).

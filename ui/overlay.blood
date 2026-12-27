@@ -10,7 +10,7 @@ pub struct Modal {
     pub close_label: str = "Close"
 }
 
-priv fn overlay(trigger: html.Html, opts: Modal, children: html.Html, kind: Surface) -> html.Html {
+priv fn overlay(trigger: html.Html, opts: Modal, children: html.Html, kind: Surface, close_last: bool = false) -> html.Html {
     let slot = match kind {
         .Dialog => "dialog",
         .Sheet => "sheet",
@@ -24,13 +24,13 @@ priv fn overlay(trigger: html.Html, opts: Modal, children: html.Html, kind: Surf
         variant: .Outline
         attrs: html.Attrs.new().set("data-bs-open", id).set("aria-haspopup", "dialog").set("aria-controls", id)
     })
+    let close = html"<button type=\"button\" data-bs-close aria-label=\"${opts.close_label}\" class=\"bs-close\">×</button>"
+    let heading = html"<h3 id=\"$id-title\">${opts.title}</h3><p id=\"$id-desc\">${opts.description}</p>"
+    let body = if close_last { html"$heading$children$close" } else { html"$close$heading$children" }
     html"""
         $open
         <dialog data-slot="$slot" closedby="$closed" id="$id" role="$role" aria-labelledby="$id-title" aria-describedby="$id-desc">
-          <button type="button" data-bs-close aria-label="${opts.close_label}" class="bs-close">×</button>
-          <h3 id="$id-title">${opts.title}</h3>
-          <p id="$id-desc">${opts.description}</p>
-          $children
+          $body
         </dialog>
         """
 }

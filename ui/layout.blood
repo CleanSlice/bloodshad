@@ -66,7 +66,18 @@ pub fn menubar(title: str, menus: html.Html) -> html.Html {
 }
 
 pub fn command_dialog(trigger: html.Html, opts: Modal, search: Picker, items: [Item]) -> html.Html {
-    dialog(trigger, opts, command(search,items,true))
+    // showModal focuses the first control. An embedded page can block autofocus at load.
+    let field = picker(search, items, .Command, .FirstInDialog)
+    overlay(trigger, opts, field, .Dialog, true)
+}
+
+test "command dialog focuses search on open without requesting focus on page load" {
+    let opts = Modal { id: "find", title: "Actions", description: "Choose an action" }
+    let field = Picker { id: "query", label: "Search", placeholder: "Find an action" }
+    let markup = command_dialog(html"Open",opts,field,[]).as_str()
+    assert !markup.contains("autofocus")
+    assert markup.contains("data-state=\"modal\"")
+    assert (markup.find("role=\"combobox\"") ?? markup.len()) < (markup.find("data-bs-close") ?? 0)
 }
 
 pub fn responsive_dialog(trigger: html.Html, opts: Modal, content: html.Html) -> html.Html {

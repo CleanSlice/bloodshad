@@ -11,7 +11,10 @@ pub struct Picker {
 @derive(Copy)
 priv enum Mode { Select, Search, Command }
 
-priv fn picker(opts: Picker, items: [Item], mode: Mode, modal: bool = false) -> html.Html {
+@derive(Copy)
+priv enum Placement { Inline, Modal, FirstInDialog }
+
+priv fn picker(opts: Picker, items: [Item], mode: Mode, placement: Placement = .Inline) -> html.Html {
     let slot = match mode {
         .Select => "select",
         .Search => "combobox",
@@ -31,7 +34,7 @@ priv fn picker(opts: Picker, items: [Item], mode: Mode, modal: bool = false) -> 
         options.push(html"<li role=\"option\" data-bs-item data-click=\"choose\" data-mousedown=\"choose\" id=\"$id-option-$i\" data-value=\"${item.value}\" aria-disabled=\"${item.disabled}\" aria-selected=\"$selected\">${item.text}</li>")
     }
     let inline = mode is .Command
-    let attrs = html.Attrs.new().flag("autofocus", modal).set("data-click", "pick").set("data-keydown", "pick").set("data-input", "pick").set("data-focusout", "pick").set("role", "combobox").set("aria-label", opts.label).set("id", id).set("aria-controls", "$id-list")
+    let attrs = html.Attrs.new().flag("autofocus", placement is .Modal).set("data-click", "pick").set("data-keydown", "pick").set("data-input", "pick").set("data-focusout", "pick").set("role", "combobox").set("aria-label", opts.label).set("id", id).set("aria-controls", "$id-list")
     let field = if mode is .Select {
         let text = if label.is_empty() { opts.placeholder.clone() } else { label.clone() }
         html"<button type=\"button\" aria-expanded=\"false\" $attrs><span>$text</span>${icon("chevrons-up-down")}</button>"
@@ -39,7 +42,7 @@ priv fn picker(opts: Picker, items: [Item], mode: Mode, modal: bool = false) -> 
         let lens = icon("search")
         html"<div class=\"bs-query\">$lens<input $attrs aria-expanded=\"$inline\" aria-autocomplete=\"list\" placeholder=\"${opts.placeholder}\" value=\"$label\" autocomplete=\"off\"></div>"
     }
-    let state = if modal { "modal" } else { "inline" }
+    let state = if placement is .Inline { "inline" } else { "modal" }
     let visibility = html.Attrs.new().flag("hidden", !inline)
     let empty = html.Attrs.new().flag("hidden", items.len() > 0)
     html"""
@@ -63,7 +66,7 @@ pub fn combobox(opts: Picker, items: [Item]) -> html.Html {
 }
 
 pub fn command(opts: Picker, items: [Item], modal: bool = false) -> html.Html {
-    picker(opts, items, .Command, modal)
+    picker(opts, items, .Command, if modal { .Modal } else { .Inline })
 }
 
 test "pickers preserve selected values and ignore disabled choices" {
