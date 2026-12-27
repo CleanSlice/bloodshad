@@ -11,3 +11,7 @@
 ## Continued parity
 
 A port needs a working user flow and tests for its contract. Track missing capabilities in the inventory. Prioritize keyboard and screen-reader coverage of composites, variable-size virtual lists, nested selection and motion, followed by the newer content and messaging components. Recheck both catalogues at each release.
+
+## Animation
+
+See the [Inspira UI inventory and implementation sequence](MOTION.md). Ship motion as optional enhancements over the shadcn foundation. Start with controls and type, then cards, diagrams, backgrounds and GPU scenes. Preserve the same typed API and reduced-motion fallback throughout.
