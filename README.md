@@ -1,26 +1,26 @@
-# [![Bloodshad](brand/readme.svg)](https://cleanslice.github.io/bloodshad/)
+# [![Bloodshad](brand/readme.svg)](https://bloodshad.org/)
 
-[**Explore the components**](https://cleanslice.github.io/bloodshad/) · [Porting plan](docs/PORTING.md) · [Blood](https://github.com/anomalyco/blood)
+[**Explore the components**](https://cleanslice.github.io/bloodshad/#components) · [Documentation](https://cleanslice.github.io/bloodshad/#docs) · [Live examples](https://cleanslice.github.io/bloodshad/#examples) · [Coverage](docs/COMPONENTS.md) · [Blood](https://github.com/anomalyco/blood)
 
-42 shadcn-style web components in Blood. Try a preview, open its code with the `</>` button and copy the Blood expression. Search with `⌘ K`, `Ctrl K` or `/`. The [Tabs example](https://cleanslice.github.io/bloodshad/#component/tabs) is a good starting point for keyboard interaction.
+Build web interfaces in Blood. The [site](https://bloodshad.org/) has 96 documented examples, including component families, chart variants and application patterns. Try a preview, open its code with the `</>` button and copy the Blood expression. Search with `⌘ K`, `Ctrl K` or `/`. The [Tabs example](https://cleanslice.github.io/bloodshad/#component/tabs) is a good starting point for keyboard interaction.
 
 [![Bloodshad component gallery](docs/gallery.png)](https://cleanslice.github.io/bloodshad/)
 
-Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. Blood compiled to WebAssembly handles selection, keyboard movement, pagination and matching. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
+Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
 
 ## Set up
 
-Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and Clang. Blood is pre-alpha. Use the pinned version when working with these examples. From a new project:
+Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and Clang. Blood is pre-alpha. Use the pinned version when working with these examples. Start with a new project.
 
 ```sh
 blood new demo
 cd demo
 blood toolchain use 0.0.25
 blood pkg add html
-blood pkg add github:CleanSlice/bloodshad@v0.1.0 --path ui --name bloodshad
+blood pkg add github:CleanSlice/bloodshad@v0.2.0 --path ui --name bloodshad
 ```
 
-Replace `main.blood` with this example.
+Use this [tested entry point](docs/quick-start.txt) as `main.blood`. See the [source installer](docs/CLI.md) if you prefer to edit component files in your project.
 
 ```blood
 namespace demo
@@ -35,8 +35,8 @@ pub fn main() fails { std.sys.IoError } {
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.js"></script>
+              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.css">
+              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.js"></script>
             </head>
             <body><main class="bs-stack">$alerts$save</main></body>
             </html>
@@ -55,10 +55,22 @@ blood run > index.html
 
 Serve the file over HTTP. You should see a checked switch and a red button. Press Tab and Space to toggle the switch. For self-hosting, copy `bloodshad.css`, `bloodshad.js` and `bloodshad.wasm` together from the same release. Serve the JS as a module and use `application/wasm` for the binary.
 
+## Learn from the site
+
+- Start with the [application architecture](docs/ARCHITECTURE.md), [theming](docs/THEMING.md) and [accessibility notes](docs/ACCESSIBILITY.md).
+- Explore [Dashboard](https://cleanslice.github.io/bloodshad/#examples/dashboard), [Authentication](https://cleanslice.github.io/bloodshad/#examples/authentication), [Settings](https://cleanslice.github.io/bloodshad/#examples/settings), [Data Table](https://cleanslice.github.io/bloodshad/#examples/data-table) and [Tasks](https://cleanslice.github.io/bloodshad/#examples/tasks). The examples use illustrative local data. Authentication demonstrates validation only. No messages or payments are sent.
+- Copy a [block](https://cleanslice.github.io/bloodshad/#blocks) or choose a [palette and radius](https://cleanslice.github.io/bloodshad/#themes). Permanent links open the application directly on GitHub Pages. The custom domain embeds this application in Bonsite.
+- Review the [porting notes](docs/PORTING.md), [roadmap](docs/ROADMAP.md), [animation inventory](docs/MOTION.md) and [changes](CHANGELOG.md).
+
 ## Component API
 
 | Family | Public functions |
 | --- | --- |
+| [Application layouts](ui/layout.blood) | `sidebar`, `navigation_menu`, `hover_card`, `item`, `menubar`, `context_menu`, `carousel`, `aspect_ratio`, `resizable`, `direction`, `typography`, `command_dialog`, `responsive_dialog` |
+| [Trees](ui/tree.blood) | `tree_view`, `nested_navigation`, `nested_dropdown_menu`, `breadcrumb_collapsing` |
+| [Controls](ui/controls.blood) and [composites](ui/fields.blood) | `form`, `password_input`, `input_otp`, `pin_input`, `multi_select`, `tags_input`, `file_upload`, `file_drop`, `number_field`, `stepper`, `color_picker`, `date_picker`, `date_range_picker`, `time_picker`, `range_calendar` |
+| [Calendar](ui/calendar.blood), [data](ui/data.blood) and [charts](ui/charts.blood) | `calendar`, `data_table`, `chart`, `area_chart`, `bar_chart`, `line_chart`, `pie_chart`, `radar_chart`, `radial_chart`, `chart_legend`, `chart_tooltip` |
+| [Conversation](ui/conversation.blood), [lists](ui/virtual.blood) and [notifications](ui/notifications.blood) | `attachment`, `bubble`, `marker`, `message`, `code_block`, `trace`, `questionnaire`, `virtual_scroll`, `message_scroller`, `sonner`, `rich_notifications` |
 | [Actions](ui/actions.blood) and [groups](ui/navigation.blood) | `button`, `button_group`, `toggle`, `toggle_group` |
 | [Forms](ui/form.blood) | `input`, `input_group`, `label`, `field`, `textarea`, `checkbox`, `switch`, `radio_group`, `native_select`, `slider` |
 | [Pickers](ui/picker.blood) | `select`, `combobox`, `command` |
@@ -93,7 +105,9 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Keep the gallery server running for the browser suite. `make verify` runs Blood tests, checks, lint, native and WebAssembly builds and Node tests against the generated files. The browser suite opens every example, checks navigation, focus, clipboard, selection and filtering, measures five viewport widths in both themes and runs targeted axe-core checks. Use `CHANNEL=chrome` for Chrome or `GALLERY_URL=https://cleanslice.github.io/bloodshad/` to check the published site.
+Keep the gallery server running for the browser suite. `make verify` runs Blood tests, checks, lint, native and WebAssembly builds and Node tests against the generated files. The browser suite opens every example, checks navigation, focus, clipboard, selection and filtering, measures seven viewport widths in both themes and runs targeted axe-core checks. Use `CHANNEL=chrome` for Chrome or `GALLERY_URL=https://cleanslice.github.io/bloodshad/` to check the published site.
+
+Use `make cli && sh tests/cli.sh` for per-family installations. Run `node tests/consumer.js --source` to compile all copied examples and blocks using editable sources. Omit `--source` to check the released Git tag. See [Contributing](docs/CONTRIBUTING.md) for the release checks.
 
 ## Scope and credits
 

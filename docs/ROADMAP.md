@@ -1,6 +1,6 @@
 # Roadmap
 
-## First application release
+## Shipped in 0.2.0
 
 1. Preserve the published 0.1.0 client. Build an independent Blood wordmark and a one-page host for the gallery.
 2. Replace JavaScript component and gallery state with a typed Blood event loop targeting the DOM. Keep native form controls, dialogs, disclosure and top-layer popovers.
@@ -8,9 +8,20 @@
 4. Port navigation, form controls and layout first, then data, time and chart patterns. Check each port against the [inventory](COMPONENTS.md).
 5. Exercise the release as a separate consumer, including keyboard and responsive browser checks. Keep source installation and packaged installation interoperable.
 
+The source installer copies component families from a local checkout. The browser suite checks all 96 component pages, including chart variants. [Five applications](https://cleanslice.github.io/bloodshad/#examples) exercise the same API.
+
+## Next release
+
+- Extend calendar keyboard traversal and localized input. Add async, grouped and multi-value composite pickers.
+- Support variable-height rows, accessible row actions, typed column formatters and server-driven pagination.
+- Add multiple chart series, axes and number formatting. Keep nonvisual value access.
+- Review nested focus, long menus, draggable sheets and custom positioning across Chromium, WebKit and Firefox.
+- Explore native hosting of the app assets on Bonsite with per-route metadata. Preserve current direct Pages URLs.
+- Improve the source installer for established workspaces and local client rebuilds.
+
 ## Continued parity
 
-A port needs a working user flow and tests for its contract. Track missing capabilities in the inventory. Prioritize keyboard and screen-reader coverage of composites, variable-size virtual lists, nested selection and motion, followed by the newer content and messaging components. Recheck both catalogues at each release.
+A port needs a working user flow and tests for its contract. Track missing capabilities in the inventory. Prioritize keyboard and screen-reader coverage of composites, variable-size virtual lists, nested selection and motion, followed by richer content and messaging components. Recheck both catalogues at each release.
 
 ## Animation
 

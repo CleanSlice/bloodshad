@@ -14,7 +14,7 @@ Build a reusable Blood library for the web and a static, interactive gallery bui
 | Overlays | Reka portal and focus management | [Radix dialog primitives](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx) | Use dialog and popover in the browser top layer. Test focus, Escape, dismissal and return. |
 | Distribution | [Vue source registry](https://www.shadcn-vue.com/docs/introduction) | [Open code](https://ui.shadcn.com/docs) | Versioned Git package, readable sources and copyable examples compiled in the gallery. |
 
-The shared baseline across the eight app and admin surfaces reviewed is small. Buttons, fields, cards, menus and overlays recur. Some use slate and others neutral. Use neutral surfaces, a red accent, an interchangeable primary token and an explicit dark theme. Retain default, secondary, outline, ghost, destructive and link actions and compact icon sizes.
+The application and admin surfaces reviewed shared a small set of interface patterns. Buttons, fields, cards, menus and overlays recur. Some use slate and others neutral. Use neutral surfaces, a red accent, an interchangeable primary token and an explicit dark theme. Retain default, secondary, outline, ghost, destructive and link actions and compact icon sizes.
 
 ## Implementation sequence
 
@@ -23,11 +23,16 @@ The shared baseline across the eight app and admin surfaces reviewed is small. B
 3. Implement disclosure, tabs, navigation, menus, dialogs and sheets. Use a small DOM adapter for events, focus and browser APIs. Test state transitions both inside Blood and in compiled WebAssembly.
 4. Generate the catalogue and code samples from the very same Blood examples. Add category filtering, keyboard search, grid/list layouts, per-component links, source copying, installation instructions and theme switching.
 5. Check actual generated HTML, keyboard and pointer interaction, small and wide viewports and light and dark themes. Publish the verified static build to GitHub Pages. Test installation from a separate consumer.
-6. Extend coverage in later releases for complex composites such as a virtualised lists, multi-select combobox, calendar, sortable data table and application sidebar. Each needs its own accessibility and interaction tests before inclusion.
+6. Build application examples with ordinary exports. Use the same state transitions and scoped effects for tables, fixed-height virtual lists, chart labels and controls.
+7. Follow the [coverage table](COMPONENTS.md) for contract gaps. Prioritize keyboard date navigation, grouped search, composable columns and overlay positioning. Track the optional [animation layer](MOTION.md) independently.
+
+## Patterns from application work
+
+A password field with an accessible visibility button, multiple files with a keyboard alternative, empty tables, toolbar actions, status badges, date filters and confirmation dialogs all recur across projects. The public examples combine these controls with synthetic data. Keep backend contracts, organization-specific copy and business rules within the application.
 
 ## Acceptance criteria for each port
 
 - A public Blood function, a working example, keyboard access where interactive, and a documented path to its source.
 - A single implementation used by both the gallery and library consumers.
 - Dynamic text and attributes are escaped. IDs refer to the correct instance. Native form semantics are preserved.
-- No Vue, React, Reka, Radix or external script loading in the browser.
+- No Vue, React, Reka, Radix or other JavaScript framework dependency in the browser.

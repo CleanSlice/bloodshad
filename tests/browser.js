@@ -14,6 +14,7 @@ const page = await context.newPage()
 page.setDefaultTimeout(5000)
 const errors = []
 page.on("pageerror", e => errors.push(String(e)))
+page.on("console", message => { if (message.type() === "error") errors.push(message.text()) })
 page.on("response", res => { if (!res.ok() && res.status() !== 304) errors.push(res.url() + " " + res.status()) })
 const get = s => page.locator(s)
 const click = s => get(s).click()

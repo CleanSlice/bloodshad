@@ -1,0 +1,37 @@
+# How Bloodshad works
+
+The application has two compilation targets. A native Blood program writes the first document. A Blood WebAssembly module handles interaction and renders changed regions. Both call the same public package. The browser loads one small ES module and one Wasm file.
+
+## Follow a request
+
+1. [gallery/main.blood](../gallery/main.blood) reads the example functions, package signatures, block definitions and Quick Start. [gallery/page.blood](../gallery/page.blood) calls the catalogue to build HTML. Blood templates escape interpolated text and keep typed `html.Html` children as markup. The build also writes the dotted SVG artwork, source installer index and hosting fragment.
+2. The [adapter](../runtime/bloodshad.js) reads the optional `bloodshad-module` meta tag. A consumer uses `bloodshad.wasm` by default. The documentation selects `site.wasm`. Each module exports `bs_event` and its own linear memory. See [runtime/main.blood](../runtime/main.blood) and [gallery/controller.blood](../gallery/controller.blood).
+3. Delegated DOM events identify actions such as `data-input="search"`. The adapter collects a snapshot of the event, nearest `data-bs-root`, scoped children, form fields on submission, and the opaque previous app state. A hash change delivers a route event. Mount actions run at startup.
+4. Blood decodes an [Event](../ui/protocol.blood). [bloodshad.update](../ui/events.blood) handles reusable behavior. The site also routes the event to the gallery model and [example screens](../gallery/demos.blood). A Blood handler computes a list of typed patches. The adapter applies each patch. A new app state is recorded before nested browser events can run.
+5. A tab transition changes selected attributes and focus. A query changes matching cards. An invoice filter redraws only the result table. Native inputs retain their values, cursor positions and validation behavior while neighboring regions change.
+
+## State and composition
+
+Use typed data and immutable inputs at the view boundary. A view returns HTML and can accept other views as children. Native controls own editing, selection and submission by default. The host can initialize values, handle events and render a controlled update. Composite widgets place a serialized model in `data-state` on their own root. Each root owns its child indices, including inside a dialog or table. Supply unique IDs for cross-element references.
+
+Effects address `@self`, `@root`, `@dialog`, indexed items such as `@0`, literal IDs prefixed by `id:`, root-relative selectors prefixed by `>`, or document selectors. Construct selectors from known component identifiers. Use text patches for strings and `Effects.render` with HTML templates for markup. Keep credentials and sensitive records out of serialized state. Client validation helps the user. An application accepting real credentials must validate them on its server.
+
+The global model contains routes, search, category and display preferences. The site persists display preferences and explicit demo settings in browser storage. [Data examples](../gallery/data_demos.blood) and [form examples](../gallery/form_demos.blood) illustrate local models, event actions, validation, filtering and partial updates. Reloading clears transient tasks and table edits.
+
+## Browser boundary
+
+The ABI passes two pointer and length pairs for an input byte slice and a mutable output buffer. JSON is encoded as UTF-8. The returned size is the required number of bytes. The adapter retries with a larger buffer up to 16 MiB and releases allocations in finally blocks. Keep the dispatcher deterministic because a retry can repeat the calculation. The standalone build retains `bs_init`, `bs_step` and `bs_match` for low-level clients.
+
+Blood 0.0.25 supports wasm32 and HTML construction. A standalone Wasm instance has no DOM references. The ES module provides event capture, memory transfer, DOM mutation, pointer capture, focus, top-layer primitives, measurements and placement, timers, browser history via hashes, storage and clipboard access. The component rules, keyboard transitions, search, route selection and view generation live in Blood. Browser tests exercise the actual compiled module.
+
+## Hosting and navigation
+
+GitHub Pages serves the application, static assets and versioned library releases. Direct hashes such as `#component/button` work under the project prefix. The application validates routes against the catalogue and guide list. The custom domain uses a one-page Bonsite host. The importer snapshots external assets, so the [host fragment](../gallery/host.blood) uses an inline document containing a second frame at the Pages origin. Both frames request the full dynamic viewport height. Scrolling occurs inside the app. A component's copy-link action uses its direct Pages URL because the host URL stays unchanged. Clipboard and storage policies can depend on the embedding browser.
+
+## Add a component
+
+1. Add a public renderer and tests to a family in `ui/`. Share lower-level building blocks. Keep the package capability-free.
+2. Add a scoped action to `update` for behavior that needs Blood. Reuse the browser effects wherever possible.
+3. Define one `example_slug` function in [gallery/examples.blood](../gallery/examples.blood). Include the matching name, slug, source family and description in the catalogue. The build extracts the compiled function body for Copy code.
+4. Add per-component notes in [gallery/reference.blood](../gallery/reference.blood), styles in [ui/bloodshad.css](../ui/bloodshad.css), and an installer dependency list for new families. Update the inventory.
+5. Test the packaged component outside the gallery. Follow the [verification sequence](CONTRIBUTING.md).

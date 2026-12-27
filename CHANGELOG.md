@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.2.0 · 2026-12-27
+
+- Moved gallery routing, search, filtering, code mode, preferences and component transitions to Blood compiled to WebAssembly. Consumer applications use the same DOM adapter and a smaller package entry.
+- Expanded the gallery from 42 to 96 documented entries. Added forms, application navigation, calendar ranges, tables, chart variants, virtual lists, conversations and notification queues. See the [contract inventory](docs/COMPONENTS.md) for partial implementations.
+- Added 14 guides, per-component routes, compiled source samples, copyable blocks and five local applications.
+- Added six color schemes, a live theme editor, keyboard and focus handling, new brand assets and a full-height host for the custom domain.
+- Added a Blood CLI for installing editable source families into fresh projects and consumer tests for copied code.
+- Keep stylesheet, JavaScript and Wasm assets on the same version. The new client uses the event ABI. Existing v0.1.0 URLs remain available.
+
+## 0.1.0
+
+Initial release with 42 component examples, a Blood HTML gallery, dark mode, search, source copying and Wasm support.
