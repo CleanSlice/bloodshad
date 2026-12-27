@@ -1,28 +1,62 @@
-/* Dashboard, invoices and the launch checklist share the public theme. */
-.dd-overview, .dd-dashboard, #dd-tasks { container-type: inline-size }
-.dd-overview, .dd-stats, .dd-charts, .dd-tasks, .dd-results, .dd-dashboard {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0,1fr);
-  min-width: 0;
+/* Dashboard, invoices and the launch checklist use the same content grid. */
+.dd-overview, .dd-dashboard, #dd-tasks, .dd-table {
+  container-type:inline-size;
+  min-width:0;
+  font-family:Inter,system-ui,sans-serif;
+  font-size:14px;
 }
-.dd-stats { grid-template-columns: repeat(3, minmax(0,1fr)) }
-.dd-charts { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) }
-.dd-overview [data-slot=card] {
-  position: relative;
-  padding: clamp(14px, 2cqi, 25px);
-  grid-template-columns: minmax(0,1fr);
-  align-content: start;
-  box-shadow: var(--shadow);
+.dd-overview, .dd-stats, .dd-charts, .dd-results {
+  display:grid;
+  gap:32px;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
 }
-.dd-overview h3, .dd-task-detail h3 { font-size: 17px; letter-spacing: -.035em; font-weight: 590 }
-.dd-stats h3 { color: var(--muted-foreground); font: 500 14px/1.4 Geist, sans-serif; letter-spacing: -.015em }
-.dd-amount { display:flex; align-items:center; justify-content:space-between; font-weight:600; letter-spacing:-.05em; font-size:clamp(21px,3.2cqi,34px); font-variant-numeric:tabular-nums }
-.dd-amount svg { font-size: 19px; color: var(--muted-foreground) }
-.dd-charts > [data-slot=card]:first-child { container: revenue / inline-size }
+.dd-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.dd-charts { grid-template-columns:minmax(0,2fr) minmax(318px,1fr); align-items:start }
+.dd-overview [data-slot=card], .dd-task-detail [data-slot=card] {
+  position:relative;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:12px;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.dd-overview h3, .dd-task-detail h3, .dd-table h2, #dd-tasks h2 {
+  margin:0;
+  font-size:16px;
+  line-height:24px;
+  font-weight:600;
+  letter-spacing:-.025em;
+}
+.dd-stats [data-slot=card] {
+  min-height:144px;
+  padding:20px;
+  gap:16px;
+  background:var(--muted);
+  border-radius:calc(var(--radius) + 4px);
+}
+.dd-amount { font-size:32px; line-height:40px; font-weight:500; letter-spacing:-.03em }
+.dd-stats small, .dd-charts [data-slot=card] > header p, .dd-table p {
+  display:block;
+  margin-top:4px;
+  font-size:14px;
+  line-height:20px;
+  font-weight:400;
+  color:var(--muted-foreground);
+}
+
+/* Keep the list below its trigger even when the controls wrap. */
+.dd-charts > [data-slot=card]:first-child { container:revenue / inline-size }
 .dd-chart-controls {
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-  position:absolute; top:16px; right:16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  position:absolute;
+  top:4px;
+  right:0;
 }
 .dd-chart-controls [data-emit=dd-trend] { width:96px }
 .dd-chart-controls [data-emit=dd-period] { width:150px }
@@ -38,77 +72,117 @@
   border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
 }
 @container revenue (max-width:465px) {
-  .dd-chart-controls { position:static; margin-top:6px }
+  .dd-chart-controls { position:static }
   .dd-chart-controls .bs-options { right:auto; left:0 }
+  .dd-graph [data-slot=chart-legend]:has([data-swatch]:nth-child(4)) {
+    display:grid; grid-template-columns:repeat(3,1fr); text-align:center;
+  }
   .dd-chart-controls [data-emit=dd-period] + [data-emit=dd-trend] .bs-options { right:0; left:auto }
 }
-.dd-graph { margin-top: 12px }
-.dd-graph svg { max-height:clamp(236px,37cqi,302px) }
-.dd-graph [data-slot=chart-legend] { max-width:600px; margin-inline:auto }
+.dd-graph { --chart-1:var(--primary) }
+.dd-graph svg { max-height:clamp(214px,40cqi,266px) }
+.dd-graph svg polyline { stroke-width:2; vector-effect:non-scaling-stroke }
+.dd-graph svg polygon { opacity:.06 }
+.dd-graph svg circle[r="3"] { stroke:var(--background); stroke-width:1px }
+.dd-graph [data-slot=chart-legend] { max-width:520px; margin-inline:auto; line-height:20px }
+.dd-graph [data-slot=chart-legend] [data-swatch]::before { display:none }
+.dd-graph [data-slot=chart-legend] b { font-weight:500; font-variant-numeric:tabular-nums }
+
+/* Transactions are buttons with a dialog for the selected customer's history. */
+.dd-charts > [data-slot=card]:last-child { container:transactions / inline-size }
 .dd-customer + .dd-customer { border-top:1px solid var(--border) }
-.dd-customer>[data-bs-open] {
-  width:100%; height:auto; min-height:clamp(62px,5.5cqi,76px); padding:9px 4px;
-  gap:clamp(6px,1cqi,12px); border:0; background:none; box-shadow:none;
-  color:var(--foreground); text-align:left; font-weight:550; white-space:normal;
+.dd-customer > [data-bs-open] {
+  display:grid; grid-template-columns:auto minmax(0,1fr) 76px 58px auto;
+  width:100%; height:auto; min-height:64px; padding:8px 0;
+  gap:8px; border:0; background:none; box-shadow:none;
+  color:var(--foreground); text-align:left; font-weight:500; white-space:normal;
 }
-.dd-customer>[data-bs-open]:is(:hover,:focus-visible) { background:var(--muted) }
-.dd-customer [data-slot=avatar] { width:35px; height:35px; font-size:12px }
-.dd-customer .dd-name { flex:1; min-width:0 }
-.dd-name small { display:block; font-size:12px; font-weight:400; color:var(--muted-foreground); margin-top:3px }
+.dd-customer > [data-bs-open]:is(:hover,:focus-visible) { background:var(--muted) }
+.dd-customer [data-slot=avatar] { width:32px; height:32px; font-size:12px; font-weight:500 }
+.dd-customer .dd-name { min-width:0 }
 .dd-customer svg { color:var(--muted-foreground) }
-.dd-customer b { font-weight:550; letter-spacing:-.02em; white-space:nowrap; font-variant-numeric:tabular-nums }
+.dd-customer b { font-weight:500; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
 .dd-customer [data-slot=item]:last-child { border:0 }
-.dd-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:0 0 20px }
+.dd-status, .dd-task-detail [data-slot=badge] {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:0;
+  color:var(--muted-foreground);
+  background:none;
+  font-size:13px;
+  font-weight:400;
+}
+.dd-status::before, .dd-task-detail [data-slot=badge]::before {
+  content:""; width:7px; height:7px; border-radius:50%; background:#c28932;
+}
+.dd-status[data-paid=true]::before, .dd-task-detail [data-variant=success]::before { background:#429862 }
+@container transactions (max-width:354px) {
+  .dd-customer > [data-bs-open] { grid-template-columns:auto minmax(0,1fr) auto auto; row-gap:0 }
+  .dd-status { grid-column:2; grid-row:2 }
+  .dd-customer > button > :is(span:first-child,b,svg) { grid-row:span 2 }
+}
+
+/* Shared controls and invoice table. */
+.dd-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:0 0 24px }
 .dd-toolbar :is(.bs-row,form) { min-width:0; max-width:100% }
 .dd-toolbar .bs-row { flex-wrap:wrap; justify-content:flex-start; gap:8px }
-.dd-toolbar h2,.dd-table h2 { margin:0; font-size:23px; letter-spacing:-.04em; font-weight:610 }
-.dd-dashboard { grid-template-columns: 166px minmax(0,1fr); gap:24px }
-.dd-dashboard [data-slot=sidebar] { align-self: start }
-.dd-dashboard [data-slot=sidebar] a:first-child { font-weight:570; background:var(--sidebar-accent) }
 .dd-dashboard [data-slot=date-range-picker] { width:min(100%,290px) }
+#dd-date { width:min(100%,375px) }
 #dd-alerts [data-slot=item] { gap:20px }
 #dd-report .dd-table { margin-top:32px }
-.dd-table p { color:var(--muted-foreground); margin:6px 0 18px }
-.dd-table [data-slot=data-table] { padding:clamp(10px,2vw,23px) }
-.dd-table [data-slot=data-table]>.bs-row { justify-content:space-between; flex-wrap:nowrap }
+.dd-table .dd-toolbar { margin-bottom:0 }
+.dd-table .dd-toolbar a { color:var(--muted-foreground); font-size:13px }
+.dd-table .dd-toolbar a:hover { color:var(--foreground); text-decoration:underline }
+.dd-table p { margin-bottom:20px }
+.dd-table [data-slot=data-table] { padding:0; border:none; border-radius:0 }
+.dd-table [data-slot=data-table] > .bs-row { justify-content:space-between; flex-wrap:nowrap }
 .dd-table :is(td,th) { padding:14px 10px; white-space:nowrap; font-size:14px; font-variant-numeric:tabular-nums }
-.dd-table :is(td,th):last-child { text-align:right }
-.dd-table tbody tr:has(input:checked) { background:var(--muted) }
-.dd-table .bs-results .bs-row output { margin-right:auto; padding-inline:10px }
-#dd-search { width: min(100%,310px) }
-.dd-tasks { grid-template-columns: 150px minmax(0,1fr); align-items:start }
-.dd-filters, .dd-task-list { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:5px }
-.dd-filters button { justify-content:space-between }
+.dd-table th { padding-block:8px; font-size:12px; font-weight:400 }
+.dd-table :is(td,th):first-child { padding-inline-start:0; width:56px }
+.dd-table :is(td,th):last-child { padding-inline-end:0; text-align:right }
+.dd-table td[colspan] { text-align:center; color:var(--muted-foreground); padding:32px 0 }
+.dd-table tbody tr:has(input:checked), .dd-table tbody tr:hover { background:var(--muted) }
+.dd-table input[type=checkbox] { accent-color:var(--primary); margin-inline-start:0; width:16px; height:16px }
+.dd-table .bs-results .bs-row output { margin-right:auto; padding-inline:10px; color:var(--muted-foreground) }
+
+/* The task list and detail share one filter bar. */
+#dd-search { width:min(100%,310px) }
+#dd-tasks h2 { margin-bottom:16px }
+.dd-filters { display:flex; flex-wrap:wrap; gap:4px }
+.dd-filters button { padding-inline:11px }
 .dd-filters span, .dd-task-list small { color:var(--muted-foreground); font-weight:400 }
-.dd-results { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:start }
-.dd-results>[data-slot=empty] { grid-column:1/-1 }
-.dd-task-list { border-left:1px solid var(--border); padding-left:16px }
+.dd-results { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:start }
+.dd-results > [data-slot=empty] { grid-column:1/-1 }
+.dd-task-list { display:grid; grid-template-columns:minmax(0,1fr); gap:4px }
 .dd-task-list small { display:block; margin-top:4px; font-size:13px }
 .dd-task-list button { gap:12px; height:auto; min-height:65px; justify-content:start; text-align:left; white-space:normal; padding:10px 12px }
 .dd-task-list button svg { flex:none }
-.dd-tasks button[aria-pressed=true] { background:var(--muted) }
-.dd-task-detail [data-slot=card] { padding:22px; gap:14px }
-.dd-task-detail [data-slot=card-content] p { margin-top:20px; font-size:15px; color:var(--foreground); line-height:1.65 }
-@container (max-width:735px) {
+#dd-tasks button[aria-pressed=true] { background:var(--muted) }
+.dd-task-detail { border-left:1px solid var(--border); padding-left:32px }
+.dd-task-detail [data-slot=card-content] p { margin:20px 0 12px; max-width:60ch; font-size:14px; color:var(--foreground); line-height:1.65 }
+
+@container (max-width:745px) {
   .dd-charts { grid-template-columns:minmax(0,1fr) }
-  .dd-tasks { grid-template-columns:minmax(0,1fr) }
-  .dd-filters { display:flex; flex-wrap:wrap }
-  .dd-filters button { padding-inline:10px }
-  .dd-task-list { border:0; padding:0 }
-  .dd-stats, .dd-charts { gap:10px }
-  .dd-amount svg { display:none }
+  .dd-task-detail { padding-left:16px }
+  .dd-results { gap:16px }
 }
-@container (max-width:580px) {
-  .dd-stats, .dd-results { grid-template-columns:minmax(0,1fr) }
-  .dd-stats [data-slot=card] { display:flex; align-items:center; justify-content:space-between; padding:12px 15px }
+@container (max-width:610px) {
+  .dd-results { grid-template-columns:minmax(0,1fr) }
   .dd-task-list { max-height:225px; overflow:auto }
+  .dd-task-detail { border:0; border-top:1px solid var(--border); padding:20px 0 }
+  #dd-search { width:100% }
 }
-@media (max-width:1000px) {
-  .dd-dashboard { grid-template-columns:minmax(0,1fr) }
-  .dd-dashboard [data-slot=sidebar] nav { flex-flow:row wrap; margin-top:10px }
+@container (max-width:585px) {
+  .dd-stats { grid-template-columns:minmax(0,1fr) }
 }
-@media (max-width:420px) {
+@container (max-width:500px) {
+  .dd-table table { table-layout:fixed }
+  .dd-table :is(td,th) { padding-inline:3px; font-size:12px; white-space:normal; overflow-wrap:anywhere }
+  .dd-table :is(td,th):first-child { width:32px }
+  .dd-table .bs-results th button { width:100%; text-align:inherit; white-space:normal }
+}
+@container (max-width:400px) {
   .dd-toolbar [data-slot=button] { padding-inline:10px; font-size:13px }
   .dd-table .bs-results .bs-row output { order:-1; flex-basis:100%; padding:0 }
 }
-#dd-date { width:min(100%,375px) }

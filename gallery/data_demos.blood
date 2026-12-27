@@ -76,9 +76,20 @@ priv fn trend(rows: [Invoice], mode: str) -> html.Html {
     bloodshad.chart(series)
 }
 
-priv fn metric(title: str, value: str, icon_name: str) -> html.Html {
-    let amount = html"<div class=\"dd-amount\">$value${bloodshad.icon(icon_name)}</div>"
-    bloodshad.card(title,"",amount)
+// Group whole-dollar sample amounts for display. Table rows stay numeric for sorting.
+priv fn usd(value: u32) -> str {
+    let digits = "$value"
+    let amount = r"$"
+    for i in 0..digits.len() {
+        if i > 0 && (digits.len() - i) % 3 == 0 { amount.push(",") }
+        amount.push(digits[i..i+1])
+    }
+    amount
+}
+
+priv fn metric(title: str, value: str, caption: str) -> html.Html {
+    let content = html"<div class=\"dd-amount\">$value</div><small>$caption</small>"
+    bloodshad.card(title,"",content)
 }
 
 @derive(std.Json)
@@ -97,10 +108,14 @@ priv fn statistics(rows: [Invoice]) -> html.Html {
             received += row.amount
         } else { pending += row.amount }
     }
+    let open = rows.len() - settled
+    let percent = (settled * 100 + rows.len() / 2) / std.num.max(1,rows.len())
+    let payments = if settled == 1 { "1 payment" } else { "$settled payments" }
+    let due = if open == 1 { "1 unpaid invoice" } else { "$open unpaid invoices" }
     html"""
-        ${metric("Revenue","USD $received","arrow-up-right")}
-        ${metric("Outstanding","USD $pending","clock-3")}
-        ${metric("Invoices paid","$settled / ${rows.len()}","circle-check")}
+        ${metric("Total revenue",usd(received),payments)}
+        ${metric("Outstanding",usd(pending),due)}
+        ${metric("Invoices paid","$settled / ${rows.len()}","$percent% paid")}
         """
 }
 
@@ -122,15 +137,16 @@ priv fn transactions(id: str, rows: [Invoice]) -> html.Html {
         let status = if row.paid { "Paid" } else { "Pending" }
         let trigger = html"""
             <span aria-hidden="true">$face</span>
-            <span class="dd-name">${row.client}<small>$status</small></span>
-            <b>USD ${row.amount}</b>${bloodshad.icon("arrow-up-right")}
+            <span class="dd-name">${row.client}</span>
+            <small class="dd-status" data-paid="${row.paid}">$status</small>
+            <b>${usd(row.amount)}</b>${bloodshad.icon("arrow-up-right")}
             """
         let entries: Vec<html.Html> = []
         for n in 0..rows.len() {
             let item = rows[rows.len() - n - 1].clone()
             if item.client != row.client { continue }
             let payment = if item.paid { "Paid" } else { "Pending" }
-            entries.push(bloodshad.item(item.day, payment, html"<b>USD ${item.amount}</b>"))
+            entries.push(bloodshad.item(item.day, payment, html"<b>${usd(item.amount)}</b>"))
         }
         let modal = bloodshad.Modal {
             id: "$id-invoice-$i", title: row.client.clone(),
@@ -161,7 +177,7 @@ priv fn report(id: str, rows: Vec<Invoice>, mode: str = "area") -> html.Html {
     let graph = bloodshad.card("Revenue","Payments received in USD",content)
     let state = Report { rows: rows.clone(), mode: mode.clone() }
     let activity = html"<div class=\"dd-activity\">${transactions(id,rows)}</div>"
-    let recent = bloodshad.card("Recent transactions","Select a customer to view invoice history",activity)
+    let recent = bloodshad.card("Recent transactions","Select a customer for invoice history",activity)
     html"""
         <div class="dd-overview" id="$id-overview" data-bs-root data-state="${std.json.encode(state)}">
           <div class="dd-stats" aria-live="polite">${statistics(rows)}</div>
@@ -173,15 +189,8 @@ priv fn report(id: str, rows: Vec<Invoice>, mode: str = "area") -> html.Html {
 pub fn overview(id: str) -> html.Html { report(id,invoices()) }
 
 pub fn dashboard() -> html.Html {
-    let links = bloodshad.navigation_menu("Workspace",[
-        bloodshad.Link { title: "Overview", href: "#examples/dashboard" },
-        bloodshad.Link { title: "Invoices", href: "#examples/data-table" },
-        bloodshad.Link { title: "Tasks", href: "#examples/tasks" },
-        bloodshad.Link { title: "Settings", href: "#examples/settings" },
-    ])
-    let path = bloodshad.breadcrumb("Workspace location",[bloodshad.Link { title: "Examples", href: "#examples" }],"Dashboard")
     let read = bloodshad.button(html"Mark as read",bloodshad.Button { variant: .Secondary, size: .Sm, attrs: html.Attrs.new().set("data-click","dd-read") })
-    let updates = bloodshad.item("Payment received","Nora Park · June 25",html"USD 2650")
+    let updates = bloodshad.item("Payment received","Nora Park · June 25",html"${usd(2650)}")
     let alerts = bloodshad.popover("dd-alerts",html"${bloodshad.icon("bell")} Notifications <span id=\"dd-unread\">(1)</span>",html"<div class=\"bs-stack\">$updates$read</div>")
     let menu = bloodshad.dropdown_menu("dd-actions","Actions",[
         bloodshad.Item { text: "View all invoices", value: "invoices" },
@@ -192,12 +201,11 @@ pub fn dashboard() -> html.Html {
     let filter = bloodshad.form("dd-date",html"<div class=\"bs-row\">$period$apply</div>","dd-filter")
     html"""
         <div class="dd-dashboard">
-          ${bloodshad.sidebar("Workspace",links)}
-          <div>
-            <header class="dd-toolbar">$path<div class="bs-row">$alerts<div data-emit="dd-action">$menu</div></div></header>
-            <div class="dd-toolbar"><h2>Overview</h2>$filter</div>
-            <div id="dd-report" aria-live="polite">${dashboard_report(invoices())}</div>
-          </div>
+          <header class="dd-toolbar">
+            $filter
+            <div class="bs-row">$alerts<div data-emit="dd-action">$menu</div></div>
+          </header>
+          <div id="dd-report" aria-live="polite">${dashboard_report(invoices())}</div>
         </div>
         """
 }
@@ -206,7 +214,7 @@ pub fn table_demo() -> html.Html {
     html"""
         <div class="dd-table">
           <div class="dd-toolbar"><h2>Invoices</h2><a href="#examples/dashboard">Back to dashboard ${bloodshad.icon("arrow-right")}</a></div>
-          <p>Filter by date, customer, status or amount. Removing sample rows affects this view until reload.</p>
+          <p>Filter by date, customer, status or amount. Reload to restore removed rows.</p>
           ${billing_table("invoices",invoices())}
         </div>
         """
@@ -218,7 +226,7 @@ priv fn dashboard_report(rows: Vec<Invoice>, mode: str = "area") -> html.Html {
     html"""
         $summary
         <div class="dd-table"><h2>Invoice history</h2>
-          <p>Removing rows only changes the table view. Apply a date range to rebuild it.</p>
+          <p>Apply a date range to restore removed rows.</p>
           ${billing_table("dd-invoices",rows)}
         </div>
         """
@@ -304,11 +312,12 @@ pub fn tasks_demo() -> html.Html {
     })
     html"""
         <div id="dd-tasks" data-bs-root data-state="${std.json.encode(s)}">
-          <div class="dd-toolbar"><h2>Launch checklist</h2>$search</div>
-          <div class="dd-tasks">
-            <div>${task_filters(s,tasks().len())}</div>
-            <div class="dd-results">$results</div>
+          <h2>Launch checklist</h2>
+          <div class="dd-toolbar">
+            <div class="dd-status-controls">${task_filters(s,tasks().len())}</div>
+            $search
           </div>
+          <div class="dd-results">$results</div>
         </div>
         """
 }
@@ -347,7 +356,7 @@ priv fn task_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
     }
     out.render(">.dd-results",task_results(mut s))
     if e.action != "dd-find" && e.action != "dd-task" {
-        out.render(">.dd-tasks > div:first-child",task_filters(s,count))
+        out.render(">.dd-status-controls",task_filters(s,count))
         if e.action == "dd-status" { focus = ">[data-click=dd-status][aria-pressed=true]" }
     }
     out.attr("@root","data-state",std.json.encode(s))
@@ -417,7 +426,7 @@ pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
 test "dashboard date filters include both boundaries" {
     let rows = invoices("2026-06-03","2026-06-25")
     assert rows.len() == 4
-    assert report("demo",rows).as_str().contains("USD 4450")
+    assert report("demo",rows).as_str().contains(r"$4,450")
     assert trend(rows,"bars").as_str().contains("<rect")
     assert invoices("2026-07-01").is_empty()
 }
@@ -432,4 +441,11 @@ test "task changes stay attached to the filtered record" {
     assert after.completed.contains(4)
     after.filter = "Open"
     assert task_results(mut after).as_str().contains("No matching tasks")
+}
+
+test "whole dollar values group thousands without changing numeric rows" {
+    assert usd(0) == r"$0"
+    assert usd(999) == r"$999"
+    assert usd(1000) == r"$1,000"
+    assert usd(1030057) == r"$1,030,057"
 }
