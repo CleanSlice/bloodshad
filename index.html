@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore, try and copy shadcn-style UI components written in Blood.">
+<title>Components · Bloodshad</title>
+<link rel="icon" href="assets/drop.svg">
+<link rel="preload" as="font" href="assets/geist.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bloodshad.css"><link rel="stylesheet" href="assets/gallery.css">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark') } catch {}</script>
+<script type="module" src="assets/gallery.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner">
+  <a class="brand" href="#components"><img src="assets/drop.svg" width="27" height="31" alt="">Bloodshad</a>
+  <span class="version">v0.1.0</span>
+  <nav class="main-nav" aria-label="Main"><a href="#components" aria-current="page">Components</a><a href="#installation">Installation</a></nav>
+  <div class="tools">
+    <label class="search"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="Search components..." aria-label="Search components" id="search" autocomplete="off"><kbd>⌘ K</kbd></label>
+    <a class="tool github" href="https://github.com/CleanSlice/bloodshad" target="_blank" rel="noopener" aria-label="GitHub repository"><img src="assets/github.svg" alt="" width="20" height="20"></a>
+    <button class="tool" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="intro"><div><h1>Components <span id="count">42</span></h1>
+  <p>Interactive shadcn/ui components written in <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></p></div>
+  <img class="wave" src="assets/wave.svg" alt=""></section>
+  <div class="toolbar">
+  <div class="categories" role="group" aria-label="Category"><button type="button" data-filter="All" aria-pressed="true">All</button><button type="button" data-filter="Actions" aria-pressed="false">Actions</button><button type="button" data-filter="Forms" aria-pressed="false">Forms</button><button type="button" data-filter="Display" aria-pressed="false">Display</button><button type="button" data-filter="Feedback" aria-pressed="false">Feedback</button><button type="button" data-filter="Navigation" aria-pressed="false">Navigation</button><button type="button" data-filter="Overlays" aria-pressed="false">Overlays</button></div>
+  <div class="layout" role="group" aria-label="Layout">
+    <button aria-pressed="true" data-layout="grid" aria-label="Grid view" title="Grid view"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /> </svg></button>
+    <button aria-pressed="false" data-layout="list" aria-label="List view" title="List view"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg></button>
+  </div>
+</div>
+  <div class="gallery" id="gallery"><article class="tile" data-slug="button" data-category="Actions" data-file="actions">
+  <div class="preview"><div class="bs-row"><button type="button" data-slot="button" data-variant="default" data-size="default" ><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /> </svg> Add new</button><button type="button" data-slot="button" data-variant="outline" data-size="default" >Outline</button><button type="button" data-slot="toggle" aria-label="Favorite" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> </svg></button></div></div>
+  <div class="caption">
+    <a href="#component/button">Button<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Trigger an action with a primary, secondary, or icon button.</span>
+    <button class="tool source" aria-label="View Button code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let add = bloodshad.button(html&quot;${bloodshad.icon(&quot;plus&quot;)} Add new&quot;, bloodshad.Button {})
+let edit = bloodshad.button(html&quot;Outline&quot;, bloodshad.Button { variant: .Outline })
+let save = bloodshad.toggle(&quot;Favorite&quot;, bloodshad.icon(&quot;heart&quot;))
+html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;$add$edit$save&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="badge" data-category="Display" data-file="display">
+  <div class="preview"><div class="bs-row"><span data-slot="badge" data-variant="success"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /> </svg> Active</span><span data-slot="badge" data-variant="warning"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg> Pending</span><span data-slot="badge" data-variant="info">New</span></div></div>
+  <div class="caption">
+    <a href="#component/badge">Badge<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Highlight a status or a short piece of metadata.</span>
+    <button class="tool source" aria-label="View Badge code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let live = bloodshad.badge(html&quot;${bloodshad.icon(&quot;circle-check&quot;)} Active&quot;, .Success)
+let next = bloodshad.badge(html&quot;${bloodshad.icon(&quot;clock-3&quot;)} Pending&quot;, .Warning)
+let new_tag = bloodshad.badge(html&quot;New&quot;, .Info)
+html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;$live$next$new_tag&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="avatar" data-category="Display" data-file="display">
+  <div class="preview"><span data-slot="avatar-group"><span data-slot="avatar" role="img" aria-label="Olivia">OL<img alt="" src="assets/1494790108377-be9c29b29330.jpg"></span><span data-slot="avatar" role="img" aria-label="Miles">MI<img alt="" src="assets/1500648767791-00dcc994a43e.jpg"></span><span data-slot="avatar" role="img" aria-label="Eva">EV<img alt="" src="assets/1534528741775-53994a69daeb.jpg"></span><span data-slot="avatar" role="img" aria-label="Noah">NO<img alt="" src="assets/1506794778202-cad84cf45f1d.jpg"></span><span data-slot="avatar">+4</span></span></div>
+  <div class="caption">
+    <a href="#component/avatar">Avatar<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Represent people with images or initials.</span>
+    <button class="tool source" aria-label="View Avatar code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let a = bloodshad.avatar(&quot;Olivia&quot;, &quot;OL&quot;, &quot;assets/1494790108377-be9c29b29330.jpg&quot;)
+let c = bloodshad.avatar(&quot;Miles&quot;, &quot;MI&quot;, &quot;assets/1500648767791-00dcc994a43e.jpg&quot;)
+let d = bloodshad.avatar(&quot;Eva&quot;, &quot;EV&quot;, &quot;assets/1534528741775-53994a69daeb.jpg&quot;)
+let e = bloodshad.avatar(&quot;Noah&quot;, &quot;NO&quot;, &quot;assets/1506794778202-cad84cf45f1d.jpg&quot;)
+bloodshad.avatar_group(html&quot;$a$c$d$e&quot;, 4)</code></pre>
+</article><article class="tile" data-slug="input" data-category="Forms" data-file="form">
+  <div class="preview"><input data-slot="input" type="email" id="email" name="email" value="" placeholder="Email address" aria-label="Email address"></div>
+  <div class="caption">
+    <a href="#component/input">Input<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Enter a single line of text with native form validation.</span>
+    <button class="tool source" aria-label="View Input code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.input(&quot;email&quot;, bloodshad.Input {
+    kind: .Email
+    placeholder: &quot;Email address&quot;
+    attrs: html.Attrs.new().set(&quot;aria-label&quot;, &quot;Email address&quot;)
+})</code></pre>
+</article><article class="tile" data-slug="switch" data-category="Forms" data-file="form">
+  <div class="preview"><div class="bs-stack"><label data-slot="switch"><input type="checkbox" name="mail" id="mail" checked role="switch"><span aria-hidden="true"></span>Email notifications</label><label data-slot="switch"><input type="checkbox" name="push" id="push" role="switch"><span aria-hidden="true"></span>Push notifications</label></div></div>
+  <div class="caption">
+    <a href="#component/switch">Switch<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Turn settings on or off using a native checkbox.</span>
+    <button class="tool source" aria-label="View Switch code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let news = bloodshad.switch(&quot;mail&quot;, &quot;Email notifications&quot;, bloodshad.Choice { checked: true })
+let updates = bloodshad.switch(&quot;push&quot;, &quot;Push notifications&quot;)
+html&quot;&lt;div class=\&quot;bs-stack\&quot;&gt;$news$updates&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="slider" data-category="Forms" data-file="form">
+  <div class="preview"><div class="bs-row"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /> </svg><input data-slot="slider" type="range" name="volume" id="volume" aria-label="Volume" value="65" min="0" max="100" style="--bs-percent: 65%"><output for="volume">65</output></div></div>
+  <div class="caption">
+    <a href="#component/slider">Slider<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Choose a value within a range with the pointer or arrow keys.</span>
+    <button class="tool source" aria-label="View Slider code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let volume = bloodshad.slider(&quot;volume&quot;, &quot;Volume&quot;, 65)
+html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;${bloodshad.icon(&quot;volume-2&quot;)}$volume&lt;output for=\&quot;volume\&quot;&gt;65&lt;/output&gt;&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="tabs" data-category="Navigation" data-file="navigation">
+  <div class="preview"><div data-slot="tabs"><div role="tablist" aria-label="Settings"><button type="button" role="tab" id="profile-tab-0" tabindex="0" aria-selected="true" aria-controls="profile-panel-0">Account</button><button type="button" role="tab" id="profile-tab-1" tabindex="-1" aria-selected="false" aria-controls="profile-panel-1">Security</button><button type="button" role="tab" id="profile-tab-2" tabindex="-1" aria-selected="false" aria-controls="profile-panel-2">Billing</button></div><div role="tabpanel" tabindex="0" id="profile-panel-0" aria-labelledby="profile-tab-0" >Manage your profile.</div><div role="tabpanel" tabindex="0" id="profile-panel-1" aria-labelledby="profile-tab-1" hidden>Manage your password.</div><div role="tabpanel" tabindex="0" id="profile-panel-2" aria-labelledby="profile-tab-2" hidden>Manage payment methods.</div></div></div>
+  <div class="caption">
+    <a href="#component/tabs">Tabs<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Switch panels with arrow keys, Home, End or a click.</span>
+    <button class="tool source" aria-label="View Tabs code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.tabs(&quot;profile&quot;, &quot;Settings&quot;, [
+    bloodshad.Tab { label: &quot;Account&quot;, panel: html&quot;Manage your profile.&quot; },
+    bloodshad.Tab { label: &quot;Security&quot;, panel: html&quot;Manage your password.&quot; },
+    bloodshad.Tab { label: &quot;Billing&quot;, panel: html&quot;Manage payment methods.&quot; },
+])</code></pre>
+</article><article class="tile" data-slug="checkbox" data-category="Forms" data-file="form">
+  <div class="preview"><div class="bs-stack"><label data-slot="checkbox"><input type="checkbox" name="terms" id="terms" checked><span aria-hidden="true"></span>Accept terms</label><label data-slot="checkbox"><input type="checkbox" name="offers" id="offers" ><span aria-hidden="true"></span>Send me updates</label></div></div>
+  <div class="caption">
+    <a href="#component/checkbox">Checkbox<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Choose any number of independent options.</span>
+    <button class="tool source" aria-label="View Checkbox code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let one = bloodshad.checkbox(&quot;terms&quot;, &quot;Accept terms&quot;, bloodshad.Choice { checked: true })
+let two = bloodshad.checkbox(&quot;offers&quot;, &quot;Send me updates&quot;)
+html&quot;&lt;div class=\&quot;bs-stack\&quot;&gt;$one$two&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="dialog" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-open="prefs" aria-haspopup="dialog" aria-controls="prefs">Open dialog</button>
+<dialog data-slot="dialog" id="prefs" role="dialog" aria-labelledby="prefs-title" aria-describedby="prefs-desc">
+  <button type="button" data-bs-close aria-label="Close" class="bs-close">×</button>
+  <h3 id="prefs-title">Notifications</h3>
+  <p id="prefs-desc">Choose the updates you want to receive.</p>
+  <label data-slot="switch"><input type="checkbox" name="mentions" id="mentions" checked role="switch"><span aria-hidden="true"></span>New mentions</label><button type="button" data-slot="button" data-variant="default" data-size="default" data-bs-close>Done</button>
+</dialog></div>
+  <div class="caption">
+    <a href="#component/dialog">Dialog<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Open a modal with native focus handling and Escape dismissal.</span>
+    <button class="tool source" aria-label="View Dialog code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let prefs = bloodshad.Modal { id: &quot;prefs&quot;, title: &quot;Notifications&quot;, description: &quot;Choose the updates you want to receive.&quot; }
+let opt = bloodshad.switch(&quot;mentions&quot;, &quot;New mentions&quot;, bloodshad.Choice { checked: true })
+let done = bloodshad.button(html&quot;Done&quot;, bloodshad.Button { attrs: html.Attrs.new().flag(&quot;data-bs-close&quot;) })
+bloodshad.dialog(html&quot;Open dialog&quot;, prefs, html&quot;$opt$done&quot;)</code></pre>
+</article><article class="tile" data-slug="toast" data-category="Feedback" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-toast="saved">Show toast</button><div data-slot="toast" id="saved" popover="manual" role="status">
+  Changes saved<button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="Dismiss"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+</div></div>
+  <div class="caption">
+    <a href="#component/toast">Toast<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Show a short message without taking focus.</span>
+    <button class="tool source" aria-label="View Toast code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let attrs = html.Attrs.new().set(&quot;data-bs-toast&quot;, &quot;saved&quot;)
+let show = bloodshad.button(html&quot;Show toast&quot;, bloodshad.Button { variant: .Outline, attrs: attrs })
+let message = bloodshad.toast(&quot;saved&quot;, &quot;Changes saved&quot;)
+html&quot;$show$message&quot;</code></pre>
+</article><article class="tile" data-slug="progress" data-category="Feedback" data-file="display">
+  <div class="preview"><div class="bs-stack"><div class="bs-row">Uploading… <span>72%</span></div><progress data-slot="progress" aria-label="Upload" max="100" value="72">72%</progress></div></div>
+  <div class="caption">
+    <a href="#component/progress">Progress<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Show completion of a task on a 0 to 100 scale.</span>
+    <button class="tool source" aria-label="View Progress code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let bar = bloodshad.progress(&quot;Upload&quot;, 72)
+html&quot;&lt;div class=\&quot;bs-stack\&quot;&gt;&lt;div class=\&quot;bs-row\&quot;&gt;Uploading… &lt;span&gt;72%&lt;/span&gt;&lt;/div&gt;$bar&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="dropdown-menu" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" popovertarget="actions" aria-haspopup="menu" aria-controls="actions">Actions<span aria-hidden="true">⌄</span></button><div id="actions" role="menu" popover aria-label="Actions" data-slot="dropdown-menu"><button type="button" role="menuitem" tabindex="-1" value="copy" >Copy link</button><button type="button" role="menuitem" tabindex="-1" value="save" >Save bookmark</button><button type="button" role="menuitem" tabindex="-1" value="delete" disabled>Delete</button></div></div>
+  <div class="caption">
+    <a href="#component/dropdown-menu">Dropdown Menu<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Choose a command with arrow keys, Enter or the pointer.</span>
+    <button class="tool source" aria-label="View Dropdown Menu code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.dropdown_menu(&quot;actions&quot;, &quot;Actions&quot;, [
+    bloodshad.Item { value: &quot;copy&quot;, text: &quot;Copy link&quot; },
+    bloodshad.Item { value: &quot;save&quot;, text: &quot;Save bookmark&quot; },
+    bloodshad.Item { value: &quot;delete&quot;, text: &quot;Delete&quot;, disabled: true },
+])</code></pre>
+</article><article class="tile" data-slug="radio-group" data-category="Forms" data-file="form">
+  <div class="preview"><div data-slot="radio-group" role="radiogroup" aria-label="Plan"><label><input type="radio" name="plan" value="free" >Free</label><label><input type="radio" name="plan" value="pro" checked>Professional</label><label><input type="radio" name="plan" value="team" >Team</label></div></div>
+  <div class="caption">
+    <a href="#component/radio-group">Radio Group<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Select exactly one option from a set.</span>
+    <button class="tool source" aria-label="View Radio Group code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.radio_group(&quot;plan&quot;, &quot;Plan&quot;, [
+    bloodshad.Item { value: &quot;free&quot;, text: &quot;Free&quot; },
+    bloodshad.Item { value: &quot;pro&quot;, text: &quot;Professional&quot; },
+    bloodshad.Item { value: &quot;team&quot;, text: &quot;Team&quot; },
+], &quot;pro&quot;)</code></pre>
+</article><article class="tile" data-slug="select" data-category="Forms" data-file="picker">
+  <div class="preview"><div data-slot="select" data-bs-picker>
+  <input type="hidden" name="select-demo" value="english">
+  <button type="button" aria-expanded="false" role="combobox" aria-label="Language" id="select-demo" aria-controls="select-demo-list"><span>English</span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5" /> <path d="m7 9 5-5 5 5" /> </svg></button>
+  <div class="bs-options" hidden>
+    <ul id="select-demo-list" role="listbox" aria-label="Language"><li role="option" id="select-demo-option-0" data-value="english" aria-disabled="false" aria-selected="true">English</li><li role="option" id="select-demo-option-1" data-value="german" aria-disabled="false" aria-selected="false">German</li><li role="option" id="select-demo-option-2" data-value="italian" aria-disabled="false" aria-selected="false">Italian</li><li role="option" id="select-demo-option-3" data-value="spanish" aria-disabled="false" aria-selected="false">Spanish</li></ul>
+    <span role="status" hidden>No results</span>
+  </div>
+</div></div>
+  <div class="caption">
+    <a href="#component/select">Select<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Pick a value from a list using the pointer or arrow keys.</span>
+    <button class="tool source" aria-label="View Select code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Picker { id: &quot;select-demo&quot;, label: &quot;Language&quot;, placeholder: &quot;Choose language&quot;, selected: &quot;english&quot; }
+bloodshad.select(opts, [
+    bloodshad.Item { text: &quot;English&quot;, value: &quot;english&quot; },
+    bloodshad.Item { text: &quot;German&quot;, value: &quot;german&quot; },
+    bloodshad.Item { text: &quot;Italian&quot;, value: &quot;italian&quot; },
+    bloodshad.Item { text: &quot;Spanish&quot;, value: &quot;spanish&quot; },
+])</code></pre>
+</article><article class="tile" data-slug="native-select" data-category="Forms" data-file="form">
+  <div class="preview"><select data-slot="native-select" id="region" name="region" aria-label="Region"><option value="eu" selected>Europe</option><option value="us">North America</option><option value="ap">Asia Pacific</option></select></div>
+  <div class="caption">
+    <a href="#component/native-select">Native Select<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Choose from a list with the browser’s built-in picker.</span>
+    <button class="tool source" aria-label="View Native Select code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.native_select(&quot;region&quot;, &quot;Region&quot;, [
+    bloodshad.Item { value: &quot;eu&quot;, text: &quot;Europe&quot; },
+    bloodshad.Item { value: &quot;us&quot;, text: &quot;North America&quot; },
+    bloodshad.Item { value: &quot;ap&quot;, text: &quot;Asia Pacific&quot; },
+], &quot;eu&quot;)</code></pre>
+</article><article class="tile" data-slug="combobox" data-category="Forms" data-file="picker">
+  <div class="preview"><div data-slot="combobox" data-bs-picker>
+  <input type="hidden" name="combobox-demo" value="">
+  <div class="bs-query"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input role="combobox" aria-label="Framework" id="combobox-demo" aria-controls="combobox-demo-list" aria-expanded="false" aria-autocomplete="list" placeholder="Find a framework…" value="" autocomplete="off"></div>
+  <div class="bs-options" hidden>
+    <ul id="combobox-demo-list" role="listbox" aria-label="Framework"><li role="option" id="combobox-demo-option-0" data-value="vue" aria-disabled="false" aria-selected="false">Vue</li><li role="option" id="combobox-demo-option-1" data-value="react" aria-disabled="false" aria-selected="false">React</li><li role="option" id="combobox-demo-option-2" data-value="svelte" aria-disabled="false" aria-selected="false">Svelte</li><li role="option" id="combobox-demo-option-3" data-value="solid" aria-disabled="false" aria-selected="false">Solid</li></ul>
+    <span role="status" hidden>No results</span>
+  </div>
+</div></div>
+  <div class="caption">
+    <a href="#component/combobox">Combobox<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Filter a list of options before making a selection.</span>
+    <button class="tool source" aria-label="View Combobox code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Picker { id: &quot;combobox-demo&quot;, label: &quot;Framework&quot;, placeholder: &quot;Find a framework…&quot; }
+bloodshad.combobox(opts, [
+    bloodshad.Item { text: &quot;Vue&quot;, value: &quot;vue&quot; },
+    bloodshad.Item { text: &quot;React&quot;, value: &quot;react&quot; },
+    bloodshad.Item { text: &quot;Svelte&quot;, value: &quot;svelte&quot; },
+    bloodshad.Item { text: &quot;Solid&quot;, value: &quot;solid&quot; },
+])</code></pre>
+</article><article class="tile" data-slug="accordion" data-category="Display" data-file="navigation">
+  <div class="preview"><div data-slot="accordion"><details name="questions"><summary>What is Bloodshad?</summary>UI components for Blood.</details><details name="questions"><summary>How do I start?</summary>Open Installation in the header.</details></div></div>
+  <div class="caption">
+    <a href="#component/accordion">Accordion<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Reveal one section at a time with grouped details elements.</span>
+    <button class="tool source" aria-label="View Accordion code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.accordion(&quot;questions&quot;, [
+    bloodshad.Tab { label: &quot;What is Bloodshad?&quot;, panel: html&quot;UI components for Blood.&quot; },
+    bloodshad.Tab { label: &quot;How do I start?&quot;, panel: html&quot;Open Installation in the header.&quot; },
+])</code></pre>
+</article><article class="tile" data-slug="tooltip" data-category="Overlays" data-file="overlay">
+  <div class="preview"><span data-slot="tooltip"><button type="button" data-slot="button" data-variant="outline" data-size="default" aria-describedby="shortcut"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /> </svg> New file</button><span id="shortcut" role="tooltip">Create a file</span></span></div>
+  <div class="caption">
+    <a href="#component/tooltip">Tooltip<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Add a description on hover or keyboard focus.</span>
+    <button class="tool source" aria-label="View Tooltip code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.tooltip(&quot;shortcut&quot;, html&quot;${bloodshad.icon(&quot;plus&quot;)} New file&quot;, &quot;Create a file&quot;)</code></pre>
+</article><article class="tile" data-slug="button-group" data-category="Actions" data-file="navigation">
+  <div class="preview"><div data-slot="button-group" role="group" aria-label="Steps"><button type="button" data-slot="button" data-variant="outline" data-size="default" ><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg> Back</button><button type="button" data-slot="button" data-variant="outline" data-size="default" >Next <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button></div></div>
+  <div class="caption">
+    <a href="#component/button-group">Button Group<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Combine related actions into a single control.</span>
+    <button class="tool source" aria-label="View Button Group code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let prev = bloodshad.button(html&quot;${bloodshad.icon(&quot;arrow-left&quot;)} Back&quot;, bloodshad.Button { variant: .Outline })
+let next = bloodshad.button(html&quot;Next ${bloodshad.icon(&quot;arrow-right&quot;)}&quot;, bloodshad.Button { variant: .Outline })
+bloodshad.button_group(&quot;Steps&quot;, html&quot;$prev$next&quot;)</code></pre>
+</article><article class="tile" data-slug="toggle" data-category="Actions" data-file="navigation">
+  <div class="preview"><button type="button" data-slot="toggle" aria-label="Bold" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" /> </svg></button></div>
+  <div class="caption">
+    <a href="#component/toggle">Toggle<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Press once to activate, then again to release.</span>
+    <button class="tool source" aria-label="View Toggle code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.toggle(&quot;Bold&quot;, bloodshad.icon(&quot;bold&quot;))</code></pre>
+</article><article class="tile" data-slug="toggle-group" data-category="Actions" data-file="navigation">
+  <div class="preview"><div data-slot="toggle-group" role="group" aria-label="Alignment" data-multiple="false"><button type="button" data-slot="toggle" aria-label="Left" aria-pressed="true"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" /> </svg></button><button type="button" data-slot="toggle" aria-label="Center" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H3" /> <path d="M17 12H7" /> <path d="M19 19H5" /> </svg></button><button type="button" data-slot="toggle" aria-label="Right" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H3" /> <path d="M21 12H9" /> <path d="M21 19H7" /> </svg></button></div></div>
+  <div class="caption">
+    <a href="#component/toggle-group">Toggle Group<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Arrange related pressed states in a compact group.</span>
+    <button class="tool source" aria-label="View Toggle Group code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let left = bloodshad.toggle(&quot;Left&quot;, bloodshad.icon(&quot;align-left&quot;), true)
+let center = bloodshad.toggle(&quot;Center&quot;, bloodshad.icon(&quot;align-center&quot;))
+let right = bloodshad.toggle(&quot;Right&quot;, bloodshad.icon(&quot;align-right&quot;))
+bloodshad.toggle_group(&quot;Alignment&quot;, html&quot;$left$center$right&quot;)</code></pre>
+</article><article class="tile" data-slug="textarea" data-category="Forms" data-file="form">
+  <div class="preview"><textarea data-slot="textarea" id="notes" name="notes" placeholder="Write a note…" aria-label="Notes"></textarea></div>
+  <div class="caption">
+    <a href="#component/textarea">Textarea<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Collect multiple lines of text.</span>
+    <button class="tool source" aria-label="View Textarea code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.textarea(&quot;notes&quot;, &quot;Write a note…&quot;, &quot;&quot;, html.Attrs.new().set(&quot;aria-label&quot;, &quot;Notes&quot;))</code></pre>
+</article><article class="tile" data-slug="field" data-category="Forms" data-file="form">
+  <div class="preview"><div data-slot="field"><label data-slot="label" for="username">Username</label><input data-slot="input" type="text" id="username" name="username" value="" placeholder="Your name" aria-describedby="username-hint"><small id="username-hint">Visible to your team.</small></div></div>
+  <div class="caption">
+    <a href="#component/field">Field<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Group a label, control and explanatory text.</span>
+    <button class="tool source" aria-label="View Field code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let attrs = html.Attrs.new().set(&quot;aria-describedby&quot;, &quot;username-hint&quot;)
+let name = bloodshad.input(&quot;username&quot;, bloodshad.Input { placeholder: &quot;Your name&quot;, attrs: attrs })
+bloodshad.field(&quot;username&quot;, &quot;Username&quot;, name, &quot;Visible to your team.&quot;)</code></pre>
+</article><article class="tile" data-slug="input-group" data-category="Forms" data-file="form">
+  <div class="preview"><div data-slot="input-group"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input data-slot="input" type="search" id="find" name="find" value="" placeholder="Find files" aria-label="Find files"></div></div>
+  <div class="caption">
+    <a href="#component/input-group">Input Group<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Place a leading or trailing element next to an input.</span>
+    <button class="tool source" aria-label="View Input Group code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let attrs = html.Attrs.new().set(&quot;aria-label&quot;, &quot;Find files&quot;)
+let find = bloodshad.input(&quot;find&quot;, bloodshad.Input { kind: .Search, placeholder: &quot;Find files&quot;, attrs: attrs })
+bloodshad.input_group(find, bloodshad.icon(&quot;search&quot;), html.Html.empty())</code></pre>
+</article><article class="tile" data-slug="label" data-category="Forms" data-file="form">
+  <div class="preview"><div class="bs-stack"><label data-slot="label" for="project">Project name</label><input data-slot="input" type="text" id="project" name="project" value="Bloodshad" placeholder="" ></div></div>
+  <div class="caption">
+    <a href="#component/label">Label<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Give a form control a visible, clickable label.</span>
+    <button class="tool source" aria-label="View Label code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let text = bloodshad.label(&quot;project&quot;, &quot;Project name&quot;)
+let name = bloodshad.input(&quot;project&quot;, bloodshad.Input { value: &quot;Bloodshad&quot; })
+html&quot;&lt;div class=\&quot;bs-stack\&quot;&gt;$text$name&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="pagination" data-category="Navigation" data-file="navigation">
+  <div class="preview"><nav data-slot="pagination" aria-label="Search results"><button type="button" data-prev aria-label="Previous page" >‹</button><button type="button" data-page="1" aria-current="false" aria-label="Page 1">1</button><button type="button" data-page="2" aria-current="page" aria-label="Page 2">2</button><button type="button" data-page="3" aria-current="false" aria-label="Page 3">3</button><button type="button" data-page="4" aria-current="false" aria-label="Page 4">4</button><button type="button" data-next aria-label="Next page" >›</button></nav></div>
+  <div class="caption">
+    <a href="#component/pagination">Pagination<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Move between a bounded set of pages.</span>
+    <button class="tool source" aria-label="View Pagination code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.pagination(&quot;Search results&quot;, 4, 2)</code></pre>
+</article><article class="tile" data-slug="breadcrumb" data-category="Navigation" data-file="navigation">
+  <div class="preview"><nav data-slot="breadcrumb" aria-label="Path"><ol><li><a href="#components">Components</a><span aria-hidden="true">/</span></li><li><a href="#group/forms">Forms</a><span aria-hidden="true">/</span></li><li aria-current="page">Input</li></ol></nav></div>
+  <div class="caption">
+    <a href="#component/breadcrumb">Breadcrumb<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Link the current location to its parent pages.</span>
+    <button class="tool source" aria-label="View Breadcrumb code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.breadcrumb(&quot;Path&quot;, [
+    bloodshad.Link { title: &quot;Components&quot;, href: &quot;#components&quot; },
+    bloodshad.Link { title: &quot;Forms&quot;, href: &quot;#group/forms&quot; },
+], &quot;Input&quot;)</code></pre>
+</article><article class="tile" data-slug="card" data-category="Display" data-file="display">
+  <div class="preview"><section data-slot="card"><header><h3>Team access</h3><p>Members with editing rights</p></header><div data-slot="card-content"><span data-slot="badge" data-variant="secondary">3 editors</span></div></section></div>
+  <div class="caption">
+    <a href="#component/card">Card<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Group related content with a title and optional footer.</span>
+    <button class="tool source" aria-label="View Card code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.card(&quot;Team access&quot;, &quot;Members with editing rights&quot;, bloodshad.badge(html&quot;3 editors&quot;, .Secondary))</code></pre>
+</article><article class="tile" data-slug="table" data-category="Display" data-file="display">
+  <div class="preview"><div data-slot="table"><table aria-label="Members"><thead><tr><th scope="col">Name</th><th scope="col">Role</th></tr></thead><tbody><tr><td>Eva</td><td>Owner</td></tr><tr><td>Alex</td><td>Editor</td></tr></tbody></table></div></div>
+  <div class="caption">
+    <a href="#component/table">Table<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Present tabular data with scoped column headers.</span>
+    <button class="tool source" aria-label="View Table code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.table(&quot;Members&quot;, [&quot;Name&quot;, &quot;Role&quot;], [[&quot;Eva&quot;, &quot;Owner&quot;], [&quot;Alex&quot;, &quot;Editor&quot;]])</code></pre>
+</article><article class="tile" data-slug="alert" data-category="Feedback" data-file="display">
+  <div class="preview"><div data-slot="alert" role="status" data-variant="success"><strong>Changes saved</strong><p>Your profile is up to date.</p></div></div>
+  <div class="caption">
+    <a href="#component/alert">Alert<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Announce a status message inline.</span>
+    <button class="tool source" aria-label="View Alert code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.alert(&quot;Changes saved&quot;, &quot;Your profile is up to date.&quot;, .Success)</code></pre>
+</article><article class="tile" data-slug="spinner" data-category="Feedback" data-file="display">
+  <div class="preview"><button type="button" data-slot="button" data-variant="default" data-size="default" disabled><span data-slot="spinner" role="status" aria-label="Loading"></span> Loading</button></div>
+  <div class="caption">
+    <a href="#component/spinner">Spinner<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Indicate ongoing work without a known duration.</span>
+    <button class="tool source" aria-label="View Spinner code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let loading = bloodshad.spinner()
+bloodshad.button(html&quot;$loading Loading&quot;, bloodshad.Button { disabled: true })</code></pre>
+</article><article class="tile" data-slug="skeleton" data-category="Feedback" data-file="display">
+  <div class="preview"><div class="bs-stack"><span data-slot="skeleton" aria-hidden="true"></span><span data-slot="skeleton" aria-hidden="true"></span><span data-slot="skeleton" aria-hidden="true"></span></div></div>
+  <div class="caption">
+    <a href="#component/skeleton">Skeleton<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Reserve space for content during loading.</span>
+    <button class="tool source" aria-label="View Skeleton code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let line = bloodshad.skeleton()
+html&quot;&lt;div class=\&quot;bs-stack\&quot;&gt;$line$line$line&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="empty" data-category="Feedback" data-file="display">
+  <div class="preview"><section data-slot="empty"><h3>No messages</h3><p>Your inbox is empty.</p><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /> </svg></section></div>
+  <div class="caption">
+    <a href="#component/empty">Empty<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Explain why a collection has no items.</span>
+    <button class="tool source" aria-label="View Empty code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.empty(&quot;No messages&quot;, &quot;Your inbox is empty.&quot;, bloodshad.icon(&quot;inbox&quot;))</code></pre>
+</article><article class="tile" data-slug="popover" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" popovertarget="view"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /> </svg> View</button><div id="view" popover data-slot="popover"><label data-slot="checkbox"><input type="checkbox" name="labels" id="labels" checked><span aria-hidden="true"></span>Show labels</label></div></div>
+  <div class="caption">
+    <a href="#component/popover">Popover<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Show contextual controls in the browser top layer.</span>
+    <button class="tool source" aria-label="View Popover code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let setting = bloodshad.checkbox(&quot;labels&quot;, &quot;Show labels&quot;, bloodshad.Choice { checked: true })
+bloodshad.popover(&quot;view&quot;, html&quot;${bloodshad.icon(&quot;sliders-horizontal&quot;)} View&quot;, setting)</code></pre>
+</article><article class="tile" data-slug="sheet" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-open="filters" aria-haspopup="dialog" aria-controls="filters"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M15 3v18" /> </svg> Open sheet</button>
+<dialog data-slot="sheet" id="filters" role="dialog" aria-labelledby="filters-title" aria-describedby="filters-desc">
+  <button type="button" data-bs-close aria-label="Close" class="bs-close">×</button>
+  <h3 id="filters-title">Filters</h3>
+  <p id="filters-desc">Choose what to display.</p>
+  <label data-slot="checkbox"><input type="checkbox" name="active-only" id="active-only" ><span aria-hidden="true"></span>Active only</label>
+</dialog></div>
+  <div class="caption">
+    <a href="#component/sheet">Sheet<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Open a side panel without leaving the current screen.</span>
+    <button class="tool source" aria-label="View Sheet code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Modal { id: &quot;filters&quot;, title: &quot;Filters&quot;, description: &quot;Choose what to display.&quot; }
+bloodshad.sheet(html&quot;${bloodshad.icon(&quot;panel-right&quot;)} Open sheet&quot;, opts, bloodshad.checkbox(&quot;active-only&quot;, &quot;Active only&quot;))</code></pre>
+</article><article class="tile" data-slug="drawer" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-open="details" aria-haspopup="dialog" aria-controls="details">Open drawer</button>
+<dialog data-slot="drawer" id="details" role="dialog" aria-labelledby="details-title" aria-describedby="details-desc">
+  <button type="button" data-bs-close aria-label="Close" class="bs-close">×</button>
+  <h3 id="details-title">Details</h3>
+  <p id="details-desc">Built with Blood and WebAssembly.</p>
+  <span data-slot="badge" data-variant="default">v0.1.0</span>
+</dialog></div>
+  <div class="caption">
+    <a href="#component/drawer">Drawer<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Show supplemental content along the bottom edge.</span>
+    <button class="tool source" aria-label="View Drawer code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Modal { id: &quot;details&quot;, title: &quot;Details&quot;, description: &quot;Built with Blood and WebAssembly.&quot; }
+bloodshad.drawer(html&quot;Open drawer&quot;, opts, bloodshad.badge(html&quot;v0.1.0&quot;))</code></pre>
+</article><article class="tile" data-slug="alert-dialog" data-category="Overlays" data-file="overlay">
+  <div class="preview"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-open="discard" aria-haspopup="dialog" aria-controls="discard">Discard draft</button>
+<dialog data-slot="alert-dialog" id="discard" role="alertdialog" aria-labelledby="discard-title" aria-describedby="discard-desc">
+  <button type="button" data-bs-close aria-label="Close" class="bs-close">×</button>
+  <h3 id="discard-title">Discard draft?</h3>
+  <p id="discard-desc">This example only simulates discarding a draft.</p>
+  <div class="bs-row"><button type="button" data-slot="button" data-variant="outline" data-size="default" data-bs-close>Cancel</button><button type="button" data-slot="button" data-variant="destructive" data-size="default" data-bs-close>Discard</button></div>
+</dialog></div>
+  <div class="caption">
+    <a href="#component/alert-dialog">Alert Dialog<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Ask for confirmation before a consequential action.</span>
+    <button class="tool source" aria-label="View Alert Dialog code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Modal { id: &quot;discard&quot;, title: &quot;Discard draft?&quot;, description: &quot;This example only simulates discarding a draft.&quot; }
+let close = html.Attrs.new().flag(&quot;data-bs-close&quot;)
+let cancel = bloodshad.button(html&quot;Cancel&quot;, bloodshad.Button { variant: .Outline, attrs: close.clone() })
+let discard = bloodshad.button(html&quot;Discard&quot;, bloodshad.Button { variant: .Destructive, attrs: close })
+bloodshad.alert_dialog(html&quot;Discard draft&quot;, opts, html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;$cancel$discard&lt;/div&gt;&quot;)</code></pre>
+</article><article class="tile" data-slug="command" data-category="Navigation" data-file="picker">
+  <div class="preview"><div data-slot="command" data-bs-picker>
+  <input type="hidden" name="command-demo" value="">
+  <div class="bs-query"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input role="combobox" aria-label="Commands" id="command-demo" aria-controls="command-demo-list" aria-expanded="true" aria-autocomplete="list" placeholder="Type a command…" value="" autocomplete="off"></div>
+  <div class="bs-options" >
+    <ul id="command-demo-list" role="listbox" aria-label="Commands"><li role="option" id="command-demo-option-0" data-value="toggle-theme" aria-disabled="false" aria-selected="false">Toggle theme</li><li role="option" id="command-demo-option-1" data-value="view-buttons" aria-disabled="false" aria-selected="false">View buttons</li><li role="option" id="command-demo-option-2" data-value="open-installation" aria-disabled="false" aria-selected="false">Open installation</li></ul>
+    <span role="status" hidden>No results</span>
+  </div>
+</div></div>
+  <div class="caption">
+    <a href="#component/command">Command<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Search commands and run the highlighted action with Enter.</span>
+    <button class="tool source" aria-label="View Command code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let opts = bloodshad.Picker { id: &quot;command-demo&quot;, label: &quot;Commands&quot;, placeholder: &quot;Type a command…&quot; }
+bloodshad.command(opts, [
+    bloodshad.Item { text: &quot;Toggle theme&quot;, value: &quot;toggle-theme&quot; },
+    bloodshad.Item { text: &quot;View buttons&quot;, value: &quot;view-buttons&quot; },
+    bloodshad.Item { text: &quot;Open installation&quot;, value: &quot;open-installation&quot; },
+])</code></pre>
+</article><article class="tile" data-slug="collapsible" data-category="Display" data-file="navigation">
+  <div class="preview"><details data-slot="collapsible" ><summary>Show dependencies</summary>html · Blood 0.0.25</details></div>
+  <div class="caption">
+    <a href="#component/collapsible">Collapsible<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Expand or collapse a single section independently.</span>
+    <button class="tool source" aria-label="View Collapsible code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>bloodshad.collapsible(&quot;Show dependencies&quot;, html&quot;html · Blood 0.0.25&quot;)</code></pre>
+</article><article class="tile" data-slug="kbd" data-category="Display" data-file="display">
+  <div class="preview"><div class="bs-row"><kbd data-slot="kbd">⌘</kbd><kbd data-slot="kbd">K</kbd></div></div>
+  <div class="caption">
+    <a href="#component/kbd">Kbd<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Display keyboard shortcuts inline.</span>
+    <button class="tool source" aria-label="View Kbd code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let command = bloodshad.kbd(&quot;⌘&quot;)
+let key = bloodshad.kbd(&quot;K&quot;)
+html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;$command$key&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="separator" data-category="Display" data-file="display">
+  <div class="preview"><div class="bs-row">Library <span data-slot="separator" role="separator" aria-orientation="vertical"></span> Examples <span data-slot="separator" role="separator" aria-orientation="vertical"></span> Docs</div></div>
+  <div class="caption">
+    <a href="#component/separator">Separator<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Divide related groups horizontally or vertically.</span>
+    <button class="tool source" aria-label="View Separator code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let divider = bloodshad.separator(true)
+html&quot;&lt;div class=\&quot;bs-row\&quot;&gt;Library $divider Examples $divider Docs&lt;/div&gt;&quot;</code></pre>
+</article><article class="tile" data-slug="scroll-area" data-category="Display" data-file="display">
+  <div class="preview"><div data-slot="scroll-area" role="region" aria-label="Categories" tabindex="0"><p>Actions</p><p>Forms</p><p>Overlays</p><p>Navigation</p><p>Display</p><p>Feedback</p></div></div>
+  <div class="caption">
+    <a href="#component/scroll-area">Scroll Area<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+    <span hidden>Keep long lists within a keyboard-scrollable region.</span>
+    <button class="tool source" aria-label="View Scroll Area code" title="View code"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /> </svg></button>
+  </div>
+  <pre hidden><code>let items = html&quot;&lt;p&gt;Actions&lt;/p&gt;&lt;p&gt;Forms&lt;/p&gt;&lt;p&gt;Overlays&lt;/p&gt;&lt;p&gt;Navigation&lt;/p&gt;&lt;p&gt;Display&lt;/p&gt;&lt;p&gt;Feedback&lt;/p&gt;&quot;
+bloodshad.scroll_area(&quot;Categories&quot;, items)</code></pre>
+</article></div>
+  <section id="empty" hidden><h2>No components found</h2><button type="button" id="reset">Clear filters</button></section>
+  <footer class="bottom"><span>Bloodshad · v0.1.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></footer>
+</main>
+<dialog class="inspector" id="inspect" aria-labelledby="title">
+  <header><h2 id="title"></h2><button type="button" class="tool dismiss" aria-label="Close"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></header>
+  <p class="summary"></p>
+  <div id="mount"></div>
+  <div class="code-head"><span>Blood</span><a id="source" target="_blank" rel="noopener">Source <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a><button data-copy><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code></code></pre>
+</dialog>
+<dialog class="inspector" id="installation" aria-labelledby="install-title">
+  <header><h2 id="install-title">Installation</h2><button type="button" class="tool dismiss" aria-label="Close"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></header>
+  <p class="summary">Use Blood 0.0.25 in a new or existing web project. Run these commands from the package directory.</p>
+  <div class="code-head"><span>Terminal</span><button data-copy><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code>blood pkg add html
+blood pkg add github:CleanSlice/bloodshad@v0.1.0 --path ui --name bloodshad</code></pre>
+  <p class="summary">Load the stylesheet and browser module in your page. The module loads the compiled Blood WebAssembly alongside it.</p>
+  <div class="code-head"><span>HTML</span><button data-copy><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.css"&gt;
+&lt;script type="module" src="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.js"&gt;&lt;/script&gt;</code></pre>
+  <p class="summary"><a href="https://github.com/CleanSlice/bloodshad#readme" target="_blank" rel="noopener">Read the full setup guide <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></p>
+</dialog>
+<div id="notice" role="status"></div>
+</body></html>
