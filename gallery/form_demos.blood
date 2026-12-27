@@ -1,0 +1,353 @@
+namespace gallery
+
+priv fn form_value(fields: [bloodshad.Node], id: str, fallback: str = "") -> str {
+    for field in fields {
+        if field.id == id { return field.value.clone() }
+    }
+    fallback.clone()
+}
+
+priv fn submit_label(title: str) -> html.Html {
+    bloodshad.button(html"$title", bloodshad.Button { submit: true, attrs: html.Attrs.new().set("formmethod","dialog") })
+}
+
+priv fn auth_step(title: str, mode: str) -> html.Html {
+    bloodshad.button(html"$title", bloodshad.Button { variant: .Ghost, size: .Sm, attrs: html.Attrs.new().set("data-click","auth-step").set("data-arg",mode) })
+}
+
+priv fn demo_email(id: str, value: str = "") -> html.Html {
+    let mail = bloodshad.input(id, bloodshad.Input {
+        kind: .Email
+        required: true
+        value: value.clone()
+        placeholder: "you@example.com"
+        attrs: html.Attrs.new().set("autocomplete", "off").set("maxlength", "128")
+    })
+    bloodshad.field(id, "Email address", mail)
+}
+
+priv fn demo_name(id: str, name: str = "") -> html.Html {
+    let control = bloodshad.input(id, bloodshad.Input {
+        required: true
+        placeholder: "Taylor Park"
+        value: name.clone()
+        attrs: html.Attrs.new().set("maxlength","42")
+    })
+    bloodshad.field(id, "Display name", control)
+}
+
+priv fn auth_card(mode: str) -> html.Html {
+    let back = auth_step("Back to sign in", "login")
+    if mode == "done" || mode == "recovered" {
+        let message = if mode == "done" { "The demo code matched. No account or session was created." } else { "A connected app could send a reset link here. No email was sent." }
+        let title = if mode == "done" { "Code verified" } else { "Email format accepted" }
+        return bloodshad.card(title, message, back)
+    }
+    let email = demo_email("auth-email")
+    let title = "Sign in"
+    let lead = "Enter sample credentials to try two-step verification."
+    let content = html.Html.empty()
+    let links = back.clone()
+    if mode == "otp" {
+        title = "Verify your code"
+        lead = "Use the six-digit demo code 042681."
+        let otp = bloodshad.field("auth-code", "Verification code", bloodshad.input_otp("auth-code", "Verification code"))
+        content = html"$otp${submit_label("Verify code")}"
+    } else if mode == "forgot" {
+        title = "Forgot password?"
+        lead = "Check a recovery address locally."
+        content = html"$email${submit_label("Check address")}"
+    } else {
+        let input = bloodshad.password_input("auth-password", "Password", true, html.Attrs.new().set("autocomplete","new-password").set("aria-describedby","auth-password-hint"))
+        let secret = bloodshad.field("auth-password", "Password", input, "Use at least 8 characters. Never enter a real password.")
+        if mode == "register" {
+            title = "Sign up"
+            lead = "Try the registration form with sample data."
+            let again = bloodshad.password_input("auth-repeat", "Confirm password", true, html.Attrs.new().set("autocomplete","new-password"))
+            let repeat = bloodshad.field("auth-repeat", "Confirm password", again)
+            content = html"${demo_name("auth-name")}$email$secret$repeat${submit_label("Continue")}"
+        } else {
+            content = html"$email$secret${submit_label("Sign in")}"
+            links = html"${auth_step("Forgot password?", "forgot")}${auth_step("Sign up", "register")}"
+        }
+    }
+    let attrs = html.Attrs.new().set("data-arg", mode).set("autocomplete", "off")
+    let form = bloodshad.form("auth-form", content, "auth-submit", attrs)
+    bloodshad.card(title, lead, form, html"<div class=\"auth-links\">$links</div>")
+}
+
+pub fn authentication() -> html.Html {
+    let sample = bloodshad.badge(html"Local demo", .Outline)
+    html"""
+        <div class="auth-screen">
+          <div class="auth-brand">
+            <img src="assets/dark.svg" width="137" height="31" alt="Bloodshad">
+            <div><h2>One workspace.<br>All your projects.</h2>
+              <p>Explore account flows in your browser. The demo never sends your details to a server.</p></div>
+            $sample
+          </div>
+          <div id="auth-panel" tabindex="-1">${auth_card("login")}</div>
+        </div>
+        """
+}
+
+priv fn form_problem(mut out: bloodshad.Effects, id: str, message: str) {
+    out.attr(">output", "id", "$id-error")
+    out.attr("#$id", "aria-invalid", "true")
+    out.attr("#$id", "aria-errormessage", "$id-error")
+    out.send("text", ">output", message)
+    out.send("focus", "#$id")
+}
+
+priv fn auth_open(mut out: bloodshad.Effects, mode: str) {
+    out.render("#auth-panel", auth_card(mode))
+    let target = match mode {
+        "login" | "forgot" => "#auth-email",
+        "register" => "#auth-name",
+        "otp" => "#auth-code",
+        _ => "#auth-panel",
+    }
+    out.send("focus",target)
+}
+
+priv fn auth_submit(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    out.send("prevent")
+    out.send("remove", ">input", "", "aria-invalid")
+    out.send("remove", ">input", "", "aria-errormessage")
+    if e.arg == "otp" {
+        if form_value(e.fields,"auth-code") == "042681" { auth_open(mut out, "done") }
+        else { form_problem(mut out, "auth-code", "The code did not match. Try 042681.") }
+        return
+    }
+    if e.arg == "register" && form_value(e.fields,"auth-name").trim().is_empty() {
+        form_problem(mut out, "auth-name", "Enter a display name.")
+        return
+    }
+    if e.arg == "forgot" {
+        auth_open(mut out, "recovered")
+        return
+    }
+    let password = form_value(e.fields,"auth-password")
+    let length: u64 = 0
+    for _c in password.chars() { length += 1 }
+    if length < 8 {
+        form_problem(mut out, "auth-password", "Use at least 8 characters.")
+    } else if e.arg == "register" && form_value(e.fields,"auth-repeat") != password {
+        form_problem(mut out, "auth-repeat", "The passwords do not match.")
+    } else { auth_open(mut out, "otp") }
+}
+
+// Store only the corresponding settings form. Authentication never uses this path.
+priv fn settings_sections() -> Vec<str> {
+    ["Profile", "Account", "Appearance", "Notifications", "Security", "Billing"]
+}
+
+priv fn preference_switch(id: str, label: str, fields: [bloodshad.Node], initial: bool = false) -> html.Html {
+    let selected = if fields.is_empty() { initial } else { form_value(fields,id) == "on" }
+    bloodshad.switch(id, label, bloodshad.Choice { checked: selected })
+}
+
+priv fn plan_cost(fields: [bloodshad.Node]) -> str {
+    let seats = std.num.clamp(std.num.parse_u64(form_value(fields, "pref-seats")) ?? 3, 1, 100)
+    if form_value(fields, "pref-cycle") == "yearly" { return "USD ${seats * 96} per year" }
+    "USD ${seats * 10} per month"
+}
+
+priv fn preference_fields(section: str, fields: [bloodshad.Node]) -> html.Html {
+    match section {
+        "Profile" => {
+            let name = demo_name("pref-name", form_value(fields,"pref-name","Taylor Park"))
+            let about = bloodshad.textarea("pref-bio","What do you work on?",form_value(fields,"pref-bio","Product designer"),html.Attrs.new().set("maxlength","160"))
+            let bio = bloodshad.field("pref-bio","Bio",about,"Up to 160 characters.")
+            html"$name$bio"
+        },
+        "Account" => {
+            let email = demo_email("pref-email",form_value(fields,"pref-email","taylor@example.com"))
+            let zone = bloodshad.native_select("pref-zone","Time zone",[
+                bloodshad.Item { value: "utc", text: "UTC" },
+                bloodshad.Item { value: "kyiv", text: "Europe / Kyiv" },
+                bloodshad.Item { value: "london", text: "Europe / London" },
+                bloodshad.Item { value: "tokyo", text: "Asia / Tokyo" }
+            ], form_value(fields,"pref-zone","utc"))
+            html"$email${bloodshad.field("pref-zone", "Time zone", zone)}"
+        },
+        "Appearance" => {
+            let density = bloodshad.radio_group("pref-density","Form density",[
+                bloodshad.Item { value: "roomy", text: "Comfortable" },
+                bloodshad.Item { value: "compact", text: "Compact" }
+            ],form_value(fields,"pref-density","roomy"))
+            let theme = bloodshad.button(html"${bloodshad.icon("moon")} Toggle theme",bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click","theme") })
+            let row = bloodshad.item("Site theme", "Changes immediately", theme)
+            html"$row<strong>Form density</strong>$density"
+        },
+        "Notifications" => {
+            let mentions = preference_switch("pref-mentions","Mentions",fields,true)
+            let comments = preference_switch("pref-comments","Comments on my tasks",fields,true)
+            let news = preference_switch("pref-news","Product news",fields)
+            // A successful form with every switch off is distinct from a fresh demo.
+            html"<input type=\"hidden\" name=\"pref-initialized\" value=\"1\">$mentions$comments$news"
+        },
+        "Security" => {
+            let confirm = preference_switch("pref-confirm","Ask for a code on new devices",fields,true)
+            let timeout = bloodshad.native_select("pref-lock","Lock after",[
+                bloodshad.Item { value: "5", text: "5 minutes" },
+                bloodshad.Item { value: "15", text: "15 minutes" },
+                bloodshad.Item { value: "60", text: "1 hour" }
+            ],form_value(fields,"pref-lock","15"))
+            html"$confirm${bloodshad.field("pref-lock","Lock after",timeout)}"
+        },
+        _ => {
+            let seats = bloodshad.input("pref-seats",bloodshad.Input {
+                kind: .Number
+                required: true
+                value: form_value(fields,"pref-seats","3")
+                attrs: html.Attrs.new().set("min","1").set("max","100")
+            })
+            let quantity = bloodshad.field("pref-seats","Seats",seats,"Between 1 and 100 people.")
+            let cycle = bloodshad.radio_group("pref-cycle","Billing cycle",[
+                bloodshad.Item { value: "monthly", text: "Monthly · USD 10 per seat" },
+                bloodshad.Item { value: "yearly", text: "Annual · USD 96 per seat" }
+            ],form_value(fields,"pref-cycle","monthly"))
+            html"$quantity$cycle${bloodshad.separator()}<strong id=\"pref-total\">${plan_cost(fields)}</strong>"
+        },
+    }
+}
+
+priv fn preference_card(section: str) -> html.Html {
+    let id = "prefs-${std.text.lower(section)}"
+    let lead = match section {
+        "Profile" => "Choose how your sample profile appears in the workspace.",
+        "Account" => "Use an example address for this local profile.",
+        "Appearance" => "Choose the spacing used throughout these settings.",
+        "Notifications" => "Choose the updates you would receive. No emails are sent.",
+        "Security" => "Explore a session policy without changing device protection.",
+        _ => "Estimate the sample team plan. No payments are collected.",
+    }
+    let button = if section == "Billing" { "Save estimate" } else { "Save changes" }
+    let attrs = html.Attrs.new().set("data-arg",section).set("data-mount","prefs-load").set("autocomplete","off")
+    let body = html"<div class=\"pref-controls\">${preference_fields(section,[])}</div>${submit_label(button)}"
+    let editor = bloodshad.form(id, body, "prefs-save", attrs)
+    bloodshad.card(section, lead, editor)
+}
+
+priv fn preference_reset() -> html.Html {
+    let cancel = bloodshad.button(html"Cancel",bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().flag("data-bs-close") })
+    let reset = bloodshad.button(html"Reset settings",bloodshad.Button { variant: .Destructive, attrs: html.Attrs.new().set("data-click","prefs-reset") })
+    let confirmation = bloodshad.alert_dialog(html"Reset all settings",bloodshad.Modal {
+        id: "prefs-confirm"
+        title: "Restore demo defaults?"
+        description: "This clears saved changes and drafts in all six settings sections."
+    },html"<div class=\"bs-row\">$cancel$reset</div>")
+    bloodshad.dialog(html"Manage data",bloodshad.Modal {
+        id: "prefs-data"
+        title: "Local demo data"
+        description: "This browser stores the settings you save here. The site theme is managed separately."
+    },confirmation)
+}
+
+pub fn settings() -> html.Html {
+    let sections: Vec<bloodshad.Tab> = []
+    for section in settings_sections() {
+        sections.push(bloodshad.Tab { label: section.clone(), panel: preference_card(section) })
+    }
+    let menu = bloodshad.tabs("prefs-menu","Workspace settings",sections)
+    html"""
+        <div id="account-prefs">
+          <div class="prefs-person">
+            <div class="bs-row">${bloodshad.avatar("Demo profile","TP")}<div>
+              <strong id="prefs-person-name">Taylor Park</strong>
+              <small id="prefs-person-email">taylor@example.com</small>
+            </div></div>
+            ${preference_reset()}
+          </div>
+          $menu
+          <p>Demo settings are saved only in this browser. Use sample data.</p>
+        </div>
+        """
+}
+
+priv fn reflect_preferences(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
+    match section {
+        "Profile" => {
+            let name = form_value(fields,"pref-name","Taylor Park").trim()
+            out.send("text", "#prefs-person-name", name)
+            let initials = ""
+            let count: u64 = 0
+            for word in name.split(" ") {
+                if word.is_empty() { continue }
+                let end: u64 = 1
+                while !word.is_char_boundary(end) { end += 1 }
+                initials.push(word[0..end])
+                count += 1
+                if count == 2 { break }
+            }
+            out.send("text", "#account-prefs [data-slot=avatar]", initials)
+        },
+        "Account" => out.send("text", "#prefs-person-email", form_value(fields,"pref-email","taylor@example.com")),
+        "Appearance" => out.send("class", "#account-prefs", "${form_value(fields,"pref-density") == "compact"}", "compact"),
+        "Billing" => out.send("text", "#pref-total", plan_cost(fields)),
+        _ => (),
+    }
+}
+
+priv fn restore_preference(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
+    let form = "#prefs-${std.text.lower(section)}"
+    out.render("$form .pref-controls", preference_fields(section,fields))
+    out.send("text","$form output")
+    reflect_preferences(section,fields,mut out)
+}
+
+pub fn form_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    match e.action {
+        "auth-step" => auth_open(mut out, e.arg),
+        "auth-submit" => auth_submit(e, mut out),
+        "prefs-load" => out.send("load", "@self", "bloodshad.demo.${e.arg}", "prefs-restore"),
+        "prefs-restore" => {
+            if e.value.is_empty() { return }
+            let fields = std.json.decode<Vec<bloodshad.Node>>(e.value) ?? []
+            restore_preference(e.arg, fields, mut out)
+        },
+        "prefs-save" => {
+            out.send("prevent")
+            if e.arg == "Profile" && form_value(e.fields,"pref-name").trim().is_empty() {
+                form_problem(mut out, "pref-name", "Enter a display name.")
+                return
+            }
+            out.send("remove", ">input", "", "aria-invalid")
+            out.send("remove", ">input", "", "aria-errormessage")
+            reflect_preferences(e.arg,e.fields,mut out)
+            out.send("save", "@self", std.json.encode(e.fields), "bloodshad.demo.${e.arg}")
+            out.send("text", ">output", "${e.arg} updated in this demo.")
+        },
+        "prefs-reset" => {
+            out.send("close", "#prefs-confirm")
+            out.send("close", "#prefs-data")
+            for section in settings_sections() {
+                out.send("save", "@self", "", "bloodshad.demo.$section")
+                restore_preference(section, [], mut out)
+            }
+            notice(mut out, "Demo settings reset")
+        },
+        _ => (),
+    }
+}
+
+test "local sign up compares passwords and keeps the credential out of effects" {
+    let e = bloodshad.Event { action: "auth-submit", arg: "register", fields: [
+        bloodshad.Node { id: "auth-name", value: "Test" },
+        bloodshad.Node { id: "auth-password", value: "a-sample-password" },
+        bloodshad.Node { id: "auth-repeat", value: "mismatch" }
+    ] }
+    let out = bloodshad.Effects {}
+    form_demo_event(e,mut out)
+    let json = std.json.encode(out.list)
+    assert json.contains("do not match")
+    assert !json.contains("a-sample-password")
+    assert !json.contains("save")
+    assert out.list[0].op == "prevent"
+}
+
+test "billing estimate distinguishes monthly and annual plans" {
+    assert plan_cost([]) == "USD 30 per month"
+    assert plan_cost([bloodshad.Node { id: "pref-seats", value: "5" },bloodshad.Node { id: "pref-cycle", value: "yearly" }]) == "USD 480 per year"
+}
