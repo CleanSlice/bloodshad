@@ -1,0 +1,112 @@
+/* The editor stays readable while the preview follows the chosen tokens. */
+#view-themes .theme-grid {
+  grid-template-columns:clamp(332px,28vw,390px) minmax(0,1fr);
+  gap:clamp(20px,2.5vw,44px);
+  margin-top:28px;
+}
+.theme-editor {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:25px;
+  padding:clamp(16px,1.8vw,26px);
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:calc(var(--radius) * 1.4);
+  box-shadow:var(--shadow);
+}
+.theme-editor fieldset {
+  min-inline-size:0;
+  margin:0;
+  border:0;
+  padding:0;
+}
+.theme-editor legend { font-size:15px; font-weight:590; letter-spacing:-.025em; padding:0; margin:0 0 12px }
+.palette-options,.corner-options,.accent-options,.theme-actions { display:grid; gap:8px }
+.palette-options { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.corner-options { grid-template-columns:repeat(5,minmax(0,1fr)) }
+.accent-options { grid-template-columns:repeat(6,minmax(0,1fr)); justify-items:center }
+.theme-editor fieldset [data-slot=button] {
+  min-width:0;
+  padding:10px 3px;
+  height:auto;
+  font-size:13px;
+  white-space:normal;
+  flex-direction:column;
+  line-height:1.35;
+}
+.theme-editor fieldset [aria-pressed=true] {
+  border-color:var(--foreground);
+  box-shadow:inset 0 0 0 1px var(--foreground);
+}
+.theme-editor fieldset button:hover { border-color:var(--muted-foreground) }
+.theme-editor button:focus-visible { outline:2px solid var(--foreground) }
+.palette-sample {
+  width:calc(100% - 14px);
+  height:16px;
+  border-radius:4px;
+  background:linear-gradient(90deg,var(--tone) 34%,color-mix(in srgb,var(--tone) 58%,white) 34% 67%,color-mix(in srgb,var(--tone) 17%,white) 67%);
+}
+[data-theme-scheme=blood] { --tone:#ce1834 }
+[data-theme-scheme=neutral] { --tone:#262626 }
+[data-theme-scheme=slate] { --tone:#334155 }
+[data-theme-scheme=zinc] { --tone:#52525b }
+[data-theme-scheme=gray] { --tone:#374151 }
+[data-theme-scheme=stone] { --tone:#57534e }
+.theme-editor [data-slot=button][data-theme-accent] {
+  background:var(--sample);
+  color:var(--primary-foreground);
+  width:min(36px,100%);
+  aspect-ratio:1;
+  border-radius:100%;
+  padding:0;
+  border:2px solid var(--background);
+  box-shadow:none;
+}
+.theme-editor [data-theme-accent][aria-pressed=true] { outline:2px solid var(--foreground) }
+.theme-editor [data-theme-accent]:focus-visible { outline-offset:3px }
+.theme-editor [data-theme-accent][aria-pressed=false] svg { visibility:hidden }
+.theme-editor [data-theme-accent] svg { stroke-width:3 }
+.custom-accent {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:14px;
+  padding:7px 9px 7px 12px;
+  border:1px solid var(--input);
+  border-radius:var(--radius);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+}
+.custom-accent code { font-size:12px; color:var(--muted-foreground); margin-left:auto }
+.custom-accent input { flex:none; width:32px; height:25px; padding:0; border:0; border-radius:4px; overflow:hidden; cursor:pointer }
+.custom-accent input::-webkit-color-swatch-wrapper { padding:0 }
+.custom-accent input::-webkit-color-swatch { border:none }
+.corner-sample {
+  width:19px;
+  height:19px;
+  border:solid currentColor;
+  border-width:2px 0 0 2px;
+  border-top-left-radius:var(--sample);
+}
+.theme-actions { grid-template-columns:minmax(0,1fr) auto; padding-top:20px; border-top:1px solid var(--border) }
+.theme-actions svg:last-of-type,.dark .theme-actions svg:first-of-type { display:none }
+.dark .theme-actions svg:last-of-type { display:block }
+.theme-preview [data-slot=code-block] { margin:22px 0 0 }
+@media(min-width:921px) and (min-height:710px) {
+  .theme-editor { position:sticky; top:24px }
+}
+@media(max-width:920px) {
+  #view-themes .theme-grid { grid-template-columns:minmax(0,1fr) }
+}
+@media(min-width:660px) and (max-width:920px) {
+  .theme-editor { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 30px }
+  .theme-actions { align-self:end; padding-top:0; border:0 }
+}
+@media(max-width:390px) {
+  .theme-editor { padding:13px; gap:20px }
+  .theme-editor fieldset [data-slot=button] { font-size:12px }
+  .theme-editor [data-slot=button][data-theme-accent] { padding:0 }
+  .palette-options,.corner-options,.accent-options { gap:5px }
+  .theme-actions button { padding-inline:10px }
+}

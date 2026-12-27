@@ -65,32 +65,61 @@ priv fn guides_next(id: str) -> html.Html {
 }
 
 pub fn themes() -> html.Html {
-    let options: Vec<bloodshad.Item> = []
+    let palettes: Vec<html.Html> = []
     for name in ["Blood Red","Neutral","Slate","Zinc","Gray","Stone"] {
-        let value = if name == "Blood Red" { "blood" } else { std.text.lower(name) }
-        options.push(bloodshad.Item { text: name.clone(), value: value })
+        let key = if name == "Blood Red" { "blood" } else { std.text.lower(name) }
+        let attrs = html.Attrs.new().set("data-click","scheme").set("value",key).set("data-arg",key).set("data-theme-scheme",key).set("aria-pressed","${key == "blood"}")
+        let label = html"<span class=\"palette-sample\" aria-hidden=\"true\"></span>$name"
+        palettes.push(bloodshad.button(label, bloodshad.Button { variant: .Outline, attrs: attrs }))
     }
-    let scheme = bloodshad.native_select("scheme", "Color scheme", options, "blood", html.Attrs.new().set("data-change", "scheme"))
-    let radius = bloodshad.native_select("radius", "Radius", [
-        bloodshad.Item { text: "Square", value: "0" }, bloodshad.Item { text: "4 px", value: "4" },
-        bloodshad.Item { text: "8 px", value: "8" }, bloodshad.Item { text: "12 px", value: "12" },
-        bloodshad.Item { text: "16 px", value: "16" },
-    ], "8", html.Attrs.new().set("data-change", "radius"))
-    let primary = bloodshad.color_picker("accent","Primary color","#ce1834",html.Attrs.new().set("data-input", "accent"))
+    let accents: Vec<html.Html> = []
+    for item in [
+        bloodshad.Item { text: "Blood Red", value: "#ce1834" },
+        bloodshad.Item { text: "Amber", value: "#f59e0b" },
+        bloodshad.Item { text: "Emerald", value: "#059669" },
+        bloodshad.Item { text: "Blue", value: "#2563eb" },
+        bloodshad.Item { text: "Violet", value: "#7c3aed" },
+        bloodshad.Item { text: "Pink", value: "#db2777" },
+    ] {
+        let color = item.value.clone()
+        let attrs = html.Attrs.new().set("data-click","accent").set("value",color).set("data-arg",color).set("data-theme-accent",color).set("aria-pressed","${color == "#ce1834"}")
+        let sample = html.Css.Value.hex(color) ?? html.Css.Value.rgb(0,0,0)
+        let named = attrs.set("title",item.text).set("aria-label",item.text).css_var("--sample",sample)
+        accents.push(bloodshad.button(bloodshad.icon("check"),bloodshad.Button { variant: .Outline, attrs: named }))
+    }
+    let corners: Vec<html.Html> = []
+    for n in [0u32,4,8,12,16] {
+        let attrs = html.Attrs.new().set("data-click","radius").set("value","$n").set("data-arg","$n").set("data-theme-radius","$n").set("aria-pressed","${n == 8}")
+        let sample = html"<span class=\"corner-sample\" aria-hidden=\"true\"></span>$n px"
+        corners.push(bloodshad.button(sample,bloodshad.Button { variant: .Outline, attrs: attrs.css_var("--sample",html.Css.Value.px(n.to_f32())) }))
+    }
+    let primary = bloodshad.color_picker("accent","Custom color","#ce1834",html.Attrs.new().set("data-input", "accent"))
     let reset = bloodshad.button(html"Reset", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click","defaults") })
-    let toggle = bloodshad.button(html"Switch theme", bloodshad.Button { attrs: html.Attrs.new().set("data-click","theme") })
+    let toggle = bloodshad.button(html"${bloodshad.icon("moon")}${bloodshad.icon("sun")} Switch theme", bloodshad.Button { attrs: html.Attrs.new().set("data-click","theme") })
     html"""
         <section data-view hidden id="view-themes" tabindex="-1">
           <h1>Themes</h1><p class="summary">Customize the entire site. Your choices stay in this browser.</p>
           <div class="theme-grid">
-            <div class="bs-stack">
-              ${bloodshad.field("scheme","Palette",scheme)}
-              ${bloodshad.field("accent","Primary color",primary)}
-              ${bloodshad.field("radius","Corner radius",radius)}
-              <div class="bs-row">$toggle$reset</div>
+            <div class="theme-editor">
+              <fieldset id="scheme">
+                <legend>Palette</legend>
+                <div class="palette-options">${html.Html.concat(palettes)}</div>
+              </fieldset>
+              <fieldset>
+                <legend>Primary color</legend>
+                <div class="accent-options">${html.Html.concat(accents)}</div>
+                <label class="custom-accent" for="accent">Custom color <code id="accent-value">#ce1834</code>$primary</label>
+              </fieldset>
+              <fieldset id="radius">
+                <legend>Corner radius</legend>
+                <div class="corner-options">${html.Html.concat(corners)}</div>
+              </fieldset>
+              <div class="theme-actions">$toggle$reset</div>
+            </div>
+            <div class="theme-preview">
+              ${overview("theme")}
               ${codebox("theme-code","CSS","")}
             </div>
-            ${overview("theme")}
           </div>
         </section>
         """
