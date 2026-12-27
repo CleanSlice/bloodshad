@@ -1,0 +1,139 @@
+namespace gallery
+
+priv fn icon(name: str) -> html.Html { bloodshad.icon(name) }
+
+/// A family of dotted cubic curves creates the header graphic at any resolution.
+pub fn wave() -> str {
+    let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 200\" fill=\"none\" stroke=\"#f22540\" stroke-width=\"2.15\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 6.2\">"
+    for k in 0..39u64 {
+        let i = k.to_i64()
+        let curve = "M-10 ${98 + i} C100 ${106 + i}, 140 ${210 - i * 4}, 233 ${140 - i * 2} S${355 + i},${-35 + i * 5} ${445 + i},${69 + i * 3} S589 ${179 - i * 4},690 ${84 - i}"
+        svg.push("<path d=\"$curve\"/>")
+    }
+    svg.push("</svg>")
+    svg
+}
+
+priv fn header() -> html.Html {
+    let find = icon("search")
+    let moon = icon("moon")
+    let sun = icon("sun")
+    html"""
+        <header class="top"><div class="wrap top-inner">
+          <a class="brand" href="#components"><img src="assets/drop.svg" width="27" height="31" alt="">Bloodshad</a>
+          <span class="version">v0.1.0</span>
+          <nav class="main-nav" aria-label="Main"><a href="#components" aria-current="page">Components</a><a href="#installation">Installation</a></nav>
+          <div class="tools">
+            <label class="search">$find<input type="search" placeholder="Search components..." aria-label="Search components" id="search" autocomplete="off"><kbd>⌘ K</kbd></label>
+            <a class="tool github" href="https://github.com/CleanSlice/bloodshad" target="_blank" rel="noopener" aria-label="GitHub repository"><img src="assets/github.svg" alt="" width="20" height="20"></a>
+            <button class="tool" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">$moon$sun</button>
+          </div>
+        </div></header>
+        """
+}
+
+priv fn toolbar() -> html.Html {
+    let grid = icon("layout-grid")
+    let list = icon("list")
+    let buttons: Vec<html.Html> = []
+    for category in ["All", "Actions", "Forms", "Display", "Feedback", "Navigation", "Overlays"] {
+        let active = category == "All"
+        buttons.push(html"<button type=\"button\" data-filter=\"$category\" aria-pressed=\"$active\">$category</button>")
+    }
+    let filters = html.Html.concat(buttons)
+    html"""
+        <div class="toolbar">
+          <div class="categories" role="group" aria-label="Category">$filters</div>
+          <div class="layout" role="group" aria-label="Layout">
+            <button aria-pressed="true" data-layout="grid" aria-label="Grid view" title="Grid view">$grid</button>
+            <button aria-pressed="false" data-layout="list" aria-label="List view" title="List view">$list</button>
+          </div>
+        </div>
+        """
+}
+
+priv fn tile(entry: Example, code: str) -> html.Html {
+    let slug = entry.slug.clone()
+    let name = entry.name.clone()
+    let arrow = icon("arrow-up-right")
+    let brackets = icon("code-xml")
+    html"""
+        <article class="tile" data-slug="$slug" data-category="${entry.category}" data-file="${entry.source}">
+          <div class="preview">${entry.preview}</div>
+          <div class="caption">
+            <a href="#component/$slug">$name$arrow</a>
+            <span hidden>${entry.description}</span>
+            <button class="tool source" aria-label="View $name code" title="View code">$brackets</button>
+          </div>
+          <pre hidden><code>$code</code></pre>
+        </article>
+        """
+}
+
+priv fn inspector() -> html.Html {
+    let close = icon("x")
+    let copy = icon("copy")
+    let arrow = icon("arrow-up-right")
+    html"""
+        <dialog class="inspector" id="inspect" aria-labelledby="title">
+          <header><h2 id="title"></h2><button type="button" class="tool dismiss" aria-label="Close">$close</button></header>
+          <p class="summary"></p>
+          <div id="mount"></div>
+          <div class="code-head"><span>Blood</span><a id="source" target="_blank" rel="noopener">Source $arrow</a><button data-copy>$copy Copy code</button></div>
+          <pre tabindex="0"><code></code></pre>
+        </dialog>
+        <dialog class="inspector" id="installation" aria-labelledby="install-title">
+          <header><h2 id="install-title">Installation</h2><button type="button" class="tool dismiss" aria-label="Close">$close</button></header>
+          <p class="summary">Use Blood 0.0.25 in a new or existing web project. Run these commands from the package directory.</p>
+          <div class="code-head"><span>Terminal</span><button data-copy>$copy Copy code</button></div>
+          <pre tabindex="0"><code>blood pkg add html
+        blood pkg add github:CleanSlice/bloodshad@v0.1.0 --path ui</code></pre>
+          <p class="summary">Load the stylesheet and browser module in your page. The module loads the compiled Blood WebAssembly alongside it.</p>
+          <div class="code-head"><span>HTML</span><button data-copy>$copy Copy code</button></div>
+          <pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/bloodshad.css"&gt;
+        &lt;script type="module" src="https://cleanslice.github.io/bloodshad/bloodshad.js"&gt;&lt;/script&gt;</code></pre>
+          <p class="summary"><a href="https://github.com/CleanSlice/bloodshad#readme" target="_blank" rel="noopener">Read the full setup guide $arrow</a></p>
+        </dialog>
+        """
+}
+
+pub fn page(source: str) -> html.Html {
+    let cards: Vec<html.Html> = []
+    for entry in catalogue() {
+        let code = snippet(source, entry.slug)
+        assert !code.is_empty()
+        assert !entry.preview.is_empty()
+        cards.push(tile(entry, code))
+    }
+    let count = cards.len()
+    let tiles = html.Html.concat(cards)
+    let arrow = icon("arrow-up-right")
+    html"""
+        <!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="description" content="Explore, try and copy shadcn-style UI components written in Blood.">
+        <title>Components · Bloodshad</title>
+        <link rel="icon" href="assets/drop.svg">
+        <link rel="preload" as="font" href="assets/geist.woff2" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="bloodshad.css"><link rel="stylesheet" href="assets/gallery.css">
+        <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark') } catch {}</script>
+        <script type="module" src="assets/gallery.js"></script>
+        </head>
+        <body>
+        ${header()}
+        <main class="wrap">
+          <section class="intro"><div><h1>Components <span id="count">$count</span></h1>
+          <p>Interactive shadcn/ui components written in <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood$arrow</a></p></div>
+          <img class="wave" src="assets/wave.svg" alt=""></section>
+          ${toolbar()}
+          <div class="gallery" id="gallery">$tiles</div>
+          <section id="empty" hidden><h2>No components found</h2><button type="button" id="reset">Clear filters</button></section>
+          <footer class="bottom"><span>Bloodshad · v0.1.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
+        </main>
+        ${inspector()}
+        <div id="notice" role="status"></div>
+        </body></html>
+        """
+}

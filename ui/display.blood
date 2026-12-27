@@ -1,0 +1,89 @@
+namespace bloodshad
+
+@derive(Copy)
+pub enum Tone { Default, Secondary, Outline, Success, Warning, Info, Destructive }
+
+priv fn tone_name(tone: Tone) -> str {
+    match tone {
+        .Default => "default",
+        .Secondary => "secondary",
+        .Outline => "outline",
+        .Success => "success",
+        .Warning => "warning",
+        .Info => "info",
+        .Destructive => "destructive",
+    }
+}
+
+pub fn badge(child: html.Html, tone: Tone = .Default) -> html.Html {
+    html"<span data-slot=\"badge\" data-variant=\"${tone_name(tone)}\">$child</span>"
+}
+
+/// Fallback text remains visible while the image loads or if it fails.
+pub fn avatar(name: str, fallback: str, src: str = "") -> html.Html {
+    let image = if src.is_empty() { html.Html.empty() } else { html"<img alt=\"\" src=\"$src\">" }
+    html"<span data-slot=\"avatar\" role=\"img\" aria-label=\"$name\">$fallback$image</span>"
+}
+
+pub fn avatar_group(children: html.Html, remaining: u32 = 0) -> html.Html {
+    let extra = if remaining == 0 { html.Html.empty() } else { html"<span data-slot=\"avatar\">+$remaining</span>" }
+    html"<span data-slot=\"avatar-group\">$children$extra</span>"
+}
+
+pub fn card(title: str, description: str, content: html.Html, footer: html.Html = html.Html.empty()) -> html.Html {
+    let actions = if footer.is_empty() { html.Html.empty() } else { html"<footer data-slot=\"card-footer\">$footer</footer>" }
+    html"<section data-slot=\"card\"><header><h3>$title</h3><p>$description</p></header><div data-slot=\"card-content\">$content</div>$actions</section>"
+}
+
+pub fn empty(title: str, description: str, action: html.Html) -> html.Html {
+    html"<section data-slot=\"empty\"><h3>$title</h3><p>$description</p>$action</section>"
+}
+
+pub fn alert(title: str, description: str, tone: Tone = .Outline) -> html.Html {
+    let role = if tone is .Destructive { "alert" } else { "status" }
+    html"<div data-slot=\"alert\" role=\"$role\" data-variant=\"${tone_name(tone)}\"><strong>$title</strong><p>$description</p></div>"
+}
+
+pub fn progress(title: str, value: u32) -> html.Html {
+    let percent = std.num.min(value, 100)
+    html"<progress data-slot=\"progress\" aria-label=\"$title\" max=\"100\" value=\"$percent\">$percent%</progress>"
+}
+
+pub fn skeleton() -> html.Html {
+    html"<span data-slot=\"skeleton\" aria-hidden=\"true\"></span>"
+}
+
+pub fn spinner(title: str = "Loading") -> html.Html {
+    html"<span data-slot=\"spinner\" role=\"status\" aria-label=\"$title\"></span>"
+}
+
+pub fn kbd(keys: str) -> html.Html {
+    html"<kbd data-slot=\"kbd\">$keys</kbd>"
+}
+
+pub fn separator(vertical: bool = false) -> html.Html {
+    let axis = if vertical { "vertical" } else { "horizontal" }
+    html"<span data-slot=\"separator\" role=\"separator\" aria-orientation=\"$axis\"></span>"
+}
+
+pub fn scroll_area(title: str, content: html.Html) -> html.Html {
+    html"<div data-slot=\"scroll-area\" role=\"region\" aria-label=\"$title\" tabindex=\"0\">$content</div>"
+}
+
+pub fn table(title: str, headers: [str], rows: [Vec<str>]) -> html.Html {
+    let head: Vec<html.Html> = []
+    for column in headers { head.push(html"<th scope=\"col\">$column</th>") }
+    let body: Vec<html.Html> = []
+    for row in rows {
+        let cells: Vec<html.Html> = []
+        for cell in row { cells.push(html"<td>$cell</td>") }
+        body.push(html"<tr>${html.Html.concat(cells)}</tr>")
+    }
+    html"<div data-slot=\"table\"><table aria-label=\"$title\"><thead><tr>${html.Html.concat(head)}</tr></thead><tbody>${html.Html.concat(body)}</tbody></table></div>"
+}
+
+test "data and user-provided URLs are escaped" {
+    assert !avatar("Alex", "AL", "javascript:bad()").as_str().contains("javascript:")
+    assert !table("Team", ["Member"], [["<a>"]]).as_str().contains("<a>")
+    assert progress("Upload", 120).as_str().contains("value=\"100\"")
+}

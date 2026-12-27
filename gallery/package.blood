@@ -1,0 +1,8 @@
+Package {
+    name: "gallery"
+    entry: "gallery.main"
+    deps: [
+        Dep { name: "bloodshad" }
+        Dep { name: "html", source: .Blood }
+    ]
+}

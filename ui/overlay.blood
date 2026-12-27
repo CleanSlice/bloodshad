@@ -1,0 +1,81 @@
+namespace bloodshad
+
+@derive(Copy)
+pub enum Surface { Dialog, Sheet, Drawer, Alert }
+
+pub struct Modal {
+    pub id: str
+    pub title: str
+    pub description: str
+    pub close_label: str = "Close"
+}
+
+priv fn overlay(trigger: html.Html, opts: Modal, children: html.Html, kind: Surface) -> html.Html {
+    let slot = match kind {
+        .Dialog => "dialog",
+        .Sheet => "sheet",
+        .Drawer => "drawer",
+        .Alert => "alert-dialog",
+    }
+    let role = if kind is .Alert { "alertdialog" } else { "dialog" }
+    let id = opts.id.clone()
+    let open = button(trigger, Button {
+        variant: .Outline
+        attrs: html.Attrs.new().set("data-bs-open", id).set("aria-haspopup", "dialog").set("aria-controls", id)
+    })
+    html"""
+        $open
+        <dialog data-slot="$slot" id="$id" role="$role" aria-labelledby="$id-title" aria-describedby="$id-desc">
+          <button type="button" data-bs-close aria-label="${opts.close_label}" class="bs-close">×</button>
+          <h3 id="$id-title">${opts.title}</h3>
+          <p id="$id-desc">${opts.description}</p>
+          $children
+        </dialog>
+        """
+}
+
+pub fn dialog(trigger: html.Html, opts: Modal, children: html.Html) -> html.Html {
+    overlay(trigger, opts, children, .Dialog)
+}
+
+pub fn alert_dialog(trigger: html.Html, opts: Modal, children: html.Html) -> html.Html {
+    overlay(trigger, opts, children, .Alert)
+}
+
+pub fn sheet(trigger: html.Html, opts: Modal, children: html.Html) -> html.Html {
+    overlay(trigger, opts, children, .Sheet)
+}
+
+pub fn drawer(trigger: html.Html, opts: Modal, children: html.Html) -> html.Html {
+    overlay(trigger, opts, children, .Drawer)
+}
+
+pub fn tooltip(id: str, trigger: html.Html, text: str) -> html.Html {
+    let control = button(trigger, Button { variant: .Outline, attrs: html.Attrs.new().set("aria-describedby", id) })
+    html"<span data-slot=\"tooltip\">$control<span id=\"$id\" role=\"tooltip\">$text</span></span>"
+}
+
+pub fn popover(id: str, trigger: html.Html, content: html.Html) -> html.Html {
+    let control = button(trigger, Button { variant: .Outline, attrs: html.Attrs.new().set("popovertarget", id) })
+    html"$control<div id=\"$id\" popover data-slot=\"popover\">$content</div>"
+}
+
+pub fn dropdown_menu(id: str, title: str, items: [Item]) -> html.Html {
+    let control = button(html"$title<span aria-hidden=\"true\">⌄</span>", Button {
+        variant: .Outline
+        attrs: html.Attrs.new().set("popovertarget", id).set("aria-haspopup", "menu").set("aria-controls", id)
+    })
+    let actions: Vec<html.Html> = []
+    for item in items {
+        let flags = html.Attrs.new().flag("disabled", item.disabled)
+        actions.push(html"<button type=\"button\" role=\"menuitem\" tabindex=\"-1\" value=\"${item.value}\" $flags>${item.text}</button>")
+    }
+    html"$control<div id=\"$id\" role=\"menu\" popover aria-label=\"$title\" data-slot=\"dropdown-menu\">${html.Html.concat(actions)}</div>"
+}
+
+test "modal names and menu states" {
+    let modal = dialog(html"Show", Modal { id: "prefs", title: "Preferences", description: "Options" }, html"Body")
+    assert modal.as_str().contains("aria-labelledby=\"prefs-title\"")
+    assert modal.as_str().contains("data-bs-open=\"prefs\"")
+    assert dropdown_menu("actions", "Actions", [Item { value: "remove", text: "Delete", disabled: true }]).as_str().contains("disabled")
+}

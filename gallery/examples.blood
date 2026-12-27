@@ -1,0 +1,417 @@
+namespace gallery
+
+priv fn example_button() -> html.Html {
+    let add = bloodshad.button(html"${bloodshad.icon("plus")} Add new", bloodshad.Button {})
+    let edit = bloodshad.button(html"Outline", bloodshad.Button { variant: .Outline })
+    let save = bloodshad.toggle("Favorite", bloodshad.icon("heart"))
+    html"<div class=\"bs-row\">$add$edit$save</div>"
+}
+
+priv fn example_badge() -> html.Html {
+    let live = bloodshad.badge(html"${bloodshad.icon("circle-check")} Active", .Success)
+    let next = bloodshad.badge(html"${bloodshad.icon("clock-3")} Pending", .Warning)
+    let new_tag = bloodshad.badge(html"New", .Info)
+    html"<div class=\"bs-row\">$live$next$new_tag</div>"
+}
+
+priv fn example_avatar() -> html.Html {
+    let a = bloodshad.avatar("Olivia", "OL", "assets/1494790108377-be9c29b29330.jpg")
+    let c = bloodshad.avatar("Miles", "MI", "assets/1500648767791-00dcc994a43e.jpg")
+    let d = bloodshad.avatar("Eva", "EV", "assets/1534528741775-53994a69daeb.jpg")
+    let e = bloodshad.avatar("Noah", "NO", "assets/1506794778202-cad84cf45f1d.jpg")
+    bloodshad.avatar_group(html"$a$c$d$e", 4)
+}
+
+priv fn example_input() -> html.Html {
+    bloodshad.input("email", bloodshad.Input {
+        kind: .Email
+        placeholder: "Email address"
+        attrs: html.Attrs.new().set("aria-label", "Email address")
+    })
+}
+
+priv fn example_switch() -> html.Html {
+    let news = bloodshad.switch("mail", "Email notifications", bloodshad.Choice { checked: true })
+    let updates = bloodshad.switch("push", "Push notifications")
+    html"<div class=\"bs-stack\">$news$updates</div>"
+}
+
+priv fn example_slider() -> html.Html {
+    let volume = bloodshad.slider("volume", "Volume", 65)
+    html"<div class=\"bs-row\">${bloodshad.icon("volume-2")}$volume<output for=\"volume\">65</output></div>"
+}
+
+priv fn example_tabs() -> html.Html {
+    bloodshad.tabs("profile", "Settings", [
+        bloodshad.Tab { label: "Account", panel: html"Manage your profile." },
+        bloodshad.Tab { label: "Security", panel: html"Manage your password." },
+        bloodshad.Tab { label: "Billing", panel: html"Manage payment methods." },
+    ])
+}
+
+priv fn example_checkbox() -> html.Html {
+    let one = bloodshad.checkbox("terms", "Accept terms", bloodshad.Choice { checked: true })
+    let two = bloodshad.checkbox("offers", "Send me updates")
+    html"<div class=\"bs-stack\">$one$two</div>"
+}
+
+priv fn example_dialog() -> html.Html {
+    let prefs = bloodshad.Modal { id: "prefs", title: "Notifications", description: "Choose the updates you want to receive." }
+    let opt = bloodshad.switch("mentions", "New mentions", bloodshad.Choice { checked: true })
+    let done = bloodshad.button(html"Done", bloodshad.Button { attrs: html.Attrs.new().flag("data-bs-close") })
+    bloodshad.dialog(html"Open dialog", prefs, html"$opt$done")
+}
+
+priv fn example_progress() -> html.Html {
+    let bar = bloodshad.progress("Upload", 72)
+    html"<div class=\"bs-stack\"><div class=\"bs-row\">Uploading… <span>72%</span></div>$bar</div>"
+}
+
+priv fn example_dropdown_menu() -> html.Html {
+    bloodshad.dropdown_menu("actions", "Actions", [
+        bloodshad.Item { value: "copy", text: "Copy link" },
+        bloodshad.Item { value: "save", text: "Save bookmark" },
+        bloodshad.Item { value: "delete", text: "Delete", disabled: true },
+    ])
+}
+
+priv fn example_radio_group() -> html.Html {
+    bloodshad.radio_group("plan", "Plan", [
+        bloodshad.Item { value: "free", text: "Free" },
+        bloodshad.Item { value: "pro", text: "Professional" },
+        bloodshad.Item { value: "team", text: "Team" },
+    ], "pro")
+}
+
+priv fn example_native_select() -> html.Html {
+    bloodshad.native_select("region", "Region", [
+        bloodshad.Item { value: "eu", text: "Europe" },
+        bloodshad.Item { value: "us", text: "North America" },
+        bloodshad.Item { value: "ap", text: "Asia Pacific" },
+    ], "eu")
+}
+
+priv fn example_accordion() -> html.Html {
+    bloodshad.accordion("questions", [
+        bloodshad.Tab { label: "What is Bloodshad?", panel: html"UI components for Blood." },
+        bloodshad.Tab { label: "How do I start?", panel: html"Open Installation in the header." },
+    ])
+}
+
+priv fn example_tooltip() -> html.Html {
+    bloodshad.tooltip("shortcut", html"${bloodshad.icon("plus")} New file", "Create a file")
+}
+
+priv fn example_button_group() -> html.Html {
+    let prev = bloodshad.button(html"${bloodshad.icon("arrow-left")} Back", bloodshad.Button { variant: .Outline })
+    let next = bloodshad.button(html"Next ${bloodshad.icon("arrow-right")}", bloodshad.Button { variant: .Outline })
+    bloodshad.button_group("Steps", html"$prev$next")
+}
+
+priv fn example_toggle() -> html.Html {
+    bloodshad.toggle("Bold", bloodshad.icon("bold"))
+}
+
+priv fn example_toggle_group() -> html.Html {
+    let left = bloodshad.toggle("Left", bloodshad.icon("align-left"), true)
+    let center = bloodshad.toggle("Center", bloodshad.icon("align-center"))
+    let right = bloodshad.toggle("Right", bloodshad.icon("align-right"))
+    bloodshad.toggle_group("Alignment", html"$left$center$right")
+}
+
+priv fn example_textarea() -> html.Html {
+    bloodshad.textarea("notes", "Write a note…", "", html.Attrs.new().set("aria-label", "Notes"))
+}
+
+priv fn example_field() -> html.Html {
+    let attrs = html.Attrs.new().set("aria-describedby", "username-hint")
+    let name = bloodshad.input("username", bloodshad.Input { placeholder: "Your name", attrs: attrs })
+    bloodshad.field("username", "Username", name, "Visible to your team.")
+}
+
+priv fn example_input_group() -> html.Html {
+    let attrs = html.Attrs.new().set("aria-label", "Find files")
+    let find = bloodshad.input("find", bloodshad.Input { kind: .Search, placeholder: "Find files", attrs: attrs })
+    bloodshad.input_group(find, bloodshad.icon("search"), html.Html.empty())
+}
+
+priv fn example_label() -> html.Html {
+    let text = bloodshad.label("project", "Project name")
+    let name = bloodshad.input("project", bloodshad.Input { value: "Bloodshad" })
+    html"<div class=\"bs-stack\">$text$name</div>"
+}
+
+priv fn example_pagination() -> html.Html {
+    bloodshad.pagination("Search results", 4, 2)
+}
+
+priv fn example_breadcrumb() -> html.Html {
+    bloodshad.breadcrumb("Path", [
+        bloodshad.Link { title: "Components", href: "#components" },
+        bloodshad.Link { title: "Forms", href: "#group/forms" },
+    ], "Input")
+}
+
+priv fn example_card() -> html.Html {
+    bloodshad.card("Team access", "Members with editing rights", bloodshad.badge(html"3 editors", .Secondary))
+}
+
+priv fn example_table() -> html.Html {
+    bloodshad.table("Members", ["Name", "Role"], [["Eva", "Owner"], ["Alex", "Editor"]])
+}
+
+priv fn example_alert() -> html.Html {
+    bloodshad.alert("Changes saved", "Your profile is up to date.", .Success)
+}
+
+priv fn example_spinner() -> html.Html {
+    let loading = bloodshad.spinner()
+    bloodshad.button(html"$loading Loading", bloodshad.Button { disabled: true })
+}
+
+priv fn example_skeleton() -> html.Html {
+    let line = bloodshad.skeleton()
+    html"<div class=\"bs-stack\">$line$line$line</div>"
+}
+
+priv fn example_empty() -> html.Html {
+    bloodshad.empty("No messages", "Your inbox is empty.", bloodshad.icon("inbox"))
+}
+
+priv fn example_popover() -> html.Html {
+    let setting = bloodshad.checkbox("labels", "Show labels", bloodshad.Choice { checked: true })
+    bloodshad.popover("view", html"${bloodshad.icon("sliders-horizontal")} View", setting)
+}
+
+priv fn example_sheet() -> html.Html {
+    let opts = bloodshad.Modal { id: "filters", title: "Filters", description: "Choose what to display." }
+    bloodshad.sheet(html"${bloodshad.icon("panel-right")} Open sheet", opts, bloodshad.checkbox("active-only", "Active only"))
+}
+
+priv fn example_drawer() -> html.Html {
+    let opts = bloodshad.Modal { id: "details", title: "Details", description: "Built with Blood and WebAssembly." }
+    bloodshad.drawer(html"Open drawer", opts, bloodshad.badge(html"v0.1.0"))
+}
+
+priv fn example_alert_dialog() -> html.Html {
+    let opts = bloodshad.Modal { id: "discard", title: "Discard draft?", description: "This example only simulates discarding a draft." }
+    let close = html.Attrs.new().flag("data-bs-close")
+    let cancel = bloodshad.button(html"Cancel", bloodshad.Button { variant: .Outline, attrs: close.clone() })
+    let discard = bloodshad.button(html"Discard", bloodshad.Button { variant: .Destructive, attrs: close })
+    bloodshad.alert_dialog(html"Discard draft", opts, html"<div class=\"bs-row\">$cancel$discard</div>")
+}
+
+priv fn example_collapsible() -> html.Html {
+    bloodshad.collapsible("Show dependencies", html"html · Blood 0.0.25")
+}
+
+priv fn example_kbd() -> html.Html {
+    let command = bloodshad.kbd("⌘")
+    let key = bloodshad.kbd("K")
+    html"<div class=\"bs-row\">$command$key</div>"
+}
+
+priv fn example_separator() -> html.Html {
+    let divider = bloodshad.separator(true)
+    html"<div class=\"bs-row\">Library $divider Examples $divider Docs</div>"
+}
+
+priv fn example_scroll_area() -> html.Html {
+    let items = html"<p>Actions</p><p>Forms</p><p>Overlays</p><p>Navigation</p><p>Display</p><p>Feedback</p>"
+    bloodshad.scroll_area("Categories", items)
+}
+
+pub fn catalogue() -> Vec<Example> {
+    [
+        Example {
+            slug: "button", name: "Button", category: "Actions", source: "actions"
+            description: "Trigger an action with a primary, secondary, or icon button."
+            preview: example_button()
+        },
+        Example {
+            slug: "badge", name: "Badge", category: "Display", source: "display"
+            description: "Highlight a status or a short piece of metadata."
+            preview: example_badge()
+        },
+        Example {
+            slug: "avatar", name: "Avatar", category: "Display", source: "display"
+            description: "Represent people with images or initials."
+            preview: example_avatar()
+        },
+        Example {
+            slug: "input", name: "Input", category: "Forms", source: "form"
+            description: "Enter a single line of text with native form validation."
+            preview: example_input()
+        },
+        Example {
+            slug: "switch", name: "Switch", category: "Forms", source: "form"
+            description: "Turn settings on or off using a native checkbox."
+            preview: example_switch()
+        },
+        Example {
+            slug: "slider", name: "Slider", category: "Forms", source: "form"
+            description: "Choose a value within a range with the pointer or arrow keys."
+            preview: example_slider()
+        },
+        Example {
+            slug: "tabs", name: "Tabs", category: "Navigation", source: "navigation"
+            description: "Switch panels with arrow keys, Home, End or a click."
+            preview: example_tabs()
+        },
+        Example {
+            slug: "checkbox", name: "Checkbox", category: "Forms", source: "form"
+            description: "Choose any number of independent options."
+            preview: example_checkbox()
+        },
+        Example {
+            slug: "dialog", name: "Dialog", category: "Overlays", source: "overlay"
+            description: "Open a modal with native focus handling and Escape dismissal."
+            preview: example_dialog()
+        },
+        Example {
+            slug: "progress", name: "Progress", category: "Feedback", source: "display"
+            description: "Show completion of a task on a 0 to 100 scale."
+            preview: example_progress()
+        },
+        Example {
+            slug: "dropdown-menu", name: "Dropdown Menu", category: "Overlays", source: "overlay"
+            description: "Choose a command with arrow keys, Enter or the pointer."
+            preview: example_dropdown_menu()
+        },
+        Example {
+            slug: "radio-group", name: "Radio Group", category: "Forms", source: "form"
+            description: "Select exactly one option from a set."
+            preview: example_radio_group()
+        },
+        Example {
+            slug: "native-select", name: "Native Select", category: "Forms", source: "form"
+            description: "Choose from a list with the browser’s built-in picker."
+            preview: example_native_select()
+        },
+        Example {
+            slug: "accordion", name: "Accordion", category: "Display", source: "navigation"
+            description: "Reveal one section at a time with grouped details elements."
+            preview: example_accordion()
+        },
+        Example {
+            slug: "tooltip", name: "Tooltip", category: "Overlays", source: "overlay"
+            description: "Add a description on hover or keyboard focus."
+            preview: example_tooltip()
+        },
+        Example {
+            slug: "button-group", name: "Button Group", category: "Actions", source: "navigation"
+            description: "Combine related actions into a single control."
+            preview: example_button_group()
+        },
+        Example {
+            slug: "toggle", name: "Toggle", category: "Actions", source: "navigation"
+            description: "Press once to activate, then again to release."
+            preview: example_toggle()
+        },
+        Example {
+            slug: "toggle-group", name: "Toggle Group", category: "Actions", source: "navigation"
+            description: "Arrange related pressed states in a compact group."
+            preview: example_toggle_group()
+        },
+        Example {
+            slug: "textarea", name: "Textarea", category: "Forms", source: "form"
+            description: "Collect multiple lines of text."
+            preview: example_textarea()
+        },
+        Example {
+            slug: "field", name: "Field", category: "Forms", source: "form"
+            description: "Group a label, control and explanatory text."
+            preview: example_field()
+        },
+        Example {
+            slug: "input-group", name: "Input Group", category: "Forms", source: "form"
+            description: "Place a leading or trailing element next to an input."
+            preview: example_input_group()
+        },
+        Example {
+            slug: "label", name: "Label", category: "Forms", source: "form"
+            description: "Give a form control a visible, clickable label."
+            preview: example_label()
+        },
+        Example {
+            slug: "pagination", name: "Pagination", category: "Navigation", source: "navigation"
+            description: "Move between a bounded set of pages."
+            preview: example_pagination()
+        },
+        Example {
+            slug: "breadcrumb", name: "Breadcrumb", category: "Navigation", source: "navigation"
+            description: "Link the current location to its parent pages."
+            preview: example_breadcrumb()
+        },
+        Example {
+            slug: "card", name: "Card", category: "Display", source: "display"
+            description: "Group related content with a title and optional footer."
+            preview: example_card()
+        },
+        Example {
+            slug: "table", name: "Table", category: "Display", source: "display"
+            description: "Present tabular data with scoped column headers."
+            preview: example_table()
+        },
+        Example {
+            slug: "alert", name: "Alert", category: "Feedback", source: "display"
+            description: "Announce a status message inline."
+            preview: example_alert()
+        },
+        Example {
+            slug: "spinner", name: "Spinner", category: "Feedback", source: "display"
+            description: "Indicate ongoing work without a known duration."
+            preview: example_spinner()
+        },
+        Example {
+            slug: "skeleton", name: "Skeleton", category: "Feedback", source: "display"
+            description: "Reserve space for content during loading."
+            preview: example_skeleton()
+        },
+        Example {
+            slug: "empty", name: "Empty", category: "Feedback", source: "display"
+            description: "Explain why a collection has no items."
+            preview: example_empty()
+        },
+        Example {
+            slug: "popover", name: "Popover", category: "Overlays", source: "overlay"
+            description: "Show contextual controls in the browser top layer."
+            preview: example_popover()
+        },
+        Example {
+            slug: "sheet", name: "Sheet", category: "Overlays", source: "overlay"
+            description: "Open a side panel without leaving the current screen."
+            preview: example_sheet()
+        },
+        Example {
+            slug: "drawer", name: "Drawer", category: "Overlays", source: "overlay"
+            description: "Show supplemental content along the bottom edge."
+            preview: example_drawer()
+        },
+        Example {
+            slug: "alert-dialog", name: "Alert Dialog", category: "Overlays", source: "overlay"
+            description: "Ask for confirmation before a consequential action."
+            preview: example_alert_dialog()
+        },
+        Example {
+            slug: "collapsible", name: "Collapsible", category: "Display", source: "navigation"
+            description: "Expand or collapse a single section independently."
+            preview: example_collapsible()
+        },
+        Example {
+            slug: "kbd", name: "Kbd", category: "Display", source: "display"
+            description: "Display keyboard shortcuts inline."
+            preview: example_kbd()
+        },
+        Example {
+            slug: "separator", name: "Separator", category: "Display", source: "display"
+            description: "Divide related groups horizontally or vertically."
+            preview: example_separator()
+        },
+        Example {
+            slug: "scroll-area", name: "Scroll Area", category: "Display", source: "display"
+            description: "Keep long lists within a keyboard-scrollable region."
+            preview: example_scroll_area()
+        },
+    ]
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "runtime"
+    caps: []
+    deps: [Dep { name: "bloodshad" }]
+    ffi: Ffi { symbols: ["bs_*"] }
+}

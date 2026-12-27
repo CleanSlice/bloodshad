@@ -1,0 +1,34 @@
+namespace gallery
+
+pub struct Example {
+    pub slug: str
+    pub name: str
+    pub category: str
+    pub source: str
+    pub description: str
+    pub preview: html.Html
+}
+
+pub fn snippet(source: str, slug: str) -> str {
+    let key = slug.replace("-", "_")
+    let parts = source.split("priv fn example_$key() -> html.Html {\n    ")
+    if parts.len() != 2 { return "" }
+    parts[1].split("\n}")[0].replace("\n    ", "\n")
+}
+
+test "gallery examples produce markup" {
+    let examples = catalogue()
+    for entry in examples {
+        assert !entry.preview.is_empty()
+    }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let source = std.sys.Fs.read_text("gallery/examples.blood")?
+        let result = page(source)
+        assert result.as_str().contains("</html>")
+        std.sys.write_text("dist/index.html", result.as_str())?
+        std.sys.write_text("dist/assets/wave.svg", wave())?
+    }
+}

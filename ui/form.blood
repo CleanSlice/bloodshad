@@ -1,0 +1,129 @@
+namespace bloodshad
+
+@derive(Copy)
+pub enum InputKind { Text, Email, Password, Number, Search, Date, File }
+
+pub struct Input {
+    pub kind: InputKind = .Text
+    pub placeholder: str = ""
+    pub value: str = ""
+    pub disabled: bool = false
+    pub required: bool = false
+    pub attrs: html.Attrs = html.Attrs.new()
+}
+
+priv fn input_type(kind: InputKind) -> str {
+    match kind {
+        .Text => "text",
+        .Email => "email",
+        .Password => "password",
+        .Number => "number",
+        .Search => "search",
+        .Date => "date",
+        .File => "file",
+    }
+}
+
+pub fn input(id: str, options: Input) -> html.Html {
+    let kind = input_type(options.kind)
+    let attrs = options.attrs.clone().flag("disabled", options.disabled).flag("required", options.required)
+    html"<input data-slot=\"input\" type=\"$kind\" id=\"$id\" name=\"$id\" value=\"${options.value}\" placeholder=\"${options.placeholder}\" $attrs>"
+}
+
+pub fn label(id: str, text: str) -> html.Html {
+    html"<label data-slot=\"label\" for=\"$id\">$text</label>"
+}
+
+pub fn field(id: str, text: str, control: html.Html, hint: str = "") -> html.Html {
+    let description = if hint.is_empty() { html.Html.empty() } else { html"<small id=\"$id-hint\">$hint</small>" }
+    html"<div data-slot=\"field\">${label(id, text)}$control$description</div>"
+}
+
+pub fn input_group(control: html.Html, before: html.Html, after: html.Html) -> html.Html {
+    html"<div data-slot=\"input-group\">$before$control$after</div>"
+}
+
+pub fn textarea(id: str, placeholder: str, value: str = "", attrs: html.Attrs = html.Attrs.new()) -> html.Html {
+    html"<textarea data-slot=\"textarea\" id=\"$id\" name=\"$id\" placeholder=\"$placeholder\" $attrs>$value</textarea>"
+}
+
+pub struct Choice {
+    pub checked: bool = false
+    pub disabled: bool = false
+    pub attrs: html.Attrs = html.Attrs.new()
+}
+
+priv fn checkable(id: str, text: str, options: Choice, toggle: bool) -> html.Html {
+    let slot = if toggle { "switch" } else { "checkbox" }
+    let flags = options.attrs.clone().flag("checked", options.checked).flag("disabled", options.disabled)
+    let attrs = if toggle { flags.clone().set("role", "switch") } else { flags.clone() }
+    html"<label data-slot=\"$slot\"><input type=\"checkbox\" name=\"$id\" id=\"$id\" $attrs><span aria-hidden=\"true\"></span>$text</label>"
+}
+
+pub fn checkbox(id: str, text: str, options: Choice = Choice {}) -> html.Html {
+    checkable(id, text, options, false)
+}
+
+pub fn switch(id: str, text: str, options: Choice = Choice {}) -> html.Html {
+    checkable(id, text, options, true)
+}
+
+pub struct Item {
+    pub value: str
+    pub text: str
+    pub disabled: bool = false
+}
+
+pub fn radio_group(name: str, title: str, items: [Item], selected: str) -> html.Html {
+    let parts: Vec<html.Html> = []
+    for item in items {
+        let attrs = html.Attrs.new().flag("checked", item.value == selected).flag("disabled", item.disabled)
+        parts.push(html"<label><input type=\"radio\" name=\"$name\" value=\"${item.value}\" $attrs>${item.text}</label>")
+    }
+    html"<div data-slot=\"radio-group\" role=\"radiogroup\" aria-label=\"$title\">${html.Html.concat(parts)}</div>"
+}
+
+/// Use the operating system picker on touch devices and desktop.
+pub fn native_select(id: str, title: str, items: [Item], selected: str, attrs: html.Attrs = html.Attrs.new()) -> html.Html {
+    let out = html.Buffer.new()
+    out.element_with("select", { mut tag =>
+        tag.attr("data-slot", "native-select")
+        tag.attr("id", id)
+        tag.attr("name", id)
+        tag.attr("aria-label", title)
+        tag.attrs(attrs)
+    }) { mut body =>
+        for item in items {
+            body.element_with("option", { mut tag =>
+                tag.attr("value", item.value)
+                tag.flag("selected", item.value == selected)
+                tag.flag("disabled", item.disabled)
+            }) { mut option => option.text(item.text) }
+        }
+    }
+    out.finish()
+}
+
+pub fn slider(id: str, title: str, value: u32, max: u32 = 100) -> html.Html {
+    let end = std.num.max(1, max)
+    let now = std.num.min(value, end)
+    let attrs = html.Attrs.new().css_var("--bs-percent", html.Css.Value.percent(now.to_f32() * 100.0 / end.to_f32()))
+    html"<input data-slot=\"slider\" type=\"range\" name=\"$id\" id=\"$id\" aria-label=\"$title\" value=\"$now\" min=\"0\" max=\"$end\" $attrs>"
+}
+
+test "inputs escape attributes and text" {
+    let bad = "\" onfocus=\"bad<"
+    let control = input("search", Input { placeholder: bad.clone(), required: true })
+    assert !control.as_str().contains(bad)
+    assert control.as_str().contains("required")
+    assert !textarea("bio", "About", "</textarea><script>").as_str().contains("<script>")
+}
+
+test "choice and range constraints" {
+    let item = switch("news", "News", Choice { checked: true })
+    assert item.as_str().contains("checked")
+    assert slider("v", "Volume", 900).as_str().contains("value=\"100\"")
+    let menu = native_select("role", "Role", [Item { text: "A & B", value: "a" }], "a")
+    assert menu.as_str().contains("selected")
+    assert menu.as_str().contains("A &amp; B")
+}

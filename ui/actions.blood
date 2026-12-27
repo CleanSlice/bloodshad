@@ -1,0 +1,54 @@
+namespace bloodshad
+
+@derive(Copy)
+pub enum Variant { Default, Secondary, Outline, Destructive, Ghost, Link }
+@derive(Copy)
+pub enum Size { Default, Xs, Sm, Lg, Icon, IconXs, IconSm, IconLg }
+
+pub struct Button {
+    pub variant: Variant = .Default
+    pub size: Size = .Default
+    pub disabled: bool = false
+    pub submit: bool = false
+    pub attrs: html.Attrs = html.Attrs.new()
+}
+
+priv fn variant_name(variant: Variant) -> str {
+    match variant {
+        .Default => "default",
+        .Secondary => "secondary",
+        .Outline => "outline",
+        .Destructive => "destructive",
+        .Ghost => "ghost",
+        .Link => "link",
+    }
+}
+
+priv fn size_name(size: Size) -> str {
+    match size {
+        .Default => "default",
+        .Xs => "xs",
+        .Sm => "sm",
+        .Lg => "lg",
+        .Icon => "icon",
+        .IconXs => "icon-xs",
+        .IconSm => "icon-sm",
+        .IconLg => "icon-lg",
+    }
+}
+
+pub fn button(child: html.Html, options: Button) -> html.Html {
+    let variant = variant_name(options.variant)
+    let size = size_name(options.size)
+    let kind = if options.submit { "submit" } else { "button" }
+    let attrs = options.attrs.clone().flag("disabled", options.disabled)
+    html"""
+        <button type="$kind" data-slot="button" data-variant="$variant" data-size="$size" $attrs>$child</button>
+        """
+}
+
+test "button defaults and accessible label" {
+    let b = button(html"Save", Button { disabled: true, attrs: html.Attrs.new().set("aria-label", "Save changes") })
+    assert b.as_str().contains("disabled")
+    assert b.as_str().contains("Save changes")
+}
