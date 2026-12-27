@@ -1,0 +1,169 @@
+namespace gallery
+
+// The builder reads these exact function bodies for the live code panes.
+// Only the parameter values change when a control changes.
+priv fn preview_button(look: bloodshad.Variant, scale: bloodshad.Size, busy: bool) -> html.Html {
+    bloodshad.button(html"Click me", bloodshad.Button {
+        variant: look, size: scale
+        loading: busy
+    })
+}
+
+priv fn preview_switch(enabled: bool, locked: bool) -> html.Html {
+    bloodshad.switch("live-mail", "Email alerts",
+        bloodshad.Choice {
+            checked: enabled, disabled: locked
+        })
+}
+
+priv fn preview_progress(amount: u32) -> html.Html {
+    bloodshad.progress("Storage", amount)
+}
+
+@derive(std.Json)
+priv struct Playground {
+    source: str
+    outline: bool = false
+    large: bool = false
+    loading: bool = false
+    checked: bool = true
+    disabled: bool = false
+    percent: u32 = 65
+}
+
+priv fn live_sample(name: str, p: Playground) -> html.Html {
+    if name == "button" {
+        let variant: bloodshad.Variant = if p.outline { .Outline } else { .Default }
+        let size: bloodshad.Size = if p.large { .Lg } else { .Default }
+        return preview_button(variant,size,p.loading)
+    }
+    if name == "switch" { return preview_switch(p.checked,p.disabled) }
+    preview_progress(p.percent)
+}
+
+priv fn live_source(p: Playground) -> str {
+    p.source.replace("look",if p.outline { ".Outline" } else { ".Default" })
+        .replace("scale",if p.large { ".Lg" } else { ".Default" })
+        .replace("busy","${p.loading}")
+        .replace("enabled","${p.checked}")
+        .replace("locked","${p.disabled}")
+        .replace("amount","${p.percent}")
+}
+
+// Only highlight the identifiers and literals used by the three templates.
+// Every character still flows through an escaped HTML interpolation.
+priv fn highlight(source: str) -> html.Html {
+    let parts: Vec<html.Html> = []
+    let word = ""
+    let quoted = false
+    for c in source.chars() {
+        let token = ""
+        token.push_char(c)
+        if token == "\"" { quoted = !quoted }
+        if quoted || token == "\"" || !" (),{}:\n".contains(token) {
+            word.push(token)
+            continue
+        }
+        if !word.is_empty() {
+            if word.starts_with("bloodshad.") { parts.push(html"<span class=\"call\">$word</span>") }
+            else if word.starts_with("html\"") || word.starts_with("\"") { parts.push(html"<span class=\"literal\">$word</span>") }
+            else if token == ":" { parts.push(html"$word") }
+            else { parts.push(html"<span class=\"value\">$word</span>") }
+            word = ""
+        }
+        parts.push(html"$token")
+    }
+    parts.push(html"$word")
+    html.Html.concat(parts)
+}
+
+priv fn setting(id: str, title: str) -> html.Html {
+    let attrs = html.Attrs.new().set("data-change","live-$id")
+    bloodshad.switch("live-$id", title, bloodshad.Choice { attrs: attrs })
+}
+
+priv fn controls(name: str) -> html.Html {
+    if name == "button" { return html"${setting("outline","Outline")}${setting("large","Large")}" }
+    if name == "switch" { return setting("disabled","Disabled") }
+    let slider = bloodshad.slider("live-percent", "Storage used",65)
+    html"$slider<output for=\"live-percent\">65</output>"
+}
+
+priv fn live_panel(source: str, name: str) -> html.Html {
+    let split = source.split("priv fn preview_$name(")
+    assert split.len() == 2
+    let body = split[1].split(" -> html.Html {\n    ")[1].split("\n}")[0].replace("\n    ","\n")
+    let p = Playground { source: body }
+    let click = html.Attrs.new()
+    if name == "button" { click = click.clone().set("data-click","live-press").set("tabindex","-1") }
+    if name == "switch" { click = click.clone().set("data-change","live-check") }
+    let copy = bloodshad.icon("copy")
+    let link = bloodshad.icon("arrow-up-right")
+    html"""
+        <div data-bs-root data-slot="live-$name" data-state="${std.json.encode(p)}">
+          <div class="play-stage">
+            <div class="play-display"><div class="play-target" $click>${live_sample(name,p)}</div></div>
+            <div class="play-settings">${controls(name)}</div>
+          </div>
+          <div class="play-source">
+            <div class="play-actions">
+              <a href="#component/$name">ui/$name $link</a>
+              <button type="button" data-click="copy-code" data-arg="live-source-$name">$copy Copy code</button>
+            </div>
+            <pre><code id="live-source-$name">${highlight(live_source(p))}</code></pre>
+          </div>
+        </div>
+        """
+}
+
+pub fn playground(source: str) -> html.Html {
+    let tabs = bloodshad.tabs("play", "Live components", [
+        bloodshad.Tab { label: "Button", panel: live_panel(source,"button") },
+        bloodshad.Tab { label: "Switch", panel: live_panel(source,"switch") },
+        bloodshad.Tab { label: "Progress", panel: live_panel(source,"progress") },
+    ])
+    html"""
+        <section class="playground" aria-label="Component playground">
+          <div class="play-card">
+            <span class="play-live">Live preview</span>
+            $tabs
+          </div>
+        </section>
+        """
+}
+
+pub fn playground_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    if !e.slot.starts_with("live-") { return }
+    let .Ok(p) = try std.json.decode<Playground>(e.state) else { return }
+    let name = e.slot.replace("live-","")
+    match e.action {
+        "live-press" => {
+            if p.loading { return }
+            // Keep keyboard focus here while the temporary loading button is disabled.
+            out.send("focus",">.play-target:focus-within","","still")
+            p.loading = true
+            out.send("delay","@root","1250","live-idle")
+        },
+        "live-idle" => p.loading = false,
+        "live-outline" => p.outline = e.checked,
+        "live-large" => p.large = e.checked,
+        "live-check" => p.checked = !p.checked,
+        "live-disabled" => p.disabled = e.checked,
+        "slider" => p.percent = std.num.min(100, std.num.parse_u64(e.value) ?? 0).to_u32(),
+        _ => return,
+    }
+    out.attr("@root","data-state",std.json.encode(p))
+    // Keep the focused control mounted so keyboard and drag interaction continue.
+    if e.action != "live-check" {
+        out.render(">.play-target",live_sample(name,p))
+    }
+    if e.action == "live-idle" { out.send("focus",">.play-target:focus button","","still") }
+    out.render(">.play-source code",highlight(live_source(p)))
+}
+
+test "playground options update the public component and copied arguments" {
+    let p = Playground { source: "variant: look, size: scale, loading: busy", outline: true, large: true }
+    assert live_source(p) == "variant: .Outline, size: .Lg, loading: false"
+    assert live_sample("button",p).as_str().contains("data-variant=\"outline\"")
+    assert live_sample("button",p).as_str().contains("data-size=\"lg\"")
+}

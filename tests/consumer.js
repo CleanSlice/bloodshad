@@ -40,8 +40,8 @@ try {
   page.on("pageerror",error=>failures.push(error.message))
   page.on("response",response=>{if (response.status()>=400) failures.push(response.url())})
   await page.setContent(readFileSync("dist/index.html","utf8").replace(/<script[^>]*><\/script>/g,""))
-  const code = await page.locator('code[id^=sample-],code[id^=block-]').allTextContents()
-  assert.ok(code.length >= 99)
+  const code = await page.locator('code[id^=sample-],code[id^=block-],code[id^=live-source-]').allTextContents()
+  assert.ok(code.length >= 102)
   const starter = await page.locator("#quick-start").textContent()
   assert.equal(starter,readFileSync("docs/quick-start.txt","utf8"))
   const main = local ? starter.replaceAll("https://cleanslice.github.io/bloodshad/v0.2.0/","public/") : starter

@@ -76,6 +76,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
             <div class="bs-row modes">
               <button data-mode="preview" data-click="preview">Preview</button>
               <button data-mode="code" data-click="code">Code</button>
+              <button data-mode="split" data-click="split">Split</button>
               <button data-click="permalink" data-arg="$slug" title="Copy permanent link" aria-label="Copy permanent link">${icon("copy")}</button>
               <a href="$url" target="_blank" rel="noopener">Source $arrow</a>
             </div>
@@ -85,32 +86,37 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
             <a href="#component/$slug">$name$arrow</a>
             <a class="tool source" aria-label="View $name code" href="#component/$slug" data-click="open-code">$brackets</a>
           </div>
-          <div class="doc-only">
-            <div class="example-code">${codebox("sample-$slug", "Blood", code)}</div>
-            <h2>Installation</h2>${codebox("setup-$slug", "Terminal", install())}
-            <p>Include the matching <a href="#installation">stylesheet and browser module</a>.</p>
-            <h2>Usage</h2><p>${entry.description} Use the Code tab for the compiled function body. Return it from a function producing <code>html.Html</code>.</p>
-            <h2>API reference</h2><h3>Props, options and defaults</h3><pre tabindex="0"><code>$api</code></pre>
-            <h3>Variants, sizes and states</h3><p>${info.options}</p>
-            <h3>Events</h3><p>${info.events}</p>
-            <h3>Accessibility and keyboard</h3><p>${info.keys}</p>
-            <h2>Related components</h2><div class="bs-row">$related</div>
+          <div class="doc-only example-code">${codebox("sample-$slug", "Blood", code)}</div>
+          <div class="doc-only reference">
+            <div>
+              <h2>Installation</h2>${codebox("setup-$slug", "Terminal", install())}
+              <p>Include the matching <a href="#installation">stylesheet and browser module</a>.</p>
+              <h2>Usage</h2><p>${entry.description} Open Split to compare the preview with its source. Copy the expression into a function returning <code>html.Html</code>.</p>
+            </div>
+            <div>
+              <h2>API reference</h2><h3>Props, options and defaults</h3><pre tabindex="0"><code>$api</code></pre>
+              <h3>Variants, sizes and states</h3><p>${info.options}</p>
+              <h3>Events</h3><p>${info.events}</p>
+              <h3>Accessibility and keyboard</h3><p>${info.keys}</p>
+              <h2>Related components</h2><div class="bs-row">$related</div>
+            </div>
           </div>
         </article>
         """
 }
 
-priv fn home(count: u64) -> html.Html {
+priv fn home(count: u64, demo: html.Html) -> html.Html {
     let start = bloodshad.button(html"Get started ${icon("arrow-right")}", bloodshad.Button { attrs: html.Attrs.new().set("data-click", "go").set("data-arg", "installation") })
     let browse = bloodshad.button(html"Browse components", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click", "go").set("data-arg", "components") })
     html"""
         <section data-view id="view-home" tabindex="-1">
           <div class="hero">
             <img src="assets/wave.svg" class="wave" alt="">
-            <div><a class="eyebrow" href="#components">${icon("package")} v0.2.0 · $count components</a>
+            <div class="hero-copy"><a class="eyebrow" href="#components">${icon("package")} $count components</a>
             <h1>Build interfaces<br>in <em>Blood.</em></h1>
             <p>Accessible HTML, typed components and interactive examples powered by WebAssembly.</p>
             <div class="bs-row">$start$browse</div></div>
+            $demo
           </div>
           <div class="section-heading"><h2>Workspace overview</h2><a href="#examples/dashboard">Explore dashboard ${icon("arrow-up-right")}</a></div>
           ${overview("home")}
@@ -118,11 +124,19 @@ priv fn home(count: u64) -> html.Html {
         """
 }
 
-pub fn page(source: str, api: str, blocks_source: str, starter: str) -> html.Html {
+pub struct Sources {
+    pub examples: str
+    pub api: str
+    pub blocks: str
+    pub starter: str
+    pub playground: str
+}
+
+pub fn page(src: Sources) -> html.Html {
     let cards: Vec<html.Html> = []
     let list = catalogue()
     for entry in list {
-        let code = snippet(source, entry.slug)
+        let code = snippet(src.examples, entry.slug)
         assert !code.is_empty()
         assert !entry.preview.is_empty()
         let links: Vec<html.Html> = []
@@ -131,7 +145,7 @@ pub fn page(source: str, api: str, blocks_source: str, starter: str) -> html.Htm
                 links.push(html"<a href=\"#component/${item.slug}\">${item.name}</a>")
             }
         }
-        cards.push(tile(entry, code, signature(api, entry.slug), html.Html.concat(links)))
+        cards.push(tile(entry, code, signature(src.api, entry.slug), html.Html.concat(links)))
     }
     let count = cards.len()
     let tiles = html.Html.concat(cards)
@@ -151,23 +165,28 @@ pub fn page(source: str, api: str, blocks_source: str, starter: str) -> html.Htm
         <link rel="preload" as="font" href="assets/geist.woff2" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="bloodshad.css"><link rel="stylesheet" href="assets/gallery.css">
         <link rel="stylesheet" href="assets/data-demos.css"><link rel="stylesheet" href="assets/form-demos.css">
+        <link rel="stylesheet" href="assets/component-index.css"><link rel="stylesheet" href="assets/themes.css">
+        <link rel="stylesheet" href="assets/playground.css">
         <script type="module" src="bloodshad.js"></script>
         </head>
         <body data-mount="start">
         ${header()}
         <main class="wrap">
-          ${home(count)}
+          ${home(count, playground(src.playground))}
           <section data-view id="view-components" hidden tabindex="-1">
             <div class="intro"><div><h1>Components <span id="count">$count</span></h1>
             <p>Interactive shadcn/ui components written in <a href="https://blood-lang.org/" target="_blank" rel="noopener">Blood$arrow</a></p></div>
             <img class="wave" src="assets/wave.svg" alt=""></div>
             ${toolbar()}
-            <div class="gallery" id="gallery">$tiles</div>
+            <div class="component-layout">
+              ${component_index()}
+              <div class="gallery" id="gallery">$tiles</div>
+            </div>
             <section id="empty" hidden><h2>No components found</h2><button type="button" data-click="reset" id="reset">Clear filters</button></section>
           </section>
-          ${documentation(starter)}
+          ${documentation(src.starter)}
           ${examples()}
-          ${blocks(blocks_source)}
+          ${blocks(src.blocks)}
           ${themes()}
           <footer class="bottom"><span>Bloodshad · v0.2.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
         </main>

@@ -50,8 +50,10 @@ priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
     out.send("style", "html", p.accent, "--primary")
     out.send("style", "html", ink(p.accent), "--primary-foreground")
     out.send("value", "#accent", p.accent)
-    out.send("value", "#scheme", p.scheme)
-    out.send("value", "#radius", p.radius)
+    mark(mut out, "theme-scheme", p.scheme)
+    mark(mut out, "theme-radius", p.radius)
+    mark(mut out, "theme-accent", p.accent)
+    out.send("text", "#accent-value", p.accent)
     out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${p.accent};\n  --primary-foreground: ${ink(p.accent)};\n  --radius: ${p.radius}px;\n}")
     mark(mut out, "layout", p.layout)
 }
@@ -123,7 +125,8 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
         if single {
             out.hide(".tile", true)
             out.hide("#tile-$detail", false)
-            show_code(mut out, s.open_code)
+            index_route(detail, mut out)
+            display_mode(mut out, if s.open_code { "code" } else { "preview" })
         } else { filter(s, mut out) }
     }
     out.send("title", "", "$title · Bloodshad")
@@ -133,9 +136,9 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
     out.send("scroll")
 }
 
-priv fn show_code(mut out: bloodshad.Effects, code: bool) {
-    out.send("class", "#gallery", "$code", "show-code")
-    mark(mut out, "mode", if code { "code" } else { "preview" })
+priv fn display_mode(mut out: bloodshad.Effects, mode: str) {
+    out.attr("#gallery", "data-mode-view", mode)
+    mark(mut out, "mode", mode)
 }
 
 pub fn notice(mut out: bloodshad.Effects, message: str) {
@@ -209,7 +212,7 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             }
             filter(s, mut out)
         },
-        "code" | "preview" => show_code(mut out, action == "code"),
+        "code" | "preview" | "split" => display_mode(mut out, action),
         "example" => { if !e.value.is_empty() { notice(mut out,e.value) } },
         "permalink" => out.send("copy", "@self", "https://cleanslice.github.io/bloodshad/#component/${e.arg}"),
         "copied" => notice(mut out, "Copied to clipboard"),
@@ -231,6 +234,8 @@ pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
     let out = bloodshad.Effects {}
     let s = std.json.decode<Model>(e.app) ?? Model {}
     bloodshad.update(e, mut out)
+    index_event(e, mut out)
+    playground_event(e, mut out)
     handle(e, mut s, mut out)
     let next = std.json.encode(s)
     if next != e.app { out.send("app", "", next) }

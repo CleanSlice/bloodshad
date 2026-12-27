@@ -33,7 +33,12 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         for file in std.sys.Fs.list("ui")? {
             if file.name.ends_with(".blood") { api.push(std.sys.Fs.read_text("ui/${file.name}")?) }
         }
-        let result = page(source, api, std.sys.Fs.read_text("gallery/blocks.blood")?, std.sys.Fs.read_text("docs/quick-start.txt")?)
+        let result = page(Sources {
+            examples: source, api: api
+            blocks: std.sys.Fs.read_text("gallery/blocks.blood")?
+            starter: std.sys.Fs.read_text("docs/quick-start.txt")?
+            playground: std.sys.Fs.read_text("gallery/playground.blood")?
+        })
         assert result.as_str().contains("</html>")
         std.sys.write_text("dist/index.html", result.as_str())?
         std.sys.write_text("dist/host.html", host_page().as_str())?

@@ -1,3 +1,6 @@
+import { playgroundFlows } from "./playground-flows.js"
+import { indexFlows } from "./index-flows.js"
+import { themeFlows } from "./theme-flows.js"
 import { chartFlows } from "./chart-flows.js"
 import { contentFlows } from "./content-flows.js"
 import { dataFlows } from "./data-flows.js"
@@ -142,8 +145,9 @@ try {
   await wait(".detail #profile-tab-0")
   await audit("component")
   await click('[data-nav="themes"]')
-  await get('#scheme').selectOption("slate")
-  await get('#radius').selectOption("12")
+  await themeFlows(page)
+  await click('[data-theme-scheme="slate"]')
+  await click('[data-theme-radius="12"]')
   await get('#accent').fill("#ffff22")
   assert.match(await get("#theme-code").textContent(), /--primary-foreground: #000000/)
   await get('#accent').fill("#312689")
@@ -180,6 +184,8 @@ try {
   await fieldFlows(page)
   await contentFlows(page)
   await chartFlows(page)
+  await indexFlows(page)
+  await playgroundFlows(page)
   assert.deepEqual(errors, [])
   console.log('OK – ' + count + ' previews and code pages, 7 viewport widths, both themes, keyboard, focus, clipboard, WASM, navigation and axe-core checks at ' + url)
 } finally {
