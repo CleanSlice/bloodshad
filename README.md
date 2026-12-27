@@ -6,6 +6,8 @@ Build web interfaces in Blood. Try the [live playground](https://bloodshad.org/)
 
 Browse 96 documented examples, including component families, chart variants and application patterns. Search with `⌘ K`, `Ctrl K` or `/`. Open [Tabs](https://cleanslice.github.io/bloodshad/#component/tabs), choose **Split** and use the arrow keys in the preview while reading its code. Use the component index to jump to the next example.
 
+Use the sidebar to copy the installation commands or jump straight to one of five interactive applications. Collapse it for more room to work. On mobile, open the menu in the top left to reach the same links.
+
 [![Bloodshad component gallery](docs/gallery.png)](https://cleanslice.github.io/bloodshad/)
 
 Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
@@ -115,4 +117,4 @@ Use `make cli && sh tests/cli.sh` for per-family installations. Run `node tests/
 
 This is an independent web port inspired by [shadcn-vue](https://www.shadcn-vue.com/) and [shadcn/ui](https://ui.shadcn.com/). It covers the components listed above. It has no native GPU renderer or drop-in Vue compatibility. See [the plan](docs/PORTING.md) for scope and follow-up work.
 
-Bloodshad is [MIT licensed](LICENSE). The [third-party notices](licenses/) cover shadcn, Lucide, GitHub Octicons, Geist and the demo portraits.
+Bloodshad is [MIT licensed](LICENSE). The [third-party notices](licenses/) cover shadcn, Lucide, GitHub Octicons, Inter, Geist Mono and the demo portraits.

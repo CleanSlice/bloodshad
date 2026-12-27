@@ -7,6 +7,7 @@ Use native elements for forms, links, disclosure and dialogs. Give every icon-on
 | Surface | Behavior |
 | --- | --- |
 | Gallery | Command or Control with K focuses search. Slash also works outside text entry. Escape clears search or leaves a component. |
+| Site navigation | Enter or Space toggles the desktop sidebar. Below 768 px, open the navigation sheet with the menu button. Escape closes it and returns focus to that button. Following a link closes the sheet. |
 | Component index | Type to narrow the list. Down focuses the first match, Enter opens it and Escape clears the query. On smaller screens open the Components disclosure first. |
 | Home playground | Arrow keys switch tabs. Space toggles a switch, and arrow keys adjust the slider. The loading button restores keyboard focus only if focus stayed in the preview. |
 | Tabs and stepper | Arrow keys move through the group. Home and End reach the edges. Panel IDs link triggers and content. |

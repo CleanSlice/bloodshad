@@ -2,6 +2,8 @@
 
 ## Website updates
 
+- Added a collapsible sidebar, a mobile navigation sheet, direct links to all five applications and a shortcut to copy installation commands.
+- Updated the gallery, playground and examples with Inter, neutral surfaces and an Ink accent that follows light and dark mode. Saved colors carry over.
 - Added a live Blood playground, a searchable component index and a Split view for reading code beside a running example.
 - Expanded the desktop layout to 1680 px and added a fourth gallery column on wide screens.
 - Replaced the native chart menu with Bloodshad Select. Reporting periods filter the chart, totals and customer history together.

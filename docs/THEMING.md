@@ -2,7 +2,9 @@
 
 Load the matching release of `bloodshad.css` first. Put overrides after it. Use the [live theme editor](https://cleanslice.github.io/bloodshad/#themes) to preview a change, copy its CSS or reset the site preferences.
 
-Choose a palette first. It sets the starting primary color. Select one of six accent swatches or use the custom color input, then choose a corner radius from 0 to 16 px. The preview includes the same chart selector and invoice dialogs as the dashboard. Copy the CSS after testing the preview in both modes.
+The site starts with the Neutral palette, Ink accent and 8 px corners. Ink changes from near black to near white in dark mode. Existing visitors keep their saved preferences. Choose **Reset** to try the site defaults. The published library still uses Blood Red by default.
+
+Choose a palette first. It sets the starting primary color. Select one of seven accent swatches or use the custom color input, then choose a corner radius from 0 to 16 px. The preview includes the same chart selector and invoice dialogs as the dashboard. Copy the CSS after testing the preview in both modes.
 
 ## Set up
 
@@ -34,7 +36,7 @@ The editor calculates a light or dark foreground for the selected primary color 
 | Navigation | `--sidebar`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`, `--sidebar-ring` |
 | Charts | `--chart-1` through `--chart-5` |
 
-Use `data-slot` to scope changes to a family. Button variants and sizes map to `data-variant` and `data-size`. Library styling inherits your font. The gallery bundles Geist for its own pages.
+Use `data-slot` to scope changes to a family. Button variants and sizes map to `data-variant` and `data-size`. Library styling inherits your font. The site serves Inter locally and uses Geist Mono for code.
 
 ## Verify
 

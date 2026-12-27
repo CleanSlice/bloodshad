@@ -4,13 +4,15 @@ The application has two compilation targets. A native Blood program writes the f
 
 ## Follow a request
 
-1. [gallery/main.blood](../gallery/main.blood) reads the example functions, package signatures, block definitions and Quick Start. [gallery/page.blood](../gallery/page.blood) calls the catalogue to build HTML. Blood templates escape interpolated text and keep typed `html.Html` children as markup. The build also writes the dotted SVG artwork, source installer index and hosting fragment.
+1. [gallery/main.blood](../gallery/main.blood) reads the example functions, package signatures, block definitions and Quick Start. [gallery/page.blood](../gallery/page.blood) calls the catalogue to build HTML. Blood templates escape interpolated text and keep typed `html.Html` children as markup. The build also writes the source installer index and hosting fragment.
 2. The [adapter](../runtime/bloodshad.js) reads the optional `bloodshad-module` meta tag. A consumer uses `bloodshad.wasm` by default. The documentation selects `site.wasm`. Each module exports `bs_event` and its own linear memory. See [runtime/main.blood](../runtime/main.blood) and [gallery/controller.blood](../gallery/controller.blood).
 3. Delegated DOM events identify actions such as `data-input="search"`. The adapter collects a snapshot of the event, nearest `data-bs-root`, scoped children, form fields on submission, and the opaque previous app state. A hash change delivers a route event. Mount actions run at startup.
 4. Blood decodes an [Event](../ui/protocol.blood). [bloodshad.update](../ui/events.blood) handles reusable behavior. The site also routes the event to the gallery model and [example screens](../gallery/demos.blood). A Blood handler computes a list of typed patches. The adapter applies each patch. A new app state is recorded before nested browser events can run.
 5. A tab transition changes selected attributes and focus. A query changes matching cards. An invoice filter redraws only the result table. Native inputs retain their values, cursor positions and validation behavior while neighboring regions change.
 
 ## State and composition
+
+[gallery/shell.blood](../gallery/shell.blood) renders the same navigation links in the desktop sidebar and a mobile Bloodshad sheet. The controller updates the page title and active links on route changes, scrolls the reading pane to the top and remembers the collapsed sidebar setting. [shell.css](../gallery/assets/shell.css) keeps the header visible while the sidebar and content scroll independently. These layout rules apply only to the site.
 
 Use typed data and immutable inputs at the view boundary. A view returns HTML and can accept other views as children. Native controls own editing, selection and submission by default. The host can initialize values, handle events and render a controlled update. Composite widgets place a serialized model in `data-state` on their own root. Each root owns its child indices, including inside a dialog or table. Supply unique IDs for cross-element references.
 
