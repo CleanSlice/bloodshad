@@ -34,6 +34,14 @@ try {
     if (await notice.textContent() !== "Copied to clipboard") {
       const content = root.locator("#"+id)
       assert.equal(await content.evaluate(() => window.getSelection().toString()), await content.textContent())
+      if (id === "home-agent") {
+        // The clipboard fallback exposes the entire prompt for manual copying.
+        // Return to the initial compact view before measuring other viewports.
+        const more = root.locator("#more-home-agent")
+        assert.equal(await more.getAttribute("aria-pressed"),"true")
+        await more.click()
+        assert.equal(await more.getAttribute("aria-pressed"),"false")
+      }
     }
   }
   for (const width of [1280,390,320,768,1024,1440,1920]) {
