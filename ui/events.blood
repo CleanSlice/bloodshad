@@ -1,0 +1,260 @@
+namespace bloodshad
+
+/// A snapshot of a child of a component. Indices are local to its root.
+@derive(std.Json)
+pub struct Node {
+    pub id: str = ""
+    pub value: str = ""
+    pub text: str = ""
+    pub selected: bool = false
+    pub disabled: bool = false
+    pub active: bool = false
+}
+
+@derive(std.Json)
+pub struct Event {
+    pub kind: str = ""
+    pub action: str = ""
+    pub key: str = ""
+    pub id: str = ""
+    pub root: str = ""
+    pub slot: str = ""
+    pub arg: str = ""
+    pub value: str = ""
+    pub state: str = ""
+    pub app: str = ""
+    pub hash: str = ""
+    pub checked: bool = false
+    pub opened: bool = false
+    pub editing: bool = false
+    pub modal: bool = false
+    pub modified: bool = false
+    pub index: u64 = 0
+    pub items: Vec<Node> = []
+    pub fields: Vec<Node> = []
+}
+
+@derive(std.Json)
+pub struct Patch {
+    pub op: str
+    pub target: str
+    pub value: str
+    pub name: str
+}
+
+pub struct Effects {
+    pub list: Vec<Patch> = []
+}
+
+/// Targets are document selectors, @root, @self, @0..n, or a selector inside the root prefixed by >.
+pub fn Effects.send(mut out: Effects, op: str, target: str = "", value: str = "", name: str = "") {
+    out.list.push(Patch { op: op.clone(), target: target.clone(), value: value.clone(), name: name.clone() })
+}
+
+pub fn Effects.attr(mut out: Effects, target: str, name: str, value: str) {
+    out.send("attr", target, value, name)
+}
+
+pub fn Effects.hide(mut out: Effects, target: str, hidden: bool) {
+    out.send("flag", target, "$hidden", "hidden")
+}
+
+pub fn Effects.render(mut out: Effects, target: str, content: html.Html) {
+    out.send("html", target, content.as_str())
+}
+
+pub fn Effects.write(out: Effects, mut buf: [u8]) -> u32 {
+    let s = std.json.encode(out.list)
+    if s.len() <= buf.len() {
+        for i in 0..s.len() { buf[i] = s.byte(i) }
+    }
+    s.len().to_u32()
+}
+
+pub fn includes(text: str, query: str) -> bool {
+    let lower = std.text.lower(text)
+    for word in std.text.lower(query).split(" ") {
+        if !word.is_empty() && !lower.contains(word) { return false }
+    }
+    true
+}
+
+pub fn movement(key: str) -> u32 {
+    match key {
+        "ArrowRight" | "ArrowDown" => 1,
+        "ArrowLeft" | "ArrowUp" => 2,
+        "Home" => 3,
+        "End" => 4,
+        _ => 0,
+    }
+}
+
+priv fn navigate(e: Event, mut out: Effects) {
+    let n = e.items.len()
+    if n == 0 { return }
+    let menu = e.action == "menu"
+    let pages = e.action == "page"
+    let tabs = e.action == "tabs"
+    let group = e.action == "toggle"
+    let action: u32 = 5
+    let pos = e.index
+    if e.kind == "keydown" {
+        if menu && e.key == "Tab" { out.send("dismiss", "@root") }
+        action = movement(e.key)
+        if action == 0 || (tabs && (e.key == "ArrowDown" || e.key == "ArrowUp")) { return }
+        out.send("prevent")
+    }
+    if menu && e.kind == "toggle" {
+        if !e.opened { return }
+        action = 3
+    }
+    if pages {
+        for i in 0..n { if e.items[i].selected { pos = i } }
+        if e.arg == "next" { action = 6 }
+        if e.arg == "prev" { action = 7 }
+    }
+    let next = step(action, pos.to_u32(), n.to_u32(), e.index.to_u32()).to_u64()
+    if menu {
+        if e.kind == "click" {
+            out.send("dismiss", "@root")
+            out.send("emit", "@root", e.value)
+        } else { out.send("focus", "@$next") }
+        return
+    }
+    if group {
+        if e.kind == "keydown" { out.send("focus", "@$next")
+            return }
+        let single = e.state == "single"
+        if single { out.attr(">[data-slot=toggle]", "aria-pressed", "false") }
+        let pressed = single || !e.checked
+        out.attr("@self", "aria-pressed", "$pressed")
+        out.send("emit", "@self", "$pressed", "json")
+        return
+    }
+    for i in 0..n {
+        let on = next == i
+        if pages {
+            out.attr("@$i", "aria-current", if on { "page" } else { "false" })
+        } else {
+            out.attr("@$i", "aria-selected", "$on")
+            out.attr("@$i", "tabindex", if on { "0" } else { "-1" })
+            out.hide(">[role=tabpanel]:nth-of-type(${i + 2})", !on)
+        }
+    }
+    if pages {
+        out.send("flag", ">[data-prev]", "${next == 0}", "disabled")
+        out.send("flag", ">[data-next]", "${next + 1 == n}", "disabled")
+        if (e.arg == "prev" && next == 0) || (e.arg == "next" && next + 1 == n) { out.send("focus", "@$next") }
+        out.send("emit", "@root", "${next + 1}", "json")
+    } else {
+        out.send("focus", "@$next")
+        out.send("emit", "@root", "$next", "json")
+    }
+}
+
+priv fn pick(e: Event, mut out: Effects) {
+    let command = e.slot == "command"
+    let query = e.slot != "select"
+    let field = ">[role=combobox]"
+    let n = e.items.len()
+    if e.kind == "mousedown" { out.send("prevent")
+            return }
+    let choose = e.action == "choose"
+    let close = e.kind == "focusout" || (!query && e.kind == "click" && !choose && e.opened)
+    let text = if query && (e.kind == "input" || (e.kind == "keydown" && e.opened)) { e.value.clone() } else { "" }
+    let action = movement(e.key)
+    if e.kind == "keydown" {
+        if e.key == "Escape" && e.opened {
+            if command && text.is_empty() { return }
+            close = !command
+            text = ""
+            out.send("stop")
+        } else if e.key == "Enter" && e.opened { choose = true }
+        else if action == 0 || (query && action >= 3) { return }
+        out.send("prevent")
+    }
+    if query && !command && e.kind == "click" && !choose {
+        if e.opened { return }
+        out.send("select", field)
+    }
+    let active = n
+    let selected = n
+    let valid: Vec<u64> = []
+    for i in 0..n {
+        if e.items[i].selected { selected = i }
+        if e.items[i].disabled || !includes(e.items[i].text, text) { continue }
+        if e.items[i].active { active = valid.len() }
+        valid.push(i)
+    }
+    let focus = n
+    if !valid.is_empty() {
+        focus = valid[0]
+        if !e.opened && valid.contains(selected) { focus = selected }
+        else if active < valid.len() && e.kind == "keydown" {
+            focus = valid[step(action, active.to_u32(), valid.len().to_u32(), 0).to_u64()]
+        }
+    }
+    if choose {
+        if e.kind == "click" { focus = e.index }
+        if !valid.contains(focus) { return }
+        let opt = e.items[focus].clone()
+        if !command {
+            selected = focus
+            out.attr(">[role=option]", "aria-selected", "false")
+            out.attr("@$focus", "aria-selected", "true")
+            out.send("value", ">input[type=hidden]", opt.value)
+            if !query { out.send("text", ">button span", opt.text) }
+            close = true
+        } else { text = ""
+            focus = n }
+        out.send("emit", "@root", opt.value)
+    }
+    if command && (choose || e.key == "Escape") { out.send("value", field) }
+    if close && query && !command {
+        out.send("value", field, if selected < n { e.items[selected].text.clone() } else { "" })
+    }
+    let open = command || !close
+    out.hide(">.bs-options", !open)
+    out.attr(field, "aria-expanded", "$open")
+    out.send("remove", field, "", "aria-activedescendant")
+    out.send("remove", ">[role=option]", "", "data-active")
+    let found = false
+    for i in 0..n {
+        let show = includes(e.items[i].text, text)
+        if show { found = true }
+        out.hide("@$i", !show)
+    }
+    out.hide(">[role=status]", found)
+    if open && !close && focus < n {
+        out.attr("@$focus", "data-active", "")
+        out.attr(field, "aria-activedescendant", e.items[focus].id)
+        out.send("reveal", "@$focus")
+    }
+}
+
+pub fn update(e: Event, mut out: Effects) {
+    match e.action {
+        "tabs" | "toggle" | "menu" | "page" => navigate(e, mut out),
+        "pick" | "choose" => pick(e, mut out),
+        "open" => out.send("modal", "", e.arg),
+        "close" => out.send("close", "@dialog"),
+        "toast" => out.send("toast", "", e.arg, "3500"),
+        "slider" => {
+            let end = std.num.max(1, std.num.parse_u64(e.arg) ?? 100)
+            let value = std.num.min(end, std.num.parse_u64(e.value) ?? 0)
+            out.send("style", "@self", "${value * 100 / end}%", "--bs-percent")
+            out.send("output", "@self", e.value)
+        },
+        "tip" => out.send("remove", "@self", "", "data-dismissed"),
+        _ => (),
+    }
+    if e.key == "Escape" { out.attr("[data-slot=tooltip]:is(:hover,:focus-within)", "data-dismissed", "") }
+}
+
+test "event wire format and submitted options" {
+    let e = std.json.decode<Event>(r#"{"action":"tabs","kind":"keydown","key":"End","items":[{},{}]}"#)?
+    let out = Effects {}
+    update(e, mut out)
+    assert out.list.len() > 3
+    assert includes("Café INPUT", "input café")
+}

@@ -28,10 +28,10 @@ priv fn picker(opts: Picker, items: [Item], mode: Mode) -> html.Html {
             value = item.value.clone()
             label = item.text.clone()
         }
-        options.push(html"<li role=\"option\" id=\"$id-option-$i\" data-value=\"${item.value}\" aria-disabled=\"${item.disabled}\" aria-selected=\"$selected\">${item.text}</li>")
+        options.push(html"<li role=\"option\" data-bs-item data-click=\"choose\" data-mousedown=\"choose\" id=\"$id-option-$i\" data-value=\"${item.value}\" aria-disabled=\"${item.disabled}\" aria-selected=\"$selected\">${item.text}</li>")
     }
     let inline = mode is .Command
-    let attrs = html.Attrs.new().set("role", "combobox").set("aria-label", opts.label).set("id", id).set("aria-controls", "$id-list")
+    let attrs = html.Attrs.new().set("data-click", "pick").set("data-keydown", "pick").set("data-input", "pick").set("data-focusout", "pick").set("role", "combobox").set("aria-label", opts.label).set("id", id).set("aria-controls", "$id-list")
     let field = if mode is .Select {
         let text = if label.is_empty() { opts.placeholder.clone() } else { label.clone() }
         html"<button type=\"button\" aria-expanded=\"false\" $attrs><span>$text</span>${icon("chevrons-up-down")}</button>"
@@ -42,7 +42,7 @@ priv fn picker(opts: Picker, items: [Item], mode: Mode) -> html.Html {
     let visibility = html.Attrs.new().flag("hidden", !inline)
     let empty = html.Attrs.new().flag("hidden", items.len() > 0)
     html"""
-        <div data-slot="$slot" data-bs-picker>
+        <div data-slot="$slot" data-bs-picker data-bs-root>
           <input type="hidden" name="$id" value="$value">
           $field
           <div class="bs-options" $visibility>

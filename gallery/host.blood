@@ -1,19 +1,18 @@
 namespace gallery
 
-/// Static import target for hosts that snapshot HTML and remove page scripts.
+/// Bonsite snapshots page scripts and downloads src assets. A nested document
+/// keeps the application on its original HTTPS origin with its own module graph.
 pub fn host_page() -> html.Html {
     html"""
-        <!doctype html>
-        <html lang="en"><head>
-          <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>Bloodshad — UI components for Blood</title>
-          <meta name="description" content="Explore the open-source UI library for Blood. Try live components and copy their Blood source.">
-          <link rel="icon" href="https://cleanslice.github.io/bloodshad/assets/favicon.svg">
-          <meta property="og:image" content="https://cleanslice.github.io/bloodshad/assets/social.png">
-          <style>body{margin:0;font:14px system-ui}iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}a{position:absolute;top:-100px;left:8px;padding:12px;background:white;color:#111}a:focus{top:8px}</style>
-        </head><body>
-          <a href="https://cleanslice.github.io/bloodshad/">Open Bloodshad directly</a>
-          <iframe title="Bloodshad documentation and live examples" allow="clipboard-write" src="https://cleanslice.github.io/bloodshad/"></iframe>
-        </body></html>
+        <div id="bloodshad-host">
+          <style>
+            html:has(#bloodshad-host),body:has(#bloodshad-host){margin:0!important;padding:0!important;overflow:hidden!important}
+            body:has(#bloodshad-host) :is(header,footer,nav,main,section):not(:has(#bloodshad-host)){display:none!important}
+            body:has(#bloodshad-host) *:has(#bloodshad-host){transform:none!important;filter:none!important;contain:none!important;animation:none!important;opacity:1!important;overflow:visible!important}
+            #bloodshad-host{position:fixed;inset:0;z-index:1000;background:white}
+            #bloodshad-host iframe{display:block;width:100%;height:100%;border:0}
+          </style>
+          <iframe title="Bloodshad documentation and live examples" allow="clipboard-write" srcdoc="&lt;style&gt;body{margin:0}iframe{border:0;display:block;width:100%;height:100%}&lt;/style&gt;&lt;iframe title='Bloodshad' allow='clipboard-write' src='https://cleanslice.github.io/bloodshad/'&gt;&lt;/iframe&gt;"></iframe>
+        </div>
         """
 }

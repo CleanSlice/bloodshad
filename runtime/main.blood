@@ -5,20 +5,19 @@ pub fn step(action: u32, current: u32, count: u32, index: u32) -> u32 {
     bloodshad.step(action, current, count, index)
 }
 
-/// Match all search terms, irrespective of their order. The host normalizes case.
+/// Match all search terms, irrespective of their order.
 @export("bs_match")
 pub fn matches(haystack: [u8], query: [u8]) -> u32 {
     let text = std.text.from_utf8_slice(haystack) ?? ""
     let terms = std.text.from_utf8_slice(query) ?? ""
-    for word in terms.split(" ") {
-        if !word.is_empty() && !text.contains(word) { return 0 }
-    }
-    1
+    if bloodshad.includes(text, terms) { 1 } else { 0 }
 }
 
 /// Blood's cdylib linker retains exports reachable from this entry.
 @export("bs_init")
 pub fn init() -> u32 {
+    let buf = std.bytes.Bytes.new()
+    let _ = dispatch("{}", mut buf.slice_mut(0, 0))
     step(5, 0, 2, matches("bloodshad", "blood"))
 }
 
@@ -26,4 +25,13 @@ test "search accepts reordered terms and rejects partial matches" {
     assert matches("input group forms", "forms input") == 1
     assert matches("input group forms", "button") == 0
     assert matches("input group forms", "") == 1
+}
+
+@export("bs_event")
+pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    let e = std.json.decode<bloodshad.Event>(text) ?? bloodshad.Event {}
+    let out = bloodshad.Effects {}
+    bloodshad.update(e, mut out)
+    out.write(mut result)
 }

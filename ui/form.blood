@@ -108,7 +108,7 @@ pub fn slider(id: str, title: str, value: u32, max: u32 = 100) -> html.Html {
     let end = std.num.max(1, max)
     let now = std.num.min(value, end)
     let attrs = html.Attrs.new().css_var("--bs-percent", html.Css.Value.percent(now.to_f32() * 100.0 / end.to_f32()))
-    html"<input data-slot=\"slider\" type=\"range\" name=\"$id\" id=\"$id\" aria-label=\"$title\" value=\"$now\" min=\"0\" max=\"$end\" $attrs>"
+    html"<input data-slot=\"slider\" data-input=\"slider\" data-arg=\"$end\" type=\"range\" name=\"$id\" id=\"$id\" aria-label=\"$title\" value=\"$now\" min=\"0\" max=\"$end\" $attrs>"
 }
 
 test "inputs escape attributes and text" {
