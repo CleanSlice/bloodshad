@@ -1,0 +1,61 @@
+namespace bloodshad
+
+priv fn month_body(date: std.time.Date, selected: str) -> html.Html {
+    let iso = std.time.format_date(date)
+    let month = iso[0..7].clone()
+    let first = std.time.parse_date("$month-01") ?? date
+    let offset: u64 = match std.time.weekday(first) {
+        .Mon => 0, .Tue => 1, .Wed => 2, .Thu => 3, .Fri => 4, .Sat => 5, .Sun => 6,
+    }
+    let days: Vec<html.Html> = []
+    for name in ["Mo","Tu","We","Th","Fr","Sa","Su"] { days.push(html"<small>$name</small>") }
+    for _ in 0..offset { days.push(html"<span></span>") }
+    for i in 0..std.time.days_in_month(date.year,date.month).to_u64() {
+        let value = std.time.format_date(std.time.add_days(first,i.to_i64()))
+        let on = value == selected
+        days.push(html"<button type=\"button\" aria-label=\"$value\" aria-pressed=\"$on\" data-click=\"day\" value=\"$value\">${i+1}</button>")
+    }
+    let prev = html.Attrs.new().flag("disabled",month == "0001-01")
+    let next = html.Attrs.new().flag("disabled",month == "9999-12")
+    html"""
+        <div class="bs-row">
+          <button type="button" aria-label="Previous month" data-click="month" data-arg="prev" value="$month-01" $prev>‹</button>
+          <strong aria-live="polite">${std.time.month_long(date.month)} ${date.year}</strong>
+          <button type="button" aria-label="Next month" data-click="month" data-arg="next" value="$month-01" $next>›</button>
+        </div>
+        <div class="bs-days">${html.Html.concat(days)}</div>
+        """
+}
+
+pub fn calendar(id: str, title: str, value: str) -> html.Html {
+    let .Ok(date) = try std.time.parse_date(value) else { return html.Html.empty() }
+    if date.year < 1 || date.year > 9999 { return html.Html.empty() }
+    html"""
+        <div data-bs-root id="$id" data-slot="calendar" role="group" aria-label="$title" data-state="$value">
+          <input type="hidden" name="$id" value="$value">
+          <div class="bs-month">${month_body(date,value)}</div>
+        </div>
+        """
+}
+
+pub fn calendar_event(e: Event, mut out: Effects) {
+    if e.slot != "calendar" { return }
+    let .Ok(date) = try std.time.parse_date(e.value) else { return }
+    if e.action == "month" {
+        let next = std.time.add_months(date, if e.arg == "prev" { -1 } else { 1 })
+        if next.year < 1 || next.year > 9999 { return }
+        out.render(">.bs-month",month_body(next,e.state))
+        out.send("focus",">[data-arg='${e.arg}']")
+    } else if e.action == "day" {
+        out.attr("@root","data-state",e.value)
+        out.send("value",">input",e.value)
+        out.attr(">[data-click=day]","aria-pressed","false")
+        out.attr("@self","aria-pressed","true")
+        out.send("emit","@root",e.value)
+    }
+}
+
+test "calendar uses civil month boundaries" {
+    assert calendar("day","Date","2024-02-12").as_str().contains("2024-02-29")
+    assert calendar("day","Date","2023-02-29").is_empty()
+}

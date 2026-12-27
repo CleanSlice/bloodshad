@@ -1,0 +1,90 @@
+namespace bloodshad
+
+pub fn password_input(id: str, title: str, required: bool = true, attrs: html.Attrs = html.Attrs.new()) -> html.Html {
+    let control = input(id, Input { kind: .Password, required: required, attrs: attrs.clone().set("aria-label", title) })
+    let show = button(html"Show", Button { variant: .Ghost, size: .Sm, attrs: html.Attrs.new().set("data-click","password").set("aria-controls",id).set("aria-pressed","false") })
+    html"<div data-bs-root data-slot=\"password-input\">${input_group(control, html.Html.empty(), show)}</div>"
+}
+
+pub fn input_otp(id: str, label: str, length: u32 = 6) -> html.Html {
+    let size = std.num.clamp(length, 1, 12)
+    let pattern = "[0-9]{$size}"
+    let attrs = html.Attrs.new().set("aria-label",label).set("inputmode","numeric").set("autocomplete","one-time-code").set("pattern",pattern).set("maxlength","$size").set("data-input","digits")
+    html"<div data-slot=\"input-otp\">${input(id, Input { required: true, attrs: attrs })}</div>"
+}
+
+pub fn form(id: str, content: html.Html, action: str = "validate", attrs: html.Attrs = html.Attrs.new()) -> html.Html {
+    html"<form data-slot=\"form\" method=\"post\" id=\"$id\" data-bs-root data-submit=\"$action\" $attrs>$content<output role=\"status\"></output></form>"
+}
+
+pub fn multi_select(id: str, title: str, items: [Item], selected: str = "") -> html.Html {
+    native_select(id, title, items, selected, html.Attrs.new().flag("multiple").set("size","3"))
+}
+
+pub fn file_upload(id: str, title: str, multiple: bool = false) -> html.Html {
+    let attrs = html.Attrs.new().flag("multiple", multiple).set("data-change","files").set("aria-label",title)
+    html"<div data-bs-root data-slot=\"file-upload\"><input type=\"file\" id=\"$id\" name=\"$id\" $attrs><output for=\"$id\"></output></div>"
+}
+
+pub fn file_drop(id: str, title: str) -> html.Html {
+    html"<div data-bs-root data-slot=\"file-drop\" data-dragover=\"drop\" data-drop=\"drop\">${label(id,title)}${file_upload(id,title,true)}</div>"
+}
+
+pub fn date_picker(id: str, title: str, value: str = "") -> html.Html {
+    input(id, Input { kind: .Date, value: value.clone(), attrs: html.Attrs.new().set("aria-label",title) })
+}
+
+pub fn time_picker(id: str, title: str, value: str = "") -> html.Html {
+    html"<input data-slot=\"input\" type=\"time\" id=\"$id\" name=\"$id\" aria-label=\"$title\" value=\"$value\">"
+}
+
+pub fn color_picker(id: str, title: str, value: str = "#ce1834", attrs: html.Attrs = html.Attrs.new()) -> html.Html {
+    html"<input data-slot=\"color-picker\" type=\"color\" name=\"$id\" id=\"$id\" aria-label=\"$title\" value=\"$value\" $attrs>"
+}
+
+pub fn number_field(id: str, title: str, value: i64 = 0) -> html.Html {
+    input(id, Input { kind: .Number, value: "$value", attrs: html.Attrs.new().set("aria-label",title) })
+}
+
+pub fn date_range_picker(id: str, start: str, end: str) -> html.Html {
+    let first = input("$id-start", Input { kind: .Date, required: true, value: start.clone(), attrs: html.Attrs.new().set("aria-label","Start date").set("data-change","range-start") })
+    let last = input("$id-end", Input { kind: .Date, required: true, value: end.clone(), attrs: html.Attrs.new().set("aria-label","End date").set("min",start) })
+    html"<div data-bs-root data-slot=\"date-range-picker\">$first<span>–</span>$last</div>"
+}
+
+pub fn controls_event(e: Event, mut out: Effects) {
+    match e.action {
+        "password" => {
+            let kind = if e.checked { "password" } else { "text" }
+            out.attr(">input", "type", kind)
+            out.attr("@self", "aria-pressed", "${!e.checked}")
+            out.send("text","@self",if e.checked { "Show" } else { "Hide" })
+        },
+        "digits" => {
+            let s = ""
+            for i in 0..e.value.len() {
+                let c = e.value.byte(i)
+                if c >= 48 && c <= 57 { s.push(e.value[i..i + 1]) }
+            }
+            if s != e.value { out.send("value", "@self", s) }
+        },
+        "drop" => {
+            out.send("prevent")
+            if e.kind == "drop" { out.send("files", ">input[type=file]") }
+        },
+        "files" => out.send("text",">output",e.value),
+        "range-start" => out.attr(">input:last-child","min",e.value),
+        "validate" => {
+            out.send("prevent")
+            out.send("text",">output","Valid input. Nothing was sent.")
+        },
+        _ => (),
+    }
+}
+
+test "OTP preserves leading zeros and rejects other characters" {
+    let out = Effects {}
+    controls_event(Event { action: "digits", value: "0a0🙂1" }, mut out)
+    assert out.list[0].value == "001"
+    assert input_otp("code","Verify").as_str().contains("[0-9]{6}")
+}

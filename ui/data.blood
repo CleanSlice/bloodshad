@@ -1,0 +1,148 @@
+namespace bloodshad
+
+/// Small in-memory tables. Selection uses original row indices, never visible positions.
+@derive(std.Json)
+pub struct DataTable {
+    pub title: str
+    pub headers: Vec<str>
+    pub rows: Vec<Vec<str>>
+    pub limit: u64 = 5
+    pub query: str = ""
+    pub page: u64 = 0
+    pub sort: u64 = 0
+    pub descending: bool = false
+    pub selected: Vec<u64> = []
+    pub hidden: Vec<u64> = []
+    pub removed: Vec<u64> = []
+}
+
+priv fn indices(data: DataTable) -> Vec<u64> {
+    let rows: Vec<u64> = []
+    for i in 0..data.rows.len() {
+        if data.rows[i].len() != data.headers.len() || data.removed.contains(i) { continue }
+        if includes(std.text.join(data.rows[i]," "),data.query) { rows.push(i) }
+    }
+    if data.sort < data.headers.len() {
+        rows.sort_by { a,b =>
+            let x = data.rows[a][data.sort].clone()
+            let y = data.rows[b][data.sort].clone()
+            if x == y { .Equal } else if (x < y) != data.descending { .Less } else { .Greater }
+        }
+    }
+    rows
+}
+
+priv fn table_results(d: DataTable) -> html.Html {
+    let rows = indices(d)
+    let limit = std.num.max(1,d.limit)
+    let last = (std.num.max(1,rows.len()) - 1) / limit
+    let page = std.num.min(last,d.page)
+    let first = page * limit
+    let head: Vec<html.Html> = []
+    let body: Vec<html.Html> = []
+    for i in 0..d.headers.len() {
+        if d.hidden.contains(i) { continue }
+        let sort = if d.sort != i { "none" } else if d.descending { "descending" } else { "ascending" }
+        let arrow = if d.sort != i { "↕" } else if d.descending { "↓" } else { "↑" }
+        head.push(html"<th scope=\"col\" aria-sort=\"$sort\"><button type=\"button\" data-click=\"sort\" data-arg=\"$i\">${d.headers[i]} $arrow</button></th>")
+    }
+    for at in first..std.num.min(rows.len(),first + limit) {
+        let row = rows[at]
+        let cells: Vec<html.Html> = []
+        for j in 0..d.headers.len() {
+            if !d.hidden.contains(j) { cells.push(html"<td>${d.rows[row][j]}</td>") }
+        }
+        let attrs = html.Attrs.new().flag("checked",d.selected.contains(row))
+        body.push(html"<tr><td><input type=\"checkbox\" data-change=\"row\" data-arg=\"$row\" aria-label=\"Select row ${row + 1}\" $attrs></td>${html.Html.concat(cells)}</tr>")
+    }
+    let prev = html.Attrs.new().flag("disabled",page == 0)
+    let next = html.Attrs.new().flag("disabled",page == last)
+    let remove = button(html"Remove (${d.selected.len()})",Button { size: .Sm, variant: .Outline, disabled: d.selected.is_empty(), attrs: html.Attrs.new().set("data-click","bulk") })
+    html"""
+        <div data-slot="table"><table aria-label="${d.title}">
+          <thead><tr><th scope="col">Pick</th>${html.Html.concat(head)}</tr></thead>
+          <tbody>${html.Html.concat(body)}</tbody></table>
+        </div>
+        <div class="bs-row">$remove<output aria-live="polite">${rows.len()} rows · ${page + 1}/${last + 1}</output>
+          <button type="button" data-click="back" aria-label="Previous rows" $prev>‹</button>
+          <button type="button" data-click="forward" aria-label="Next rows" $next>›</button>
+        </div>
+        """
+}
+
+pub fn data_table(id: str, data: DataTable) -> html.Html {
+    let cols: Vec<html.Html> = []
+    for i in 1..data.headers.len() {
+        let attrs = html.Attrs.new().flag("checked",!data.hidden.contains(i))
+        cols.push(html"<label><input type=\"checkbox\" data-change=\"column\" data-arg=\"$i\" $attrs>${data.headers[i]}</label>")
+    }
+    let search = input("$id-search",Input { kind: .Search, placeholder: "Filter rows…", value: data.query.clone(), attrs: html.Attrs.new().set("aria-label","Filter ${data.title}").set("data-input","query") })
+    let columns = popover("$id-cols",html"Columns",html"<div class=\"bs-stack\">${html.Html.concat(cols)}</div>")
+    html"""
+        <div data-slot="data-table" id="$id" data-bs-root data-state="${std.json.encode(data)}">
+          <div class="bs-row">$search$columns</div>
+          <div class="bs-results">${table_results(data)}</div>
+        </div>
+        """
+}
+
+priv fn without(items: [u64], drop: u64) -> Vec<u64> {
+    let result: Vec<u64> = []
+    for item in items { if item != drop { result.push(item) } }
+    result
+}
+
+pub fn table_event(e: Event, mut out: Effects) {
+    if e.slot != "data-table" { return }
+    let .Ok(d) = try std.json.decode<DataTable>(e.state) else { return }
+    let i = std.num.parse_u64(e.arg) ?? 0
+    let restore = ""
+    match e.action {
+        "query" => {
+            d.query = e.value.clone()
+            d.page = 0
+        },
+        "sort" => {
+            d.descending = d.sort == i && !d.descending
+            d.sort = i
+            d.page = 0
+            restore = ">[data-click=sort][data-arg='$i']"
+        },
+        "row" => {
+            d.selected = without(d.selected,i)
+            if e.checked { d.selected.push(i) }
+            restore = ">[data-change=row][data-arg='$i']"
+        },
+        "column" => {
+            d.hidden = without(d.hidden,i)
+            if !e.checked { d.hidden.push(i) }
+        },
+        "bulk" => {
+            for row in d.selected { d.removed.push(row) }
+            d.selected = []
+            d.page = 0
+            restore = ">[type=search]"
+        },
+        "back" => {
+            if d.page > 0 { d.page -= 1 }
+            restore = ">[data-click=back]:enabled"
+        },
+        "forward" => {
+            d.page += 1
+            restore = ">[data-click=forward]:enabled"
+        },
+        _ => return,
+    }
+    out.attr("@root","data-state",std.json.encode(d))
+    out.render(">.bs-results",table_results(d))
+    if !restore.is_empty() { out.send("focus",restore) }
+}
+
+test "filter and sort preserve table identity after a bulk change" {
+    let data = DataTable { title: "People", headers: ["Name"], rows: [["B"],["A"],["Ada"]] }
+    assert indices(data)[0] == 1
+    data.query = "a"
+    data.removed.push(1)
+    assert indices(data).len() == 1
+    assert indices(data)[0] == 2
+}

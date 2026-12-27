@@ -60,7 +60,7 @@ pub fn Effects.hide(mut out: Effects, target: str, hidden: bool) {
 }
 
 pub fn Effects.render(mut out: Effects, target: str, content: html.Html) {
-    out.send("html", target, content.as_str())
+    out.send("html", target, html.Html.into_str(content.clone()))
 }
 
 pub fn Effects.write(out: Effects, mut buf: [u8]) -> u32 {
@@ -233,6 +233,10 @@ priv fn pick(e: Event, mut out: Effects) {
 }
 
 pub fn update(e: Event, mut out: Effects) {
+    controls_event(e, mut out)
+    table_event(e, mut out)
+    calendar_event(e, mut out)
+    layout_event(e, mut out)
     match e.action {
         "tabs" | "toggle" | "menu" | "page" => navigate(e, mut out),
         "pick" | "choose" => pick(e, mut out),

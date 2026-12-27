@@ -1,0 +1,109 @@
+namespace bloodshad
+
+pub fn sidebar(title: str, content: html.Html, expanded: bool = true) -> html.Html {
+    let attrs = html.Attrs.new().flag("open",expanded)
+    html"<aside data-slot=\"sidebar\"><details $attrs><summary>${icon("menu")}$title</summary>$content</details></aside>"
+}
+
+pub fn navigation_menu(title: str, items: [Link]) -> html.Html {
+    let links: Vec<html.Html> = []
+    for link in items { links.push(html"<a href=\"${link.href}\">${link.title}</a>") }
+    html"<nav data-slot=\"navigation-menu\" aria-label=\"$title\">${html.Html.concat(links)}</nav>"
+}
+
+pub fn item(title: str, description: str, trailing: html.Html) -> html.Html {
+    html"<div data-slot=\"item\"><div><strong>$title</strong><small>$description</small></div>$trailing</div>"
+}
+
+pub fn aspect_ratio(content: html.Html, width: u32 = 16, height: u32 = 9) -> html.Html {
+    let attrs = html.Attrs.new().css_var("--bs-ratio", html.Css.Value.number(std.num.max(1,width).to_f32() / std.num.max(1,height).to_f32()))
+    html"<div data-slot=\"aspect-ratio\" $attrs>$content</div>"
+}
+
+pub fn typography(content: html.Html) -> html.Html {
+    html"<div data-slot=\"typography\">$content</div>"
+}
+
+pub fn direction(content: html.Html, rtl: bool = true) -> html.Html {
+    let text = if rtl { "rtl" } else { "ltr" }
+    html"<div dir=\"$text\">$content</div>"
+}
+
+pub fn resizable(title: str, left: html.Html, right: html.Html) -> html.Html {
+    html"""
+        <div data-slot="resizable" data-bs-root data-state="50"><div>$left</div>
+        <div role="separator" aria-label="$title" tabindex="0" aria-orientation="vertical" aria-valuenow="50" aria-valuemin="15" aria-valuemax="85" data-keydown="resize" data-pointerdown="resize" data-pointermove="resize"></div>
+        <div>$right</div></div>
+        """
+}
+
+pub fn carousel(title: str, slides: [html.Html]) -> html.Html {
+    if slides.len() == 0 { return html.Html.empty() }
+    let parts: Vec<html.Html> = []
+    for i in 0..slides.len() {
+        let attrs = html.Attrs.new().flag("hidden",i != 0)
+        parts.push(html"<div data-bs-item role=\"group\" aria-label=\"${i + 1} of ${slides.len()}\" $attrs>${slides[i]}</div>")
+    }
+    html"""
+        <div data-slot="carousel" data-bs-root data-state="0" role="region" aria-label="$title" aria-roledescription="carousel">
+          <button type="button" data-click="slide" data-arg="prev" aria-label="Previous slide">‹</button>
+          <div aria-live="polite">${html.Html.concat(parts)}</div>
+          <button type="button" data-click="slide" data-arg="next" aria-label="Next slide">›</button>
+        </div>
+        """
+}
+
+pub fn hover_card(id: str, trigger: html.Html, content: html.Html) -> html.Html {
+    html"<span data-slot=\"hover-card\" data-bs-root data-pointerover=\"hover\" data-focusin=\"hover\">${popover(id,trigger,content)}</span>"
+}
+
+pub fn context_menu(id: str, title: str, items: [Item]) -> html.Html {
+    html"<span data-slot=\"context-menu\" data-contextmenu=\"context\" data-bs-root>${dropdown_menu(id,title,items)}</span>"
+}
+
+pub fn menubar(title: str, menus: html.Html) -> html.Html {
+    html"<div data-slot=\"menubar\" role=\"group\" data-keydown=\"bar\" data-bs-root aria-label=\"$title\">$menus</div>"
+}
+
+pub fn command_dialog(trigger: html.Html, opts: Modal, search: Picker, items: [Item]) -> html.Html {
+    dialog(trigger, opts, command(search,items))
+}
+
+pub fn responsive_dialog(trigger: html.Html, opts: Modal, content: html.Html) -> html.Html {
+    html"<div data-slot=\"responsive-dialog\">${dialog(trigger,opts,content)}</div>"
+}
+
+pub fn layout_event(e: Event, mut out: Effects) {
+    match e.action {
+        "slide" => {
+            let current = (std.num.parse_u64(e.state) ?? 0).to_u32()
+            let index = step(if e.arg == "prev" { 2 } else { 1 },current,e.items.len().to_u32(),0)
+            out.attr("@root","data-state","$index")
+            out.hide(">[data-bs-item]",true)
+            out.hide("@$index",false)
+            out.send("emit","@root","$index","json")
+        },
+        "resize" => {
+            if e.kind == "pointerdown" { out.send("capture")
+                return }
+            let pos = std.num.parse_i64(e.state) ?? 50
+            if e.kind == "pointermove" { pos = std.num.parse_i64(e.value) ?? pos }
+            else {
+                match e.key {
+                    "ArrowLeft" => pos -= 5, "ArrowRight" => pos += 5,
+                    "Home" => pos = 15, "End" => pos = 85, _ => return,
+                }
+                out.send("prevent")
+            }
+            pos = std.num.clamp(pos,15,85)
+            out.attr("@root","data-state","$pos")
+            out.attr("@self","aria-valuenow","$pos")
+            out.send("style","@root","$pos%","--split")
+        },
+        "context" | "hover" => {
+            if e.action == "context" { out.send("prevent") }
+            out.send("show",">[popover]:not(:popover-open)")
+        },
+        _ => (),
+    }
+}

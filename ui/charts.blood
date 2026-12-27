@@ -1,0 +1,88 @@
+namespace bloodshad
+
+@derive(Copy)
+pub enum ChartKind { Area, Bar, Line, Pie, Radar, Radial }
+
+pub struct Chart {
+    pub title: str
+    pub labels: Vec<str>
+    pub values: Vec<u32>
+    pub kind: ChartKind = .Area
+    pub legend: bool = true
+}
+
+pub fn chart_legend(d: Chart) -> html.Html {
+    let parts: Vec<html.Html> = []
+    for i in 0..std.num.min(d.labels.len(),d.values.len()) {
+        parts.push(html"<span>${d.labels[i]} <b>${d.values[i]}</b></span>")
+    }
+    html"<div data-slot=\"chart-legend\">${html.Html.concat(parts)}</div>"
+}
+
+pub fn chart(d: Chart) -> html.Html {
+    let n = d.values.len()
+    if n == 0 || n != d.labels.len() { return html.Html.empty() }
+    let top: u64 = 1
+    let total: u64 = 0
+    for value in d.values {
+        top = std.num.max(top,value.to_u64())
+        total += value.to_u64()
+    }
+    let summary = d.title.clone()
+    let points = ""
+    let marks: Vec<html.Html> = []
+    let offset: f64 = 0.0
+    let ring = d.kind is .Pie || d.kind is .Radial
+    let cartesian = !ring && !(d.kind is .Radar)
+    for i in 0..n {
+        let v = d.values[i].to_u64()
+        let tip = "${d.labels[i]} $v"
+        summary.push(", $tip")
+        let h = v * 120 / top
+        let x = if n == 1 { 160 } else { 8 + i * 304 / (n - 1) }
+        let y = 136 - h
+        let color = "var(--chart-${i % 5 + 1})"
+        if d.kind is .Bar {
+            let w = 300.0 / n.to_f64()
+            marks.push(html"<rect x=\"${10.0 + i.to_f64()*w}\" y=\"$y\" width=\"${w*0.78}\" height=\"$h\" fill=\"var(--chart-1)\" rx=\"3\"><title>$tip</title></rect>")
+        } else if ring {
+            let width: u64 = if d.kind is .Pie { 66 } else { 17 }
+            let radius: u64 = if d.kind is .Pie { 33 } else { 56 }
+            let part = v.to_f64() * 100.0 / std.num.max(1,total).to_f64()
+            marks.push(html"<circle cx=\"160\" cy=\"75\" r=\"$radius\" pathLength=\"100\" stroke=\"$color\" stroke-width=\"$width\" fill=\"none\" stroke-dasharray=\"$part 100\" stroke-dashoffset=\"${-offset}\" transform=\"rotate(-90 160 75)\"><title>$tip</title></circle>")
+            offset += part
+        } else {
+            let pt = "$x,$y"
+            if d.kind is .Radar {
+                let theta = i.to_f64() * 6.283185307179586 / n.to_f64()
+                let r = h.to_f64() / 2.0
+                pt = "${160.0 + r*std.f64.sin(theta)},${75.0 - r*std.f64.cos(theta)}"
+                marks.push(html"<line x1=\"160\" y1=\"75\" x2=\"${160.0 + 65.0*std.f64.sin(theta)}\" y2=\"${75.0 - 65.0*std.f64.cos(theta)}\" stroke=\"var(--border)\"><title>$tip</title></line>")
+            } else {
+                marks.push(html"<circle cx=\"$x\" cy=\"$y\" r=\"3\" fill=\"var(--chart-1)\"><title>$tip</title></circle>")
+            }
+            points.push(" $pt")
+        }
+    }
+    let series = html.Html.empty()
+    if !points.is_empty() {
+        let fill = if d.kind is .Area { html"<polygon points=\"8,136$points 312,136\" fill=\"var(--chart-1)\" opacity=\".14\"></polygon>" } else { html.Html.empty() }
+        series = if d.kind is .Radar { html"<polygon points=\"$points\" stroke=\"var(--chart-1)\" fill=\"var(--chart-1)\" fill-opacity=\".22\" stroke-width=\"2\"></polygon>" }
+        else { html"$fill<polyline points=\"$points\" stroke=\"var(--chart-1)\" stroke-linejoin=\"round\" stroke-width=\"2.4\" fill=\"none\"></polyline>" }
+    }
+    let grid = if cartesian { html"<path d=\"M8 16H312M8 56H312M8 96H312M8 136H312\" fill=\"none\" stroke=\"var(--border)\" stroke-dasharray=\"3 3\"></path>" } else { html.Html.empty() }
+    let legend = if d.legend { chart_legend(d) } else { html.Html.empty() }
+    html"""
+        <figure data-slot="chart">
+          <svg viewBox="0 0 320 150" role="img" aria-label="$summary">$grid$series${html.Html.concat(marks)}</svg>
+          $legend
+        </figure>
+        """
+}
+
+test "charts handle missing labels, zero totals and plain text" {
+    let d = Chart { title: "Orders", labels: ["<First>"], values: [0], kind: .Pie }
+    assert !chart(d).as_str().contains("<First>")
+    d.labels = []
+    assert chart(d).is_empty()
+}
