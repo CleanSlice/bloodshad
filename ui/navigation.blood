@@ -4,32 +4,43 @@ pub fn button_group(title: str, children: html.Html) -> html.Html {
     html"<div data-slot=\"button-group\" role=\"group\" aria-label=\"$title\">$children</div>"
 }
 
-pub fn toggle(title: str, content: html.Html, pressed: bool = false) -> html.Html {
-    html"<button type=\"button\" data-slot=\"toggle\" data-bs-item data-click=\"toggle\" data-keydown=\"toggle\" aria-label=\"$title\" aria-pressed=\"$pressed\">$content</button>"
+pub fn toggle(title: str, content: html.Html, pressed: bool = false, flags: html.Attrs = html.Attrs.new()) -> html.Html {
+    html"<button type=\"button\" data-slot=\"toggle\" data-bs-item data-click=\"toggle\" data-keydown=\"toggle\" aria-label=\"$title\" aria-pressed=\"$pressed\" $flags>$content</button>"
 }
 
 pub fn toggle_group(title: str, children: html.Html, multiple: bool = false) -> html.Html {
     let mode = if multiple { "multiple" } else { "single" }
-    html"<div data-bs-root data-state=\"$mode\" data-slot=\"toggle-group\" role=\"group\" aria-label=\"$title\" data-multiple=\"$multiple\">$children</div>"
+    html"<div data-bs-root data-mount=\"roving\" data-state=\"$mode\" data-slot=\"toggle-group\" role=\"group\" aria-label=\"$title\" data-multiple=\"$multiple\">$children</div>"
 }
 
 pub struct Tab {
     pub label: str
     pub panel: html.Html
+    pub disabled: bool = false
 }
 
 pub fn tabs(id: str, title: str, items: [Tab], selected: u64 = 0) -> html.Html {
     if items.len() == 0 { return html.Html.empty() }
     let triggers: Vec<html.Html> = []
     let panels: Vec<html.Html> = []
+    let current = std.num.min(selected, items.len() - 1)
+    if items[current].disabled {
+        for i in 0..items.len() {
+            if !items[i].disabled {
+                current = i
+                break
+            }
+        }
+    }
     for i in 0..items.len() {
-        let active = i == std.num.min(selected, items.len() - 1)
+        let active = i == current && !items[i].disabled
+        let flags = html.Attrs.new().flag("disabled", items[i].disabled)
         let order = if active { "0" } else { "-1" }
         let hidden = html.Attrs.new().flag("hidden", !active)
-        triggers.push(html"<button type=\"button\" role=\"tab\" data-bs-item data-click=\"tabs\" data-keydown=\"tabs\" id=\"$id-tab-$i\" tabindex=\"$order\" aria-selected=\"$active\" aria-controls=\"$id-panel-$i\">${items[i].label}</button>")
+        triggers.push(html"<button type=\"button\" role=\"tab\" data-bs-item data-click=\"tabs\" data-keydown=\"tabs\" id=\"$id-tab-$i\" tabindex=\"$order\" aria-selected=\"$active\" aria-controls=\"$id-panel-$i\" $flags>${items[i].label}</button>")
         panels.push(html"<div role=\"tabpanel\" tabindex=\"0\" id=\"$id-panel-$i\" aria-labelledby=\"$id-tab-$i\" $hidden>${items[i].panel}</div>")
     }
-    html"<div data-bs-root data-slot=\"tabs\"><div role=\"tablist\" aria-label=\"$title\">${html.Html.concat(triggers)}</div>${html.Html.concat(panels)}</div>"
+    html"<div data-bs-root data-slot=\"tabs\" data-bs-items=\":scope > [role=tablist] > [role=tab]\"><div role=\"tablist\" aria-label=\"$title\">${html.Html.concat(triggers)}</div>${html.Html.concat(panels)}</div>"
 }
 
 pub struct Link {
@@ -67,9 +78,12 @@ pub fn collapsible(title: str, child: html.Html, expanded: bool = false) -> html
 pub fn accordion(name: str, items: [Tab]) -> html.Html {
     let rows: Vec<html.Html> = []
     for item in items {
-        rows.push(html"<details name=\"$name\"><summary>${item.label}</summary>${item.panel}</details>")
+        let flags = if item.disabled {
+            html.Attrs.new().set("aria-disabled", "true").set("tabindex", "-1").set("data-click", "disabled")
+        } else { html.Attrs.new() }
+        rows.push(html"<details name=\"$name\"><summary $flags data-bs-item data-keydown=\"accordion\">${item.label}</summary>${item.panel}</details>")
     }
-    html"<div data-slot=\"accordion\">${html.Html.concat(rows)}</div>"
+    html"<div data-slot=\"accordion\" data-bs-root data-bs-items=\":scope > details > summary\">${html.Html.concat(rows)}</div>"
 }
 
 test "selection and disclosure markup" {

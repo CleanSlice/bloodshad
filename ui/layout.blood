@@ -45,7 +45,7 @@ pub fn carousel(title: str, slides: [html.Html]) -> html.Html {
         parts.push(html"<div data-bs-item role=\"group\" aria-label=\"${i + 1} of ${slides.len()}\" $attrs>${slides[i]}</div>")
     }
     html"""
-        <div data-slot="carousel" data-bs-root data-state="0" role="region" aria-label="$title" aria-roledescription="carousel">
+        <div data-slot="carousel" data-bs-root data-bs-items=":scope > [aria-live] > [data-bs-item]" data-state="0" role="region" aria-label="$title" aria-roledescription="carousel">
           <button type="button" data-click="slide" data-arg="prev" aria-label="Previous slide">‹</button>
           <div aria-live="polite">${html.Html.concat(parts)}</div>
           <button type="button" data-click="slide" data-arg="next" aria-label="Next slide">›</button>
@@ -54,7 +54,7 @@ pub fn carousel(title: str, slides: [html.Html]) -> html.Html {
 }
 
 pub fn hover_card(id: str, trigger: html.Html, content: html.Html) -> html.Html {
-    html"<span data-slot=\"hover-card\" data-bs-root data-pointerover=\"hover\" data-focusin=\"hover\">${popover(id,trigger,content)}</span>"
+    html"<span data-slot=\"hover-card\" data-bs-root data-pointerover=\"hover\" data-pointerout=\"hover-out\" data-focusout=\"hover-out\" data-focusin=\"hover\">${popover(id,trigger,content,true)}</span>"
 }
 
 pub fn context_menu(id: str, title: str, items: [Item]) -> html.Html {
@@ -62,11 +62,11 @@ pub fn context_menu(id: str, title: str, items: [Item]) -> html.Html {
 }
 
 pub fn menubar(title: str, menus: html.Html) -> html.Html {
-    html"<div data-slot=\"menubar\" role=\"group\" data-keydown=\"bar\" data-bs-root aria-label=\"$title\">$menus</div>"
+    html"<div data-slot=\"menubar\" role=\"menubar\" data-mount=\"roving\" data-bs-items=\":scope > [aria-haspopup=menu]\" data-bs-root aria-label=\"$title\">$menus</div>"
 }
 
 pub fn command_dialog(trigger: html.Html, opts: Modal, search: Picker, items: [Item]) -> html.Html {
-    dialog(trigger, opts, command(search,items))
+    dialog(trigger, opts, command(search,items,true))
 }
 
 pub fn responsive_dialog(trigger: html.Html, opts: Modal, content: html.Html) -> html.Html {
@@ -79,7 +79,7 @@ pub fn layout_event(e: Event, mut out: Effects) {
             let current = (std.num.parse_u64(e.state) ?? 0).to_u32()
             let index = step(if e.arg == "prev" { 2 } else { 1 },current,e.items.len().to_u32(),0)
             out.attr("@root","data-state","$index")
-            out.hide(">[data-bs-item]",true)
+            out.hide(">:scope > [aria-live] > [data-bs-item]",true)
             out.hide("@$index",false)
             out.send("emit","@root","$index","json")
         },
@@ -102,8 +102,11 @@ pub fn layout_event(e: Event, mut out: Effects) {
         },
         "context" | "hover" => {
             if e.action == "context" { out.send("prevent") }
-            out.send("show",">[popover]:not(:popover-open)")
+            if e.action == "hover" { out.send("cancel", "@root") }
+            out.send("show", ">:scope > [popover]:not(:popover-open)")
         },
+        "hover-out" => out.send("delay", "@root", "160", "leave"),
+        "leave" => out.send("dismiss", ">:scope:not(:hover, :focus-within) > :popover-open"),
         _ => (),
     }
 }

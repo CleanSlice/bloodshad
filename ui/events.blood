@@ -1,144 +1,146 @@
 namespace bloodshad
 
-/// A snapshot of a child of a component. Indices are local to its root.
-@derive(std.Json)
-pub struct Node {
-    pub id: str = ""
-    pub value: str = ""
-    pub text: str = ""
-    pub selected: bool = false
-    pub disabled: bool = false
-    pub active: bool = false
-}
-
-@derive(std.Json)
-pub struct Event {
-    pub kind: str = ""
-    pub action: str = ""
-    pub key: str = ""
-    pub id: str = ""
-    pub root: str = ""
-    pub slot: str = ""
-    pub arg: str = ""
-    pub value: str = ""
-    pub state: str = ""
-    pub app: str = ""
-    pub hash: str = ""
-    pub checked: bool = false
-    pub opened: bool = false
-    pub editing: bool = false
-    pub modal: bool = false
-    pub modified: bool = false
-    pub index: u64 = 0
-    pub items: Vec<Node> = []
-    pub fields: Vec<Node> = []
-}
-
-@derive(std.Json)
-pub struct Patch {
-    pub op: str
-    pub target: str
-    pub value: str
-    pub name: str
-}
-
-pub struct Effects {
-    pub list: Vec<Patch> = []
-}
-
-/// Targets are document selectors, @root, @self, @0..n, or a selector inside the root prefixed by >.
-pub fn Effects.send(mut out: Effects, op: str, target: str = "", value: str = "", name: str = "") {
-    out.list.push(Patch { op: op.clone(), target: target.clone(), value: value.clone(), name: name.clone() })
-}
-
-pub fn Effects.attr(mut out: Effects, target: str, name: str, value: str) {
-    out.send("attr", target, value, name)
-}
-
-pub fn Effects.hide(mut out: Effects, target: str, hidden: bool) {
-    out.send("flag", target, "$hidden", "hidden")
-}
-
-pub fn Effects.render(mut out: Effects, target: str, content: html.Html) {
-    out.send("html", target, html.Html.into_str(content.clone()))
-}
-
-pub fn Effects.write(out: Effects, mut buf: [u8]) -> u32 {
-    let s = std.json.encode(out.list)
-    if s.len() <= buf.len() {
-        for i in 0..s.len() { buf[i] = s.byte(i) }
+/// Calculate the next enabled position, preserving DOM indices for patches.
+priv fn enabled(e: Event, action: u32, origin: u64) -> u64 {
+    let n = e.items.len()
+    let pos = step(action, origin.to_u32(), n.to_u32(), e.index.to_u32())
+    let direction: u32 = if action == 2 || action == 4 { 2 } else { 1 }
+    for _ in 0..n {
+        if !e.items[pos.to_u64()].disabled { return pos.to_u64() }
+        pos = step(direction, pos, n.to_u32(), 0)
     }
-    s.len().to_u32()
+    n
 }
 
-pub fn includes(text: str, query: str) -> bool {
-    let lower = std.text.lower(text)
-    for word in std.text.lower(query).split(" ") {
-        if !word.is_empty() && !lower.contains(word) { return false }
+priv fn rove(e: Event, next: u64, mut out: Effects) {
+    for i in 0..e.items.len() {
+        out.attr("@$i", "tabindex", if next == i { "0" } else { "-1" })
     }
-    true
 }
 
-pub fn movement(key: str) -> u32 {
-    match key {
-        "ArrowRight" | "ArrowDown" => 1,
-        "ArrowLeft" | "ArrowUp" => 2,
-        "Home" => 3,
-        "End" => 4,
-        _ => 0,
+priv fn activate_menu(e: Event, mut out: Effects) {
+    let bar = e.slot == "menubar"
+    let action = movement(e.key)
+    let target = e.arg.clone()
+    if e.kind == "focusin" {
+        if bar { rove(e, e.index, mut out) }
+        return
     }
+    if action == 0 { return }
+    if e.key != "ArrowDown" && e.key != "ArrowUp" {
+        if !bar { return }
+        let next = enabled(e, action, e.index)
+        if next >= e.items.len() { return }
+        out.send("prevent")
+        out.send("focus", "@$next")
+        if e.action != "switch-menu" || next == e.index { return }
+        target = e.items[next].controls.clone()
+    }
+    out.send("prevent")
+    out.attr("id:$target", "data-state", if e.key == "ArrowUp" { "last" } else { "first" })
+    out.send("show", "id:$target")
 }
 
 priv fn navigate(e: Event, mut out: Effects) {
     let n = e.items.len()
-    if n == 0 { return }
     let menu = e.action == "menu"
     let pages = e.action == "page"
     let tabs = e.action == "tabs"
-    let group = e.action == "toggle"
+    let group = e.slot == "toggle-group"
+    if e.action == "toggle" && !group {
+        if e.kind == "click" {
+            out.attr("@self", "aria-pressed", "${!e.checked}")
+            out.send("emit", "@self", "${!e.checked}", "json")
+        }
+        return
+    }
+    if menu && e.kind == "toggle" {
+        out.attr("@previous", "aria-expanded", "${e.opened}")
+        if !e.opened { return }
+    }
+    if n == 0 { return }
+    if e.action == "roving" {
+        let initial = enabled(e, 3, 0)
+        for i in 0..n {
+            if e.slot == "menubar" { out.attr("@$i", "role", "menuitem") }
+            if e.items[i].selected && !e.items[i].disabled { initial = i }
+        }
+        rove(e, initial, mut out)
+        return
+    }
     let action: u32 = 5
     let pos = e.index
     if e.kind == "keydown" {
-        if menu && e.key == "Tab" { out.send("dismiss", "@root") }
+        if menu && e.key == "Tab" {
+            out.send("dismiss", "@root")
+            return
+        }
+        let horizontal = e.key == "ArrowLeft" || e.key == "ArrowRight"
+        if menu && horizontal {
+            out.send("forward", "@previous", "", "switch-menu")
+            return
+        }
+        if tabs && (e.key == "ArrowDown" || e.key == "ArrowUp") { return }
+        if e.action == "accordion" && horizontal { return }
         action = movement(e.key)
-        if action == 0 || (tabs && (e.key == "ArrowDown" || e.key == "ArrowUp")) { return }
+        if menu && !e.modified && e.key.len() == 1 && e.key != " " {
+            for _ in 0..n {
+                pos = enabled(e, 1, pos)
+                if pos >= n { return }
+                if std.text.lower(e.items[pos].text).starts_with(std.text.lower(e.key)) {
+                    out.send("prevent")
+                    out.send("focus", "@$pos")
+                    return
+                }
+            }
+        }
+        if action == 0 { return }
         out.send("prevent")
     }
     if menu && e.kind == "toggle" {
-        if !e.opened { return }
-        action = 3
+        action = if e.state == "last" { 4 } else { 3 }
+        out.send("remove", "@root", "", "data-state")
     }
     if pages {
         for i in 0..n { if e.items[i].selected { pos = i } }
         if e.arg == "next" { action = 6 }
         if e.arg == "prev" { action = 7 }
     }
-    let next = step(action, pos.to_u32(), n.to_u32(), e.index.to_u32()).to_u64()
+    let next = enabled(e, action, pos)
+    if next >= n { return }
     if menu {
         if e.kind == "click" {
             out.send("dismiss", "@root")
+            out.send("focus", "@previous")
             out.send("emit", "@root", e.value)
         } else { out.send("focus", "@$next") }
         return
     }
+    if e.action == "accordion" {
+        out.send("focus", "@$next")
+        return
+    }
     if group {
-        if e.kind == "keydown" { out.send("focus", "@$next")
-            return }
+        rove(e, next, mut out)
+        if e.kind == "keydown" {
+            out.send("focus", "@$next")
+            return
+        }
         let single = e.state == "single"
-        if single { out.attr(">[data-slot=toggle]", "aria-pressed", "false") }
+        if single { out.attr(">:scope > [data-slot=toggle]", "aria-pressed", "false") }
         let pressed = single || !e.checked
         out.attr("@self", "aria-pressed", "$pressed")
         out.send("emit", "@self", "$pressed", "json")
         return
     }
+    if tabs { rove(e, next, mut out) }
     for i in 0..n {
         let on = next == i
         if pages {
             out.attr("@$i", "aria-current", if on { "page" } else { "false" })
         } else {
             out.attr("@$i", "aria-selected", "$on")
-            out.attr("@$i", "tabindex", if on { "0" } else { "-1" })
-            out.hide(">[role=tabpanel]:nth-of-type(${i + 2})", !on)
+            out.hide("id:${e.items[i].controls}", !on)
         }
     }
     if pages {
@@ -164,6 +166,7 @@ priv fn pick(e: Event, mut out: Effects) {
     let text = if query && (e.kind == "input" || (e.kind == "keydown" && e.opened)) { e.value.clone() } else { "" }
     let action = movement(e.key)
     if e.kind == "keydown" {
+        if query && (e.key == "ArrowLeft" || e.key == "ArrowRight") { return }
         if e.key == "Escape" && e.opened {
             if command && text.is_empty() { return }
             close = !command
@@ -207,6 +210,7 @@ priv fn pick(e: Event, mut out: Effects) {
             close = true
         } else { text = ""
             focus = n }
+        if command && e.state == "modal" { out.send("close", "@dialog") }
         out.send("emit", "@root", opt.value)
     }
     if command && (choose || e.key == "Escape") { out.send("value", field) }
@@ -238,8 +242,16 @@ pub fn update(e: Event, mut out: Effects) {
     calendar_event(e, mut out)
     layout_event(e, mut out)
     match e.action {
-        "tabs" | "toggle" | "menu" | "page" => navigate(e, mut out),
+        "tabs" | "toggle" | "menu" | "page" | "accordion" | "roving" => navigate(e, mut out),
+        "menu-trigger" | "switch-menu" => activate_menu(e, mut out),
+        "key" => {
+            if e.key == "Tab" && e.modal && ((e.shift && e.first) || (!e.shift && e.last)) {
+                out.send("prevent")
+                out.send("focus", if e.shift { "@last" } else { "@first" })
+            }
+        },
         "pick" | "choose" => pick(e, mut out),
+        "disabled" => out.send("prevent"),
         "open" => out.send("modal", "", e.arg),
         "close" => out.send("close", "@dialog"),
         "toast" => out.send("toast", "", e.arg, "3500"),
@@ -261,4 +273,28 @@ test "event wire format and submitted options" {
     update(e, mut out)
     assert out.list.len() > 3
     assert includes("Café INPUT", "input café")
+}
+
+test "roving focus wraps and skips disabled menu entries" {
+    let out = Effects {}
+    update(Event {
+        action: "menu", kind: "keydown", key: "ArrowUp",
+        items: [Node {}, Node {}, Node { disabled: true }]
+    }, mut out)
+    assert out.list[1].op == "focus"
+    assert out.list[1].target == "@1"
+    let empty = Effects {}
+    update(Event {
+        action: "menu", kind: "keydown", key: "Home",
+        items: [Node { disabled: true }]
+    }, mut empty)
+    assert empty.list.len() == 1
+}
+
+test "focus traps only wrap at the edge of a modal" {
+    let out = Effects {}
+    update(Event { action: "key", key: "Tab", last: true }, mut out)
+    assert out.list.is_empty()
+    update(Event { action: "key", key: "Tab", modal: true, first: true, shift: true }, mut out)
+    assert out.list[1].target == "@last"
 }

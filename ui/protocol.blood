@@ -1,0 +1,95 @@
+namespace bloodshad
+
+/// A snapshot of a child of a component. Indices are local to its root.
+@derive(std.Json)
+pub struct Node {
+    pub id: str = ""
+    pub value: str = ""
+    pub text: str = ""
+    pub controls: str = ""
+    pub selected: bool = false
+    pub disabled: bool = false
+    pub active: bool = false
+}
+
+@derive(std.Json)
+pub struct Event {
+    pub kind: str = ""
+    pub action: str = ""
+    pub key: str = ""
+    pub id: str = ""
+    pub root: str = ""
+    pub slot: str = ""
+    pub arg: str = ""
+    pub value: str = ""
+    pub state: str = ""
+    pub app: str = ""
+    pub hash: str = ""
+    pub checked: bool = false
+    pub opened: bool = false
+    pub editing: bool = false
+    pub modal: bool = false
+    pub popup: bool = false
+    pub shift: bool = false
+    pub first: bool = false
+    pub last: bool = false
+    pub modified: bool = false
+    pub index: u64 = 0
+    pub items: Vec<Node> = []
+    pub fields: Vec<Node> = []
+}
+
+@derive(std.Json)
+pub struct Patch {
+    pub op: str
+    pub target: str
+    pub value: str
+    pub name: str
+}
+
+pub struct Effects {
+    pub list: Vec<Patch> = []
+}
+
+/// Targets are document selectors, @root, @self, @0..n, or a selector inside the root prefixed by >.
+pub fn Effects.send(mut out: Effects, op: str, target: str = "", value: str = "", name: str = "") {
+    out.list.push(Patch { op: op.clone(), target: target.clone(), value: value.clone(), name: name.clone() })
+}
+
+pub fn Effects.attr(mut out: Effects, target: str, name: str, value: str) {
+    out.send("attr", target, value, name)
+}
+
+pub fn Effects.hide(mut out: Effects, target: str, hidden: bool) {
+    out.send("flag", target, "$hidden", "hidden")
+}
+
+pub fn Effects.render(mut out: Effects, target: str, content: html.Html) {
+    out.send("html", target, html.Html.into_str(content.clone()))
+}
+
+pub fn Effects.write(out: Effects, mut buf: [u8]) -> u32 {
+    let s = std.json.encode(out.list)
+    if s.len() <= buf.len() {
+        for i in 0..s.len() { buf[i] = s.byte(i) }
+    }
+    s.len().to_u32()
+}
+
+pub fn includes(text: str, query: str) -> bool {
+    let lower = std.text.lower(text)
+    for word in std.text.lower(query).split(" ") {
+        if !word.is_empty() && !lower.contains(word) { return false }
+    }
+    true
+}
+
+pub fn movement(key: str) -> u32 {
+    match key {
+        "ArrowRight" | "ArrowDown" => 1,
+        "ArrowLeft" | "ArrowUp" => 2,
+        "Home" => 3,
+        "End" => 4,
+        _ => 0,
+    }
+}

@@ -64,34 +64,51 @@ async function copy(el, value) {
 
 let state = ""
 function snapshot(el) {
-  return {id: el.id, value: String(el.dataset.value ?? el.value ?? ""), text: el.textContent.trim(),
+  return {id: el.id, controls: el.getAttribute("aria-controls") || "", value: String(el.dataset.value ?? el.value ?? ""), text: el.textContent.trim(),
     selected: el.matches('[aria-selected=true],[aria-current=page],[aria-pressed=true],:checked'),
     disabled: el.matches(':disabled,[aria-disabled=true]'), active: el.hasAttribute('data-active')}
 }
+function tabStops(dialog) {
+  const controls = all(dialog, "a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]")
+    .filter(el => el.tabIndex >= 0 && !el.matches(":disabled,[inert] *") && el.checkVisibility({visibilityProperty: true}))
+  return controls.filter(el => {
+    if (el.type !== "radio" || !el.name) return true
+    const group = controls.filter(other => other.type === "radio" && other.form === el.form && other.name === el.name)
+    return (group.find(r => r.checked) || group[0]) === el
+  })
+}
 function send(action, el, ev = {}, value = el.value ?? "", arg = el.dataset.arg || "") {
   const root = el.closest("[data-bs-root]") || el
+  const dialog = el.closest("dialog[open]")
+  const stops = ev.key === "Tab" && dialog ? tabStops(dialog) : []
   const nodes = (root === el && el.hasAttribute("data-bs-item")) ? [el] :
-    all(root, "[data-bs-item]").filter(node => node.closest("[data-bs-root]") === root)
+    all(root, root.dataset.bsItems || "[data-bs-item]").filter(node => node.closest("[data-bs-root]") === root)
   const fields = ev.type === "submit" ? [...new FormData(el)].map(([id,v]) => ({id, value: String(v)})) : []
   const patches = dispatch({kind: ev.type || "", action, id: el.id, root: root.id, slot: root.dataset.slot || "",
     arg, value: String(value), state: root.dataset.state || "", app: state, hash: location.hash,
     key: ev.key || "", modified: !!(ev.metaKey || ev.ctrlKey), modal: !!document.querySelector("dialog[open]"),
+    popup: !!document.querySelector("[popover]:not([popover=manual]):popover-open"),
+    shift: !!ev.shiftKey, first: stops[0] === el, last: stops.at(-1) === el,
     editing: el.matches("input,textarea,select,[contenteditable]"), checked: !!el.checked || el.ariaPressed === "true",
-    opened: ev.newState === "open" || !!root.querySelector('[aria-expanded=true]'),
+    opened: ev.type === "toggle" ? ev.newState === "open" : !!root.querySelector('[aria-expanded=true]'),
     index: nodes.indexOf(el) >>> 0, items: nodes.map(snapshot), fields})
   function targets(s) {
     if (!s || s === "@self") return [el]
     if (s === "@root") return [root]
     if (s === "@dialog") return [el.closest("dialog")]
+    if (s === "@previous") return [root.previousElementSibling]
+    if (s === "@first") return [stops[0]]
+    if (s === "@last") return [stops.at(-1)]
     if (s.startsWith("@")) return [nodes[Number(s.slice(1))]]
     if (s.startsWith(">")) return all(root, s.slice(1))
     if (s.startsWith("id:")) return [byId(s.slice(3))]
     return all(document, s)
   }
+  for (const patch of patches) if (patch.op === "app") state = patch.value
   for (const {op, target, name, value: v} of patches) {
     for (const node of targets(target).filter(Boolean)) {
       switch (op) {
-        case "app": state = v; break
+        case "app": break
         case "prevent": ev.preventDefault(); break
         case "stop": ev.stopPropagation(); break
         case "attr": node.setAttribute(name, v); break
@@ -100,7 +117,7 @@ function send(action, el, ev = {}, value = el.value ?? "", arg = el.dataset.arg 
         case "style": node.style.setProperty(name, v); break
         case "class": node.classList.toggle(name, v === "true"); break
         case "text": node.textContent = v; break
-        case "html": node.innerHTML = v; break
+        case "html": node.innerHTML = v; mount(node); break
         case "value": node.value = v; break
         case "output": for (const o of document.querySelectorAll("output[for]")) if (o.htmlFor.contains(node.id)) o.value = v; break
         case "focus": node.focus({preventScroll: name === "still"}); break
@@ -114,9 +131,11 @@ function send(action, el, ev = {}, value = el.value ?? "", arg = el.dataset.arg 
         case "load": try { send(name, node, {}, localStorage.getItem(v) || "") } catch {} break
         case "save": try { localStorage.setItem(name, v) } catch { send("storage-error", node) } break
         case "delay": later(node, +v, () => send(name, node)); break
+        case "cancel": clearTimeout(timers.get(node)); break
+        case "forward": send(name, node, ev); break
         case "modal": byId(v).showModal(); break
         case "close": node.close(); break
-        case "show": node.showPopover(); break
+        case "show": node.showPopover({source: node.previousElementSibling}); break
         case "dismiss": node.hidePopover(); break
         case "toast": showToast(v, +name || 3500); break
         case "emit": node.dispatchEvent(new CustomEvent("bloodshad:change", {bubbles:true, detail:{value:name === "json" ? JSON.parse(v) : v}})); break
@@ -143,6 +162,7 @@ function receive(ev) {
   }
   const el = target.closest("[" + attr + "]" + (type === "click" ? ",[data-bs-open],[data-bs-close],[data-bs-toast]" : ""))
   if (el && !el.matches(":disabled") && (type !== "toggle" || target === el)) {
+    if (type === "pointerout" && ev.relatedTarget instanceof Node && el.contains(ev.relatedTarget)) return
     const invoke = el.getAttribute(attr) || (el.hasAttribute("data-bs-open") ? "open" : el.hasAttribute("data-bs-close") ? "close" : "toast")
     let value = type === "emit" ? ev.detail.value : el.value
     if (type === "change" && el.files) value = Array.from(el.files, file => file.name).join(", ")
@@ -155,7 +175,7 @@ function receive(ev) {
   }
   if (type === "keydown" && !ev.defaultPrevented) send("key", target, ev)
 }
-for (const type of ["click","keydown","input","change","submit","focusin","focusout","pointerover","pointerdown","pointermove","mousedown","contextmenu","dragover","drop","toggle","bloodshad:change"]) {
+for (const type of ["click","keydown","input","change","submit","focusin","focusout","pointerover","pointerout","pointerdown","pointermove","mousedown","contextmenu","dragover","drop","toggle","bloodshad:change"]) {
   document.addEventListener(type, receive, type === "toggle")
 }
 export function mount(container = document) {
