@@ -76,7 +76,7 @@ test("the gallery preloads the module it actually runs and ships no benchmark cl
   assert.ok(page.includes('<link rel="modulepreload" href="bloodshad.js">'))
   const name = page.match(/<meta name="bloodshad-module" content="([^"]+)">/)[1]
   assert.ok(page.includes('<link rel="preload" as="fetch" href="'+name+'" crossorigin>'))
-  assert.equal(await readFile("dist/bloodshad.js","utf8"), await readFile("runtime/bloodshad.js","utf8"))
+  assert.equal(await readFile("dist/bloodshad.js","utf8"), await readFile("runtime/wire.js","utf8") + await readFile("runtime/bloodshad.js","utf8"))
 })
 
 test("network medians use the same four library builds and separate observations", async () => {

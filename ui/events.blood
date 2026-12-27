@@ -47,13 +47,6 @@ priv fn navigate(e: Event, mut out: Effects) {
     let pages = e.action == "page"
     let tabs = e.action == "tabs"
     let group = e.slot == "toggle-group"
-    if e.action == "toggle" && !group {
-        if e.kind == "click" {
-            out.attr("@self", "aria-pressed", "${!e.checked}")
-            out.send("emit", "@self", "${!e.checked}", "json")
-        }
-        return
-    }
     if menu && e.kind == "toggle" {
         out.attr("@previous", "aria-expanded", "${e.opened}")
         if !e.opened { return }
@@ -236,20 +229,35 @@ priv fn pick(e: Event, mut out: Effects) {
     }
 }
 
-/// Shared controls, forms, menus and layout. No model-driven HTML renderers.
-pub fn update_core(e: Event, mut out: Effects) {
-    controls_event(e, mut out)
-    layout_event(e, mut out)
+/// A standalone toggle has no roving focus or menu dependencies.
+pub fn toggle_event(e: Event, mut out: Effects) {
+    if e.action == "toggle" && e.slot != "toggle-group" && e.kind == "click" {
+        out.attr("@self", "aria-pressed", "${!e.checked}")
+        out.send("emit", "@self", "${!e.checked}", "json")
+    }
+}
+
+pub fn navigation_event(e: Event, mut out: Effects) {
+    if e.action == "toggle" && e.slot != "toggle-group" { return }
     match e.action {
         "tabs" | "toggle" | "menu" | "page" | "accordion" | "roving" => navigate(e, mut out),
         "menu-trigger" | "switch-menu" => activate_menu(e, mut out),
+        _ => (),
+    }
+}
+
+pub fn picker_event(e: Event, mut out: Effects) {
+    if e.action == "pick" || e.action == "choose" { pick(e, mut out) }
+}
+
+pub fn common_event(e: Event, mut out: Effects) {
+    match e.action {
         "key" => {
             if e.key == "Tab" && e.modal && ((e.shift && e.first) || (!e.shift && e.last)) {
                 out.send("prevent")
                 out.send("focus", if e.shift { "@last" } else { "@first" })
             }
         },
-        "pick" | "choose" => pick(e, mut out),
         "disabled" => out.send("prevent"),
         "open" => out.send("modal", "", e.arg),
         "close" => out.send("close", "@dialog"),
@@ -264,8 +272,18 @@ pub fn update_core(e: Event, mut out: Effects) {
         "tip" => out.send("remove", "@self", "", "data-dismissed"),
         _ => (),
     }
-    tree_event(e, mut out)
     if e.key == "Escape" { out.attr("[data-slot=tooltip]:is(:hover,:focus-within)", "data-dismissed", "") }
+}
+
+/// Shared controls, forms, menus and layout. No model-driven HTML renderers.
+pub fn update_core(e: Event, mut out: Effects) {
+    controls_event(e, mut out)
+    layout_event(e, mut out)
+    toggle_event(e, mut out)
+    navigation_event(e, mut out)
+    picker_event(e, mut out)
+    common_event(e, mut out)
+    tree_event(e, mut out)
 }
 
 /// Include the model-driven components alongside the core controls.

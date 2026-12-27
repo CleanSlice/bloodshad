@@ -99,3 +99,109 @@ pub fn movement(key: str) -> u32 {
         _ => 0,
     }
 }
+
+/// Compact client protocol. Each word is a little-endian u32. A string is its
+/// byte length followed by UTF-8. The browser counterpart lives in runtime/wire.js.
+priv struct WireReader {
+    at: u64 = 0
+    bad: bool = false
+}
+
+priv fn WireReader.word(mut r: WireReader, input: [u8]) -> u32 {
+    let i = r.at
+    if i + 4 > input.len() {
+        r.bad = true
+        return 0
+    }
+    r.at += 4
+    input[i].to_u32() | (input[i+1].to_u32() << 8) | (input[i+2].to_u32() << 16) | (input[i+3].to_u32() << 24)
+}
+
+priv fn WireReader.text(mut r: WireReader, input: [u8]) -> str {
+    let n = r.word(input).to_u64()
+    let i = r.at
+    if i + n > input.len() {
+        r.bad = true
+        return ""
+    }
+    r.at += n
+    let .Ok(value) = try std.text.from_utf8_slice(input[i..i+n]) else {
+        r.bad = true
+        return ""
+    }
+    value
+}
+
+priv fn WireReader.nodes(mut r: WireReader, input: [u8]) -> Vec<Node> {
+    let n = r.word(input).to_u64()
+    let items: Vec<Node> = []
+    // Each child needs at least five words even if every string is empty.
+    if n > (input.len() - r.at) / 20 {
+        r.bad = true
+        return items
+    }
+    for i in 0..n {
+        if r.bad { break }
+        let flags = r.word(input)
+        let item = Node {
+            selected: (flags & 1) != 0, disabled: (flags & 2) != 0, active: (flags & 4) != 0
+        }
+        item.id = r.text(input)
+        item.value = r.text(input)
+        item.text = r.text(input)
+        item.controls = r.text(input)
+        items.push(move item)
+    }
+    items
+}
+
+pub fn Event.from_wire(input: [u8]) -> Event {
+    let r = WireReader {}
+    let flags = r.word(input)
+    let e = Event {
+        checked: (flags & 1) != 0, opened: (flags & 2) != 0, editing: (flags & 4) != 0,
+        modal: (flags & 8) != 0, popup: (flags & 16) != 0, shift: (flags & 32) != 0,
+        first: (flags & 64) != 0, last: (flags & 128) != 0, modified: (flags & 256) != 0
+    }
+    e.index = r.word(input).to_u64()
+    e.kind = r.text(input)
+    e.action = r.text(input)
+    e.key = r.text(input)
+    e.id = r.text(input)
+    e.root = r.text(input)
+    e.slot = r.text(input)
+    e.arg = r.text(input)
+    e.value = r.text(input)
+    e.state = r.text(input)
+    e.app = r.text(input)
+    e.hash = r.text(input)
+    e.items = r.nodes(input)
+    e.fields = r.nodes(input)
+    if r.bad || r.at != input.len() { return Event {} }
+    e
+}
+
+priv fn put_text(mut buf: [u8], at: u64, value: str) -> u64 {
+    let end = at + 4 + value.len()
+    if end <= buf.len() {
+        let n = value.len()
+        buf[at] = (n & 255).to_u8()
+        buf[at+1] = ((n >> 8) & 255).to_u8()
+        buf[at+2] = ((n >> 16) & 255).to_u8()
+        buf[at+3] = (n >> 24).to_u8()
+        for i in 0..n { buf[at+4+i] = value.byte(i) }
+    }
+    end
+}
+
+/// Return the required length even when the caller must retry with a larger buffer.
+pub fn Effects.write_wire(out: Effects, mut buf: [u8]) -> u32 {
+    let at: u64 = 0
+    for patch in out.list {
+        at = put_text(mut buf, at, patch.op)
+        at = put_text(mut buf, at, patch.target)
+        at = put_text(mut buf, at, patch.value)
+        at = put_text(mut buf, at, patch.name)
+    }
+    at.to_u32()
+}

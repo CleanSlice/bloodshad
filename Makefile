@@ -10,14 +10,16 @@ build:
 	mkdir -p dist/assets .build
 	$(BLOOD) --frozen build gallery.main -o .build/gallery
 	.build/gallery
-	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init $(WASM_FLAGS) -o dist/bloodshad.wasm
+	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init $(WASM_FLAGS) -o dist/bloodshad-full.wasm
 	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build core_client.dispatch $(WASM_FLAGS) -o dist/bloodshad-core.wasm
 	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build gallery.dispatch $(WASM_FLAGS) -o dist/site.wasm
-	cp ui/bloodshad.css runtime/bloodshad.js dist/
+	cp dist/bloodshad-core.wasm dist/bloodshad.wasm
+	cp ui/bloodshad.css dist/
+	cat runtime/wire.js runtime/bloodshad.js > dist/bloodshad.js
 	cp gallery/assets/* brand/* dist/assets/
 	cp -R licenses LICENSE dist/
-	mkdir -p dist/v0.3.0
-	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/bloodshad-core.wasm dist/v0.3.0/
+	mkdir -p dist/v0.4.0
+	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/bloodshad-core.wasm dist/bloodshad-full.wasm dist/v0.4.0/
 	touch dist/.nojekyll
 
 test:

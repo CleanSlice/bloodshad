@@ -1,9 +1,9 @@
 namespace core_client
 
-/// Link only the shared controls. The adapter uses the same event ABI for both clients.
-@export("bs_event")
+/// Link only the shared controls.
+@export("bs_dispatch")
 pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
     let out = bloodshad.Effects {}
-    bloodshad.update_core(bloodshad.Event.decode(input), mut out)
-    out.write(mut result)
+    bloodshad.update_core(bloodshad.Event.from_wire(input), mut out)
+    out.write_wire(mut result)
 }

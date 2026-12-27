@@ -1,0 +1,336 @@
+namespace bloodshad
+
+/// Event handlers used by the rendered page. The CLI can link each group independently.
+@derive(Copy, std.Json)
+pub struct ClientFeatures {
+    pub controls: bool = false
+    pub layout: bool = false
+    pub toggle: bool = false
+    pub navigation: bool = false
+    pub picker: bool = false
+    pub tree: bool = false
+    pub common: bool = false
+    pub table: bool = false
+    pub calendar: bool = false
+    pub conversation: bool = false
+    pub notifications: bool = false
+    pub virtual_list: bool = false
+    pub fields: bool = false
+}
+
+pub fn ClientFeatures.needs_full(client: ClientFeatures) -> bool {
+    client.table || client.calendar || client.conversation || client.notifications || client.virtual_list || client.fields
+}
+
+pub fn ClientFeatures.interactive(client: ClientFeatures) -> bool {
+    client.controls || client.layout || client.toggle || client.navigation || client.picker || client.tree || client.common || client.needs_full()
+}
+
+pub fn ClientFeatures.merge(mut client: ClientFeatures, extra: ClientFeatures) {
+    client.controls = client.controls || extra.controls
+    client.layout = client.layout || extra.layout
+    client.toggle = client.toggle || extra.toggle
+    client.navigation = client.navigation || extra.navigation
+    client.picker = client.picker || extra.picker
+    client.tree = client.tree || extra.tree
+    client.common = client.common || extra.common
+    client.table = client.table || extra.table
+    client.calendar = client.calendar || extra.calendar
+    client.conversation = client.conversation || extra.conversation
+    client.notifications = client.notifications || extra.notifications
+    client.virtual_list = client.virtual_list || extra.virtual_list
+    client.fields = client.fields || extra.fields
+}
+
+/// The installer and the HTML scanner use this behavior-based mapping.
+/// PIN uses Core's OTP handler, and a message only needs virtual scrolling in a scroller.
+pub fn client_component(slug: str) -> ClientFeatures {
+    match slug {
+        "password-input" | "pin-input" | "input-otp" | "file-upload" | "file-drop" | "date-range-picker" | "form" => ClientFeatures { controls: true },
+        "resizable" | "carousel" | "hover-card" => ClientFeatures { layout: true },
+        "context-menu" => ClientFeatures { layout: true, navigation: true },
+        "toggle" => ClientFeatures { toggle: true },
+        "toggle-group" => ClientFeatures { toggle: true, navigation: true },
+        "tabs" | "pagination" | "menubar" | "dropdown-menu" | "breadcrumb-collapsing" => ClientFeatures { navigation: true },
+        "accordion" => ClientFeatures { navigation: true, common: true },
+        "command" | "combobox" | "select" => ClientFeatures { picker: true },
+        "command-dialog" => ClientFeatures { picker: true, common: true },
+        "tree-view" | "nested-navigation" => ClientFeatures { tree: true },
+        "nested-dropdown-menu" => ClientFeatures { navigation: true, tree: true },
+        "dialog" | "sheet" | "drawer" | "responsive-dialog" | "alert-dialog" | "popover" | "tooltip" | "toast" | "slider" => ClientFeatures { common: true },
+        "chart" | "area-chart" | "line-chart" | "bar-chart" | "pie-chart" | "radar-chart" | "radial-chart" | "chart-tooltip" => ClientFeatures { common: true },
+        "data-table" => ClientFeatures { table: true },
+        "calendar" => ClientFeatures { calendar: true },
+        "range-calendar" => ClientFeatures { calendar: true, fields: true },
+        "code-block" | "questionnaire" => ClientFeatures { conversation: true },
+        "sonner" | "rich-notifications" | "notify-button" | "notification" => ClientFeatures { notifications: true },
+        "virtual-scroll" | "message-scroller" => ClientFeatures { virtual_list: true },
+        "tags-input" | "stepper" => ClientFeatures { fields: true },
+        _ => ClientFeatures {},
+    }
+}
+
+// Rendered fragments may contain just a child action without the owning component.
+priv fn client_attribute(mut client: ClientFeatures, name: str, value: str) {
+    if name == "data-slot" {
+        client.merge(client_component(value))
+        return
+    }
+    if name == "data-bs-open" || name == "data-bs-toast" || name == "data-bs-close" {
+        client.common = true
+        return
+    }
+    match name {
+        "data-click" | "data-input" | "data-change" | "data-submit" | "data-keydown" |
+        "data-mount" | "data-toggle" | "data-mousedown" | "data-focusin" | "data-focusout" |
+        "data-pointerover" | "data-pointerout" | "data-pointerdown" | "data-pointermove" |
+        "data-contextmenu" | "data-dragover" | "data-drop" | "data-scroll" => (),
+        _ => return,
+    }
+    match value {
+        "password" | "digits" | "drop" | "files" | "range-start" | "validate" => client.controls = true,
+        "slide" | "resize" | "context" | "hover" | "hover-out" | "leave" => client.layout = true,
+        "toggle" => client.toggle = true,
+        "tabs" | "menu" | "page" | "accordion" | "roving" | "menu-trigger" | "switch-menu" => client.navigation = true,
+        "pick" | "choose" => client.picker = true,
+        "tree" => client.tree = true,
+        "key" | "disabled" | "open" | "close" | "toast" | "slider" | "tip" | "tip-key" => client.common = true,
+        "sort" | "bulk" | "back" | "forward" | "query" | "row" | "column" => client.table = true,
+        "month" | "day" => client.calendar = true,
+        "copy-code" | "question" | "question-reset" => client.conversation = true,
+        "notify" | "notify-action" | "notify-dismiss" | "notify-expire" => client.notifications = true,
+        "latest" | "virtual" | "message" => client.virtual_list = true,
+        "tag-remove" | "tag-edit" | "step-to" | "step-next" | "step-back" => client.fields = true,
+        _ => (),
+    }
+}
+
+priv fn client_space(b: u8) -> bool {
+    b == ' ' || b == '\t' || b == '\r' || b == '\n' || b == 12
+}
+
+priv fn client_name_end(b: u8) -> bool {
+    b == '=' || b == '>' || b == '/' || client_space(b)
+}
+
+/// Inspect start-tag attributes in rendered HTML, including collapsed and template content.
+/// Skip examples, comments and raw text so that merely documenting an action cannot enable it.
+pub fn client_features(markup: str) -> ClientFeatures {
+    let result = ClientFeatures {}
+    let n = markup.len()
+    let i: u64 = 0
+    while i < n {
+        let .Ok(start) = try markup.find_from("<",i) else { break }
+        i = start + 1
+        if i == n { break }
+        if i + 3 <= n && markup.byte(i) == '!' && markup.byte(i+1) == '-' && markup.byte(i+2) == '-' {
+            let .Ok(end) = try markup.find_from("-->",i+3) else { break }
+            i = end + 3
+            continue
+        }
+        let first = markup.byte(i)
+        if !(first >= 'a' && first <= 'z') && !(first >= 'A' && first <= 'Z') { continue }
+        while i < n && !client_name_end(markup.byte(i)) { i += 1 }
+        let tag = std.text.lower(markup[start+1..i])
+        while i < n && markup.byte(i) != '>' {
+            if client_name_end(markup.byte(i)) {
+                i += 1
+                continue
+            }
+            let key = i
+            while i < n && !client_name_end(markup.byte(i)) { i += 1 }
+            let name = std.text.lower(markup[key..i])
+            while i < n && client_space(markup.byte(i)) { i += 1 }
+            if i >= n || markup.byte(i) != '=' {
+                if name.starts_with("data-bs-") { client_attribute(mut result, name, "") }
+                continue
+            }
+            i += 1
+            while i < n && client_space(markup.byte(i)) { i += 1 }
+            if i >= n { break }
+            let quote = markup.byte(i)
+            let quoted = quote == '"' || quote == 39
+            if quoted { i += 1 }
+            let value = i
+            if quoted {
+                while i < n && markup.byte(i) != quote { i += 1 }
+            } else {
+                while i < n && markup.byte(i) != '>' && !client_space(markup.byte(i)) { i += 1 }
+            }
+            if name.starts_with("data-") { client_attribute(mut result, name, markup[value..i]) }
+            if quoted && i < n { i += 1 }
+        }
+        if i >= n { break }
+        i += 1
+        if tag == "script" || tag == "style" || tag == "textarea" || tag == "title" {
+            // Raw text may contain literal tags. End tags are case insensitive
+            // and an HTML formatter may leave whitespace before the closing >.
+            while i < n {
+                let .Ok(close) = try markup.find_from("</",i) else { return result }
+                let key = close + 2
+                i = key
+                while i < n && !client_name_end(markup.byte(i)) { i += 1 }
+                if std.text.lower(markup[key..i]) != tag { continue }
+                let .Ok(end) = try markup.find_from(">",i) else { return result }
+                i = end + 1
+                break
+            }
+        }
+    }
+    result
+}
+
+// A module source must be a trusted directory chosen by the application. Refuse
+// network-path references, unsafe schemes, and bases which alter the asset suffix.
+priv fn client_base(base: str) -> bool {
+    if base.is_empty() || base.starts_with("//") || base.contains("\\") || base.contains("?") || base.contains("#") { return false }
+    if base.contains(":") {
+        if !base.starts_with("https://") && !base.starts_with("http://") { return false }
+        let host = base.split("/")[2].clone()
+        if host.is_empty() || host.starts_with(":") || host.contains("@") { return false }
+    }
+    for i in 0..base.len() {
+        let b = base.byte(i)
+        if b <= 32 || b == 127 || b == '"' || b == 39 || b == '<' || b == '>' { return false }
+    }
+    (try html.Url.parse(base)).is_ok()
+}
+
+@derive(Copy)
+priv enum ClientBundle { Css, Default, Full }
+
+priv fn client_head(base: str, bundle: ClientBundle) -> html.Html {
+    if !client_base(base) { return html.Html.empty() }
+    let folder = if base.ends_with("/") { base.clone() } else { "$base/" }
+    let css = html"<link rel=\"stylesheet\" href=\"${folder}bloodshad.css\">"
+    if bundle is .Css { return css }
+    let full = bundle is .Full
+    let module = if full { "bloodshad-full.wasm" } else { "bloodshad.wasm" }
+    let meta = if full { html"<meta name=\"bloodshad-module\" content=\"$module\">" } else { html.Html.empty() }
+    html"""
+        $css
+        <link rel="modulepreload" href="${folder}bloodshad.js">
+        <link rel="preload" as="fetch" type="application/wasm" href="$folder$module" crossorigin>
+        $meta
+        <script type="module" src="${folder}bloodshad.js"></script>
+        """
+}
+
+/// Merge any components mounted later before calling assets. The module metadata
+/// resolves relative to bloodshad.js, including when the page uses a relative base.
+pub fn ClientFeatures.assets(client: ClientFeatures, base: str) -> html.Html {
+    let bundle: ClientBundle = if client.needs_full() { .Full } else if client.interactive() { .Default } else { .Css }
+    client_head(base, bundle)
+}
+
+/// Generate head tags for the CLI-built bloodshad.wasm at a trusted asset directory.
+pub fn client_default_assets(base: str) -> html.Html {
+    client_head(base, .Default)
+}
+
+/// Generate head tags for a static body using the published Core or Full runtime.
+pub fn client_assets(body: html.Html, base: str) -> html.Html {
+    client_features(body.as_str()).assets(base)
+}
+
+/// Use the CLI-selected runtime for pages with event handlers, and CSS alone otherwise.
+pub fn client_build_assets(body: html.Html, base: str) -> html.Html {
+    client_head(base, if client_features(body.as_str()).interactive() { .Default } else { .Css })
+}
+
+test "client selection ignores documentation text, metadata, native controls and comments" {
+    let markup = r#"<head><style>[data-slot="calendar"] {}</style></head>
+        <!-- <main data-slot="tags-input"> -->
+        <script>const html = '<div data-slot="data-table">'</script>
+        <textarea><button data-click="notify"></textarea>
+        <p>data-slot="calendar" &lt;i data-click="day"&gt;</p>
+        <div title='data-click="sort"' data-arg="message" data-slot="message">Hi</div>
+        <input type="checkbox" role="switch"><button data-slot="button">Send</button>
+        <table data-slot="table"></table><div data-slot="chart-legend"></div>"#
+    assert !client_features(markup).interactive()
+    let mixed = client_features(r#"<SCRIPT>'<div data-slot="calendar"></div>'</sCript ><button data-click=toggle></button>"#)
+    assert mixed.toggle && !mixed.needs_full()
+    assert !client_component("date-picker").interactive()
+    assert !client_component("native-select").interactive()
+}
+
+test "Core detects actions nested in hidden panels and their dependencies" {
+    let page = r#"<section hidden><div data-slot="pin-input"><input data-input="digits"></div>
+        <div data-slot='context-menu'></div><dialog data-slot="dialog">
+        <button data-bs-close></button><div data-slot="command"></div></dialog>
+        <template><div data-slot=nested-dropdown-menu></div></template></section>"#
+    let f = client_features(page)
+    assert f.interactive() && !f.needs_full()
+    assert f.controls && f.layout && f.navigation && f.picker && f.tree && f.common
+    assert client_features("<button data-bs-close>").common
+    assert client_features("<button data-bs-open='prefs'>").common
+    assert client_features("<button data-bs-toast='saved'>").common
+    assert client_component("command-dialog").picker && client_component("command-dialog").common
+    assert client_component("nested-dropdown-menu").tree && client_component("nested-dropdown-menu").navigation
+    assert client_component("context-menu").navigation && client_component("context-menu").layout
+    assert client_component("accordion").common
+    assert client_component("hover-card").layout
+    assert client_component("pie-chart").common
+}
+
+test "extension slots and rerendered children select the owning event handlers" {
+    let page = r#"<div data-slot="stepper"><div hidden data-slot='range-calendar'></div>
+        <div data-slot="data-table"></div><div DATA-SLOT = "message-scroller"></div>
+        <form data-slot="questionnaire"></form><div data-slot=sonner></div></div>"#
+    let f = client_features(page)
+    assert f.needs_full() && f.interactive()
+    assert f.table && f.calendar && f.fields && f.notifications && f.virtual_list && f.conversation
+    let span = client_component("range-calendar")
+    assert span.calendar && span.fields
+    assert client_component("rich-notifications").notifications
+    assert client_component("code-block").conversation
+    assert !client_component("message-scroller").conversation
+    assert client_features("<button data-click='notify-dismiss'>").notifications
+    assert client_features("<button data-click='copy-code'>").conversation
+    assert client_features("<button data-click='question-reset'>").conversation
+    assert client_features("<button data-click='day'>").calendar
+    assert client_features("<button data-click='sort'>").table
+    assert client_features("<button data-click='tag-remove'>").fields
+    assert client_features("<div data-scroll='virtual'>").virtual_list
+}
+
+test "published assets preload the runtime used by the adapter and allow future components" {
+    let static = html"<p>Plain text</p>"
+    let plain = client_assets(static, "public")
+    assert plain.as_str() == "<link rel=\"stylesheet\" href=\"public/bloodshad.css\">"
+    let modal = html"<button data-bs-open=\"hello\">Hello</button>"
+    let core = client_assets(modal, "public")
+    assert core.as_str().contains("href=\"public/bloodshad.wasm\" crossorigin")
+    assert core.as_str().contains("rel=\"modulepreload\" href=\"public/bloodshad.js\"")
+    assert core.as_str().contains("<script type=\"module\" src=\"public/bloodshad.js\"></script>")
+    assert !core.as_str().contains("bloodshad-module")
+    let f = client_features(modal.as_str())
+    f.merge(client_component("data-table"))
+    assert f.table && f.common
+    let remote = f.assets("https://example.org/assets/v1")
+    assert remote.as_str().contains("href=\"https://example.org/assets/v1/bloodshad-full.wasm\"")
+    assert remote.as_str().contains("<meta name=\"bloodshad-module\" content=\"bloodshad-full.wasm\">")
+    let table = html"<div data-slot=\"data-table\"></div>"
+    assert client_assets(table, "public").as_str().contains("public/bloodshad-full.wasm")
+    assert client_build_assets(table, "public").as_str() == client_default_assets("public").as_str()
+    assert client_build_assets(static, "public").as_str() == plain.as_str()
+}
+
+test "trusted asset directories reject unsafe schemes and attribute injection" {
+    for bad in ["https://", "http:///js", "https://user@example.org", "javascript:alert(1)", "data:text/html,markup", "mailto:a", "//example.org", "bad\" onload=\"x", "a\\b", "a#x", "a?x"] {
+        assert client_default_assets(bad).is_empty()
+    }
+    assert client_default_assets("/lib/").as_str().contains("href=\"/lib/bloodshad.css\"")
+}
+
+test "a single toggle links only its handler and grouped toggles retain navigation" {
+    let one = client_features("<button data-slot='toggle' data-click='toggle' data-keydown='toggle'>")
+    assert one.interactive() && one.toggle && !one.navigation && !one.needs_full()
+    let group = client_component("toggle-group")
+    assert group.toggle && group.navigation
+    let page = client_features("<section data-slot='toggle-group'><button data-click='toggle'></button></section>")
+    assert page.toggle && page.navigation
+    let batch = ClientFeatures {}
+    batch.merge(client_component("toggle"))
+    assert batch.toggle && !batch.navigation
+}

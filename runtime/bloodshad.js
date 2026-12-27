@@ -16,15 +16,18 @@ function allocate(n) {
   return p
 }
 function dispatch(event) {
-  const input = encoder.encode(JSON.stringify(event))
+  const input = wasm.bs_dispatch ? encodeWire(event) : encoder.encode(JSON.stringify(event))
   const ptr = allocate(input.length)
   try {
     new Uint8Array(wasm.memory.buffer, ptr, input.length).set(input)
     for (let size = 8192; size <= 16 * 1024 * 1024;) {
       const cap = size, output = allocate(cap)
       try {
-        size = wasm.bs_event(ptr, input.length, output, cap) >>> 0
-        if (size <= cap) return JSON.parse(decoder.decode(new Uint8Array(wasm.memory.buffer, output, size)))
+        size = (wasm.bs_dispatch || wasm.bs_event)(ptr, input.length, output, cap) >>> 0
+        if (size <= cap) {
+          const bytes = new Uint8Array(wasm.memory.buffer, output, size)
+          return wasm.bs_dispatch ? decodeWire(bytes) : JSON.parse(decoder.decode(bytes))
+        }
       } finally { wasm.blood_free(output, cap) }
     }
     throw Error("Bloodshad response too large")
