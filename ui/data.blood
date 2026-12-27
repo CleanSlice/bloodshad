@@ -10,6 +10,7 @@ pub struct DataTable {
     pub query: str = ""
     pub page: u64 = 0
     pub sort: u64 = 0
+    pub numeric: Vec<u64> = []
     pub descending: bool = false
     pub selected: Vec<u64> = []
     pub hidden: Vec<u64> = []
@@ -26,7 +27,11 @@ priv fn indices(data: DataTable) -> Vec<u64> {
         rows.sort_by { a,b =>
             let x = data.rows[a][data.sort].clone()
             let y = data.rows[b][data.sort].clone()
-            if x == y { .Equal } else if (x < y) != data.descending { .Less } else { .Greater }
+            if data.numeric.contains(data.sort) {
+                let left = std.num.parse_f64(x) ?? 0.0
+                let right = std.num.parse_f64(y) ?? 0.0
+                if left == right { .Equal } else if (left < right) != data.descending { .Less } else { .Greater }
+            } else if x == y { .Equal } else if (x < y) != data.descending { .Less } else { .Greater }
         }
     }
     rows
@@ -145,4 +150,11 @@ test "filter and sort preserve table identity after a bulk change" {
     data.removed.push(1)
     assert indices(data).len() == 1
     assert indices(data)[0] == 2
+}
+
+test "numeric columns sort by value" {
+    let data = DataTable { title: "Totals", headers: ["Amount"], rows: [["34.5"],["240"],["8"]], numeric: [0] }
+    assert indices(data) == [2,0,1]
+    data.descending = true
+    assert indices(data) == [1,0,2]
 }

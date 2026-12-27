@@ -1,0 +1,361 @@
+namespace gallery
+
+// All totals, charts and reports use the same local invoices, in posting order.
+@derive(std.Json)
+priv struct Invoice {
+    day: str
+    client: str
+    initials: str
+    amount: u32
+    paid: bool
+}
+
+priv fn invoice(day: str, client: str, initials: str, amount: u32, paid: bool = true) -> Invoice {
+    Invoice { day: day.clone(), client: client.clone(), initials: initials.clone(), amount: amount, paid: paid }
+}
+
+priv fn invoices(start: str = "", end: str = "") -> Vec<Invoice> {
+    let records = [
+        invoice("2026-01-09", "Mira Chan", "MC", 450),
+        invoice("2026-01-25", "Alex Foster", "AF", 900),
+        invoice("2026-02-02", "Owen Reed", "OR", 1800),
+        invoice("2026-02-22", "Eva Costa", "EC", 670),
+        invoice("2026-03-05", "Sofia Ross", "SR", 980),
+        invoice("2026-03-15", "Mira Chan", "MC", 840),
+        invoice("2026-04-01", "Sam Jordan", "SJ", 2100),
+        invoice("2026-04-22", "Owen Reed", "OR", 1200),
+        invoice("2026-05-03", "Eva Costa", "EC", 600, false),
+        invoice("2026-05-18", "Alex Foster", "AF", 2890),
+        invoice("2026-06-03", "Sofia Ross", "SR", 540, false),
+        invoice("2026-06-08", "Mira Chan", "MC", 1800),
+        invoice("2026-06-16", "Liam Hayes", "LH", 920, false),
+        invoice("2026-06-25", "Nora Park", "NP", 2650),
+    ]
+    let rows: Vec<Invoice> = []
+    for r in records {
+        if r.day >= start && (end.is_empty() || r.day <= end) { rows.push(r.clone()) }
+    }
+    rows
+}
+
+priv fn billing_table(id: str, rows: [Invoice]) -> html.Html {
+    let data = bloodshad.DataTable {
+        title: "Invoices"
+        headers: ["Posted", "Customer", "Status", "Amount (USD)"]
+        rows: []
+        descending: true
+        numeric: [3]
+    }
+    for row in rows {
+        let status = if row.paid { "Paid" } else { "Pending" }
+        data.rows.push([row.day.clone(),row.client.clone(),status,"${row.amount}"])
+    }
+    bloodshad.data_table(id,data)
+}
+
+priv fn trend(rows: [Invoice], mode: str) -> html.Html {
+    let kind: bloodshad.ChartKind = match mode {
+        "bars" => .Bar, "line" => .Line, _ => .Area,
+    }
+    let series = bloodshad.Chart { title: "Monthly payments in USD", values: [], labels: [], kind: kind }
+    for month in ["01","02","03","04","05","06"] {
+        let amount: u32 = 0
+        let included = false
+        for row in rows {
+            if row.day[5..7] == month {
+                included = true
+                if row.paid { amount += row.amount }
+            }
+        }
+        if included {
+            let date = std.time.parse_date("2026-$month-01") ?? continue
+            series.labels.push(std.time.month_long(date.month)[0..3].clone())
+            series.values.push(amount)
+        }
+    }
+    bloodshad.chart(series)
+}
+
+priv fn metric(title: str, value: str, icon_name: str) -> html.Html {
+    let amount = html"<div class=\"dd-amount\">$value${bloodshad.icon(icon_name)}</div>"
+    bloodshad.card(title,"",amount)
+}
+
+priv fn report(id: str, rows: Vec<Invoice>) -> html.Html {
+    if rows.is_empty() {
+        return bloodshad.empty("No matching invoices", "Choose dates between January and June 2026.", html.Html.empty())
+    }
+    let received: u32 = 0
+    let pending: u32 = 0
+    let settled: u64 = 0
+    let latest: Vec<html.Html> = []
+    for row in rows {
+        if row.paid {
+            settled += 1
+            received += row.amount
+        } else { pending += row.amount }
+    }
+    for i in 0..std.num.min(4,rows.len()) {
+        let row = rows[rows.len() - i - 1].clone()
+        let face = bloodshad.avatar(row.client,row.initials)
+        let info = bloodshad.item(row.client,if row.paid { "Paid" } else { "Pending" },html"<b>USD ${row.amount}</b>")
+        latest.push(html"<div class=\"dd-customer\">$face$info</div>")
+    }
+    let picker = bloodshad.native_select("$id-chart","Chart type",[
+        bloodshad.Item { text: "Area", value: "area" },
+        bloodshad.Item { text: "Bar", value: "bars" },
+        bloodshad.Item { text: "Line", value: "line" },
+    ],"area",html.Attrs.new().set("data-change","dd-trend"))
+    let graph = bloodshad.card("Revenue","Payments received in USD",html"$picker<div class=\"dd-graph\">${trend(rows,"area")}</div>")
+    let transactions = bloodshad.card("Recent transactions","Latest invoice activity",html.Html.concat(latest))
+    html"""
+        <div class="dd-overview" data-bs-root data-state="${std.json.encode(rows)}">
+          <div class="dd-stats">
+            ${metric("Revenue","USD $received","arrow-up-right")}
+            ${metric("Outstanding","USD $pending","clock-3")}
+            ${metric("Invoices paid","$settled / ${rows.len()}","circle-check")}
+          </div>
+          <div class="dd-charts">$graph$transactions</div>
+        </div>
+        """
+}
+
+pub fn overview(id: str) -> html.Html { report(id,invoices()) }
+
+pub fn dashboard() -> html.Html {
+    let links = bloodshad.navigation_menu("Workspace",[
+        bloodshad.Link { title: "Overview", href: "#examples/dashboard" },
+        bloodshad.Link { title: "Invoices", href: "#examples/data-table" },
+        bloodshad.Link { title: "Tasks", href: "#examples/tasks" },
+        bloodshad.Link { title: "Settings", href: "#examples/settings" },
+    ])
+    let path = bloodshad.breadcrumb("Workspace location",[bloodshad.Link { title: "Examples", href: "#examples" }],"Dashboard")
+    let read = bloodshad.button(html"Mark as read",bloodshad.Button { variant: .Secondary, size: .Sm, attrs: html.Attrs.new().set("data-click","dd-read") })
+    let updates = bloodshad.item("Payment received","Nora Park · June 25",html"USD 2650")
+    let alerts = bloodshad.popover("dd-alerts",html"${bloodshad.icon("bell")} Notifications <span id=\"dd-unread\">(1)</span>",html"<div class=\"bs-stack\">$updates$read</div>")
+    let menu = bloodshad.dropdown_menu("dd-actions","Actions",[
+        bloodshad.Item { text: "View all invoices", value: "invoices" },
+        bloodshad.Item { text: "Reset date range", value: "reset" },
+    ])
+    let period = bloodshad.date_range_picker("billing","2026-01-01","2026-06-30")
+    let apply = bloodshad.button(html"Apply",bloodshad.Button { submit: true })
+    let filter = bloodshad.form("dd-date",html"<div class=\"bs-row\">$period$apply</div>","dd-filter")
+    html"""
+        <div class="dd-dashboard">
+          ${bloodshad.sidebar("Workspace",links)}
+          <div>
+            <header class="dd-toolbar">$path<div class="bs-row">$alerts<div data-emit="dd-action">$menu</div></div></header>
+            <div class="dd-toolbar"><h2>Overview</h2>$filter</div>
+            <div id="dd-report" aria-live="polite">${dashboard_report(invoices())}</div>
+          </div>
+        </div>
+        """
+}
+
+pub fn table_demo() -> html.Html {
+    html"""
+        <div class="dd-table">
+          <div class="dd-toolbar"><h2>Invoices</h2><a href="#examples/dashboard">Back to dashboard ${bloodshad.icon("arrow-right")}</a></div>
+          <p>Filter by date, customer, status or amount. Removing sample rows affects this view until reload.</p>
+          ${billing_table("invoices",invoices())}
+        </div>
+        """
+}
+
+priv fn dashboard_report(rows: Vec<Invoice>) -> html.Html {
+    let summary = report("report",rows)
+    if rows.is_empty() { return summary }
+    html"""
+        $summary
+        <div class="dd-table"><h2>Invoice history</h2>
+          <p>Removing rows only changes the table view. Apply a date range to rebuild it.</p>
+          ${billing_table("dd-invoices",rows)}
+        </div>
+        """
+}
+
+priv struct Task {
+    title: str
+    owner: str
+    group: str
+    details: str
+}
+
+priv fn tasks() -> Vec<Task> {
+    [
+        Task { title: "Test the checkout flow", owner: "Sofia Ross", group: "QA", details: "Try a narrow screen and a keyboard. Check focus after submitting the billing form with a missing postal code." },
+        Task { title: "Label the analytics chart", owner: "Mira Chan", group: "Design", details: "Include the currency, the reporting period and a readable summary for screen readers." },
+        Task { title: "Plan the release", owner: "Alex Foster", group: "Planning", details: "Set the launch date with the team. Assign one person to monitor incoming reports." },
+        Task { title: "Review the icon set", owner: "Mira Chan", group: "Design", details: "Verify the stroke width of the navigation icons against the original grid." },
+        Task { title: "Draft a migration guide", owner: "Liam Hayes", group: "Writing", details: "List breaking changes and provide a working example of the updated component API." },
+        Task { title: "Verify dark mode", owner: "Sofia Ross", group: "QA", details: "Check form labels and validation messages on both the light and dark backgrounds." },
+    ]
+}
+
+@derive(std.Json)
+priv struct TaskState {
+    selected: u64 = 0
+    completed: Vec<u64> = [3, 5]
+    query: str = ""
+    filter: str = "All"
+}
+
+priv fn task_filters(s: TaskState, count: u64) -> html.Html {
+    let buttons: Vec<html.Html> = []
+    for name in ["All","Open","Done"] {
+        let n = if name == "Done" { s.completed.len() } else if name == "Open" { count - s.completed.len() } else { count }
+        let attrs = html.Attrs.new().set("data-click","dd-status").set("data-arg",name).set("aria-pressed","${s.filter == name}")
+        buttons.push(bloodshad.button(html"$name<span>$n</span>", bloodshad.Button { variant: .Ghost, attrs: attrs }))
+    }
+    html"<div class=\"dd-filters\" role=\"group\" aria-label=\"Filter by status\">${html.Html.concat(buttons)}</div>"
+}
+
+priv fn task_results(mut s: TaskState) -> html.Html {
+    let items = tasks()
+    let found: Vec<u64> = []
+    for i in 0..items.len() {
+        let done = s.completed.contains(i)
+        if (s.filter == "Open" && done) || (s.filter == "Done" && !done) { continue }
+        let item = items[i].clone()
+        if bloodshad.includes("${item.title} ${item.owner} ${item.group}",s.query) { found.push(i) }
+    }
+    if found.is_empty() {
+        let reset = bloodshad.button(html"Clear filters", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click","dd-reset") })
+        return bloodshad.empty("No matching tasks","Change your search or filter.",reset)
+    }
+    if !found.contains(s.selected) { s.selected = found[0] }
+    let buttons: Vec<html.Html> = []
+    for i in found {
+        let t = items[i].clone()
+        let glyph = if s.completed.contains(i) { "circle-check" } else { "clock-3" }
+        let attrs = html.Attrs.new().set("data-click","dd-task").set("data-arg","$i").set("aria-pressed","${s.selected == i}")
+        let label = html"${bloodshad.icon(glyph)}<span>${t.title}<small>${t.group} · ${t.owner}</small></span>"
+        buttons.push(bloodshad.button(label, bloodshad.Button { variant: .Ghost, attrs: attrs }))
+    }
+    let chosen = items[s.selected].clone()
+    let checked = s.completed.contains(s.selected)
+    let stage = if checked { bloodshad.badge(html"Done",.Success) } else { bloodshad.badge(html"Open",.Secondary) }
+    let label = if checked { "Reopen task" } else { "Mark as done" }
+    let toggle = bloodshad.button(html"$label",bloodshad.Button { attrs: html.Attrs.new().set("data-click","dd-complete") })
+    let meta = bloodshad.item(chosen.owner,chosen.group,stage)
+    let detail = bloodshad.card(chosen.title,"TASK-${s.selected + 101}",html"$meta<p>${chosen.details}</p>",toggle)
+    html"""
+        <div class="dd-task-list" role="group" aria-label="Select a task">${html.Html.concat(buttons)}</div>
+        <div class="dd-task-detail" aria-live="polite">$detail</div>
+        """
+}
+
+pub fn tasks_demo() -> html.Html {
+    let s = TaskState {}
+    let results = task_results(mut s)
+    let search = bloodshad.input("dd-search",bloodshad.Input {
+        kind: .Search, placeholder: "Search tasks, team or owner…",
+        attrs: html.Attrs.new().set("data-input","dd-find").set("aria-label","Search tasks"),
+    })
+    html"""
+        <div id="dd-tasks" data-bs-root data-state="${std.json.encode(s)}">
+          <div class="dd-toolbar"><h2>Launch checklist</h2>$search</div>
+          <div class="dd-tasks">
+            <div>${task_filters(s,tasks().len())}</div>
+            <div class="dd-results">$results</div>
+          </div>
+        </div>
+        """
+}
+
+priv fn task_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    let s = std.json.decode<TaskState>(e.state) ?? TaskState {}
+    let count = tasks().len()
+    let focus = ""
+    match e.action {
+        "dd-status" => s.filter = e.arg.clone(),
+        "dd-find" => s.query = e.value.clone(),
+        "dd-task" => {
+            s.selected = std.num.parse_u64(e.arg) ?? 0
+            focus = ">[data-click=dd-task][aria-pressed=true]"
+        },
+        "dd-complete" => {
+            if s.selected >= count { return }
+            if s.completed.contains(s.selected) {
+                let keep: Vec<u64> = []
+                for i in s.completed { if i != s.selected { keep.push(i) } }
+                s.completed = keep
+                notice(mut out,"Task reopened")
+            } else {
+                s.completed.push(s.selected)
+                notice(mut out,"Task completed")
+            }
+            focus = if s.filter == "All" { ">[data-click=dd-complete]" } else { ">[data-click=dd-task][aria-pressed=true], [data-click=dd-reset]" }
+        },
+        "dd-reset" => {
+            s.filter = "All"
+            s.query = ""
+            out.send("value","#dd-search")
+            focus = "#dd-search"
+        },
+        _ => return,
+    }
+    out.render(">.dd-results",task_results(mut s))
+    if e.action != "dd-find" && e.action != "dd-task" {
+        out.render(">.dd-tasks > div:first-child",task_filters(s,count))
+        if e.action == "dd-status" { focus = ">[data-click=dd-status][aria-pressed=true]" }
+    }
+    out.attr("@root","data-state",std.json.encode(s))
+    if !focus.is_empty() { out.send("focus",focus,"","still") }
+}
+
+pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    if e.root == "dd-tasks" { task_event(e,mut out)
+        return }
+    match e.action {
+        "dd-filter" => {
+            out.send("prevent")
+            let start = ""
+            let end = ""
+            for field in e.fields {
+                if field.id == "billing-start" { start = field.value.clone() }
+                if field.id == "billing-end" { end = field.value.clone() }
+            }
+            if start.is_empty() || end < start { return }
+            out.render("#dd-report",dashboard_report(invoices(start,end)))
+        },
+        "dd-action" => {
+            if e.value == "reset" {
+                out.send("value","#billing-start","2026-01-01")
+                out.attr("#billing-end","min","2026-01-01")
+                out.send("value","#billing-end","2026-06-30")
+                out.render("#dd-report",dashboard_report(invoices()))
+            }
+            if e.value == "invoices" { out.send("hash","","examples/data-table") }
+        },
+        "dd-read" => {
+            out.send("text","#dd-unread","")
+            out.send("text","#dd-alerts","No unread notifications")
+        },
+        "dd-trend" => {
+            let .Ok(rows) = try std.json.decode<Vec<Invoice>>(e.state) else { return }
+            out.render(">.dd-graph",trend(rows,e.value))
+        },
+        _ => (),
+    }
+}
+
+test "dashboard date filters include both boundaries" {
+    let rows = invoices("2026-06-03","2026-06-25")
+    assert rows.len() == 4
+    assert report("demo",rows).as_str().contains("USD 4450")
+    assert trend(rows,"bars").as_str().contains("<rect")
+    assert invoices("2026-07-01").is_empty()
+}
+
+test "task changes stay attached to the filtered record" {
+    let s = TaskState { query: "migration" }
+    assert task_results(mut s).as_str().contains("Draft a migration guide")
+    assert s.selected == 4
+    let out = bloodshad.Effects {}
+    task_event(bloodshad.Event { action: "dd-complete", state: std.json.encode(s) },mut out)
+    let after = std.json.decode<TaskState>(out.list[out.list.len() - 2].value)?
+    assert after.completed.contains(4)
+    after.filter = "Open"
+    assert task_results(mut after).as_str().contains("No matching tasks")
+}

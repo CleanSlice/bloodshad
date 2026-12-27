@@ -65,24 +65,36 @@ pub fn chart(d: Chart) -> html.Html {
         }
     }
     let series = html.Html.empty()
-    if !points.is_empty() {
+    if !points.is_empty() && n > 1 {
         let fill = if d.kind is .Area { html"<polygon points=\"8,136$points 312,136\" fill=\"var(--chart-1)\" opacity=\".14\"></polygon>" } else { html.Html.empty() }
         series = if d.kind is .Radar { html"<polygon points=\"$points\" stroke=\"var(--chart-1)\" fill=\"var(--chart-1)\" fill-opacity=\".22\" stroke-width=\"2\"></polygon>" }
         else { html"$fill<polyline points=\"$points\" stroke=\"var(--chart-1)\" stroke-linejoin=\"round\" stroke-width=\"2.4\" fill=\"none\"></polyline>" }
     }
     let grid = if cartesian { html"<path d=\"M8 16H312M8 56H312M8 96H312M8 136H312\" fill=\"none\" stroke=\"var(--border)\" stroke-dasharray=\"3 3\"></path>" } else { html.Html.empty() }
     let legend = if d.legend { chart_legend(d) } else { html.Html.empty() }
-    html"""
-        <figure data-slot="chart">
-          <svg viewBox="0 0 320 150" role="img" aria-label="$summary">$grid$series${html.Html.concat(marks)}</svg>
-          $legend
-        </figure>
-        """
+    // HTML templates reject generic Html interpolation within SVG. Concatenate only
+    // locally built shapes. User labels still pass through escaped template slots.
+    let graphic = html.Html.concat([
+        html.Html.raw_trusted("<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${html.escape_attr(summary)}\">"),
+        grid, series, html.Html.concat(marks), html"</svg>",
+    ])
+    html"<figure data-slot=\"chart\">$graphic$legend</figure>"
 }
 
 test "charts handle missing labels, zero totals and plain text" {
     let d = Chart { title: "Orders", labels: ["<First>"], values: [0], kind: .Pie }
     assert !chart(d).as_str().contains("<First>")
+    assert chart(d).as_str().contains("<svg viewBox")
+    assert chart(d).as_str().contains("<circle")
+    assert chart(d).as_str().contains("&lt;First&gt;")
+    d.labels.push("Second")
+    d.values.push(12)
+    d.kind = .Line
+    assert chart(d).as_str().contains("<polyline")
+    d.kind = .Area
+    assert chart(d).as_str().contains("<polygon")
+    d.kind = .Radar
+    assert chart(d).as_str().contains("<line")
     d.labels = []
     assert chart(d).is_empty()
 }
