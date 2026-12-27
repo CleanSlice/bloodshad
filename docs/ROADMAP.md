@@ -1,5 +1,10 @@
 # Roadmap
 
+## Shipped in 0.3.0
+
+- Apply size optimization to the gallery and the full consumer module. Offer an opt-in Core binary for common interactions.
+- Track compressed size budgets and test both clients in a clean project.
+
 ## Shipped in 0.2.1
 
 - Start installation with a copyable agent prompt and a versioned setup guide.

@@ -1,6 +1,6 @@
 Package {
     name: "bloodshad"
-    version: "0.2.1"
+    version: "0.3.0"
     caps: []
     deps: [Dep { name: "html", source: .Blood }]
 }

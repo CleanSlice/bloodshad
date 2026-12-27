@@ -11,11 +11,11 @@ function median(values) {
   return [...values].sort((a,b) => a-b)[Math.floor(values.length/2)]
 }
 
-test("the nine comparisons use the medians and sizes of the measured fixtures", () => {
+test("the twelve comparisons use the medians and sizes of the measured fixtures", () => {
   assert.equal(report.samples,33)
-  assert.equal(report.rows.length,9)
-  assert.equal(report.results.length,9)
-  for (const engine of ["bloodshad","react","vue"]) {
+  assert.equal(report.rows.length,12)
+  assert.equal(report.results.length,12)
+  for (const engine of ["bloodshad","core","react","vue"]) {
     for (const count of [1,100,1000]) {
       const match = row => row.engine === engine && row.count === count
       const row = report.rows.find(match)
@@ -26,7 +26,13 @@ test("the nine comparisons use the medians and sizes of the measured fixtures", 
       for (const key of ["html","js","wasm"]) {
         assert.equal(row[key+"Bytes"],observations.gzip[key])
       }
-      assert.equal(row.wasmBytes > 0,engine === "bloodshad")
+      assert.equal(row.wasmBytes > 0,engine === "bloodshad" || engine === "core")
+      if (engine === "core") {
+        const full = report.rows.find(r => r.engine === "bloodshad" && r.count === count)
+        assert.equal(row.renderMs,full.renderMs)
+        assert.equal(row.jsBytes,full.jsBytes)
+        assert.ok(row.wasmBytes < full.wasmBytes)
+      }
       const panel = page.split('data-toggles="'+count+'"')[1].split('class="bench-result"')[0]
       const time = panel.split('data-engine="'+engine+'"')[1].split("<strong>")[1].split("</strong>")[0]
       assert.equal(time,(Math.round(row.readyMs*10)/10).toFixed(1)+" ms")

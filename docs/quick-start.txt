@@ -10,10 +10,10 @@ pub fn main() fails { std.sys.IoError } {
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.wasm" crossorigin>
-              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js">
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js"></script>
+              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.wasm" crossorigin>
+              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js">
+              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.css">
+              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js"></script>
             </head>
             <body><main class="bs-stack">$alerts$save</main></body>
             </html>

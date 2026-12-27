@@ -26,7 +26,7 @@ priv fn navigation(count: u64) -> html.Html {
     let side = html"""
         <a class="brand" data-click="site-link" href="#home" aria-label="Bloodshad home">
           <img src="assets/mark.svg" width="24" height="24" alt="">
-          <span>Bloodshad</span><small>v0.2.1</small>
+          <span>Bloodshad</span><small>v0.3.0</small>
         </a>
         <div class="site-quick">
           <a class="install-link" href="#installation" data-click="site-link" title="Install Bloodshad" aria-label="Install Bloodshad">

@@ -25,7 +25,7 @@ blood new demo
 cd demo
 blood toolchain use 0.0.25
 blood pkg add html
-blood pkg add github:CleanSlice/bloodshad@v0.2.1 --path ui --name bloodshad
+blood pkg add github:CleanSlice/bloodshad@v0.3.0 --path ui --name bloodshad
 ```
 
 Use this [tested entry point](docs/quick-start.txt) as `main.blood`. See the [source installer](docs/CLI.md) if you prefer to edit component files in your project.
@@ -43,10 +43,10 @@ pub fn main() fails { std.sys.IoError } {
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.wasm" crossorigin>
-              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js">
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js"></script>
+              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.wasm" crossorigin>
+              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js">
+              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.css">
+              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js"></script>
             </head>
             <body><main class="bs-stack">$alerts$save</main></body>
             </html>
@@ -64,6 +64,19 @@ blood run > index.html
 ```
 
 Serve the file over HTTP. You should see a checked switch and a red button. Press Tab and Space to toggle the switch. For self-hosting, copy `bloodshad.css`, `bloodshad.js` and `bloodshad.wasm` together from the same release. Serve the JS as a module and use `application/wasm` for the binary.
+
+### Choose the smallest client for your page
+
+- **CSS only** works for static content and native controls such as a plain checkbox, link or text input. Omit both preloads and the script if your page uses no Blood interactions.
+- **Core** (47.4 kB of Wasm with gzip) covers common forms, tabs, menus, dialogs, pickers, trees and layout controls. To use it, replace the Wasm preload in Quick Start with the two lines below, keeping both at the original indentation. Keep the same CSS and ES module. You can also copy the complete [Core starter](https://cleanslice.github.io/bloodshad/#docs/webassembly).
+- **Full** (146.1 kB of Wasm with gzip) is the default. Use it for Calendar, Range Calendar, Data Table, Tags Input, Stepper, Code Block, Questionnaire, Sonner, Rich Notifications, Virtual Scroll and Message Scroller. Include it if any nested component needs it. Core has no automatic fallback.
+
+```html
+<meta name="bloodshad-module" content="bloodshad-core.wasm">
+<link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad-core.wasm" crossorigin>
+```
+
+The adapter resolves the meta value relative to its own URL. When self-hosting, keep the selected Wasm file beside the adapter and use its actual URL in the preload. The [benchmarks](bench/) show total compressed test page sizes, including the shared JS adapter and HTML.
 
 ## Learn from the site
 

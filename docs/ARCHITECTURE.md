@@ -10,6 +10,16 @@ The application has two compilation targets. A native Blood program writes the f
 4. Blood decodes an [Event](../ui/protocol.blood). [bloodshad.update](../ui/events.blood) handles reusable behavior. The site also routes the event to the gallery model and [example screens](../gallery/demos.blood). A Blood handler computes a list of typed patches. The adapter applies each patch. A new app state is recorded before nested browser events can run.
 5. A tab transition changes selected attributes and focus. A query changes matching cards. An invoice filter redraws only the result table. Native inputs retain their values, cursor positions and validation behavior while neighboring regions change.
 
+## Browser builds
+
+The [Makefile](../Makefile) passes `--release --opt z --lto full` to each Wasm build. Optimizing for size and linking the complete program allows LLVM to discard code unreachable from the exports. These flags apply only to the Wasm builds. The native site generator can still render the entire catalogue.
+
+- [Full](../runtime/main.blood) is the default. It uses `bloodshad.update` and retains the low-level exports.
+- [Core](../runtime/core/main.blood) uses `bloodshad.update_core`. Both entry points share event decoding, patch serialization, controls, navigation and keyboard handling. Core exposes the event ABI only. The full dispatcher also calls the handlers for data tables, calendars, conversations, notifications, virtual lists and advanced fields. Use the [coverage list](../README.md#choose-the-smallest-client-for-your-page) before selecting Core.
+- [Gallery](../gallery/controller.blood) links the full dispatcher and its own application logic. It fetches only `site.wasm`.
+
+An application chooses one module in its HTML. Neither the JS adapter nor the CLI tries to infer dependencies from visible markup. For a custom build, call `update_core` and add only the public event functions required by your application. For example, add `calendar_event` for the standalone Calendar. Check dependencies when combining complex controls. Each entry point must preserve the same input and output buffer protocol.
+
 ## State and composition
 
 [gallery/shell.blood](../gallery/shell.blood) renders the same navigation links in the desktop sidebar and a mobile Bloodshad sheet. The controller updates the page title and active links on route changes, scrolls the reading pane to the top and remembers the collapsed sidebar setting. [shell.css](../gallery/assets/shell.css) keeps the header visible while the sidebar and content scroll independently. These layout rules apply only to the site.

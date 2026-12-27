@@ -190,7 +190,7 @@ priv fn example_sheet() -> html.Html {
 
 priv fn example_drawer() -> html.Html {
     let opts = bloodshad.Modal { id: "details", title: "Details", description: "Built with Blood and WebAssembly." }
-    bloodshad.drawer(html"Open drawer", opts, bloodshad.badge(html"v0.2.1"))
+    bloodshad.drawer(html"Open drawer", opts, bloodshad.badge(html"v0.3.0"))
 }
 
 priv fn example_alert_dialog() -> html.Html {

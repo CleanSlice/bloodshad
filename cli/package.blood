@@ -1,6 +1,6 @@
 Package {
     name: "installer"
-    version: "0.2.1"
+    version: "0.3.0"
     entry: "installer.main"
     caps: [.Fs, .Process, .Env, .Stdio]
 }

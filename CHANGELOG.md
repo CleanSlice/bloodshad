@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · 2026-12-27
+
+- Optimize both WebAssembly targets for size with full link-time optimization. The default client keeps all component handlers and low-level exports.
+- Add an optional Core client that shares its event logic with the default client. See [client selection](README.md#choose-the-smallest-client-for-your-page) for coverage and setup.
+- Include the Core binary in CLI installations and compare both clients in the [browser benchmark](bench/).
+
 ## 0.2.1 · 2026-12-27
 
 - Preload the selected Wasm file and JS adapter in parallel. Stream Wasm compilation where supported and reuse the same response on hosts that serve generic bytes.

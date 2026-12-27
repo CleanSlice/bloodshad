@@ -1,8 +1,8 @@
 .home-start h2 { margin-bottom:9px }
 .home-facts { color:var(--muted-foreground); margin:0 0 26px; font-size:14px; text-wrap:balance }
-.home-facts a,.bench-foot a { color:var(--foreground); display:inline-flex; align-items:center; gap:5px; font-weight:500 }
+.home-facts a,.bench-foot a,.bench-key a { color:var(--foreground); display:inline-flex; align-items:center; gap:5px; font-weight:500 }
 .home-facts a { margin-left:4px }
-.home-facts a:hover,.bench-foot a:hover { text-decoration:underline; text-underline-offset:3px }
+.home-facts a:hover,.bench-foot a:hover,.bench-key a:hover { text-decoration:underline; text-underline-offset:3px }
 .home-comparison {
   position:relative; border:1px solid var(--border); border-radius:calc(var(--radius) + 6px);
   margin-bottom:18px; padding:22px 24px 16px; scroll-margin-block:64px 16px; outline:none;
@@ -24,6 +24,7 @@
 .time-track { display:block; height:10px; border-radius:3px; background:var(--muted); overflow:hidden }
 .time-track::after { content:""; display:block; width:var(--time); height:100%; background:var(--muted-foreground); border-radius:inherit }
 [data-engine=bloodshad] .time-track::after { background:var(--primary) }
+[data-engine=core] .time-track::after { background:var(--primary); opacity:.7 }
 .bench-chart [data-engine=bloodshad],.bench-chart [data-engine=bloodshad] strong { font-weight:600 }
 .bench-results table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
 .bench-results :is(th,td) { text-align:right; padding:0 4px; white-space:nowrap; height:34px }

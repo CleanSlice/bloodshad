@@ -15,7 +15,7 @@ const { tree } = await import("./react.mjs")
 const { app } = await import("./vue.mjs")
 const { renderToString: reactSSR } = await import("react-dom/server")
 const { renderToString: vueSSR } = await import("vue/server-renderer")
-const engines = ["bloodshad", "react", "vue"]
+const engines = ["bloodshad", "core", "react", "vue"]
 const sizes = [1,100,1000]
 const quick = process.argv.includes("--quick")
 const warmup = quick ? 3 : 20
@@ -81,6 +81,7 @@ function add(path, type, body) {
 }
 
 const results = []
+const bloodLists = new Map()
 const baseline = {engine:"previous",count:1000,ready:[],isolated:[]}
 // A diagnostic, never an interactive result. It has the same DOM but no event handlers.
 const control = {engine:"control",count:1000,ready:[],isolated:[],firstScript:[],isolatedFirstScript:[]}
@@ -88,12 +89,18 @@ const marker = add("/control.js","text/javascript",'document.documentElement.dat
 const original = execFileSync("git",["show","v0.2.0:runtime/bloodshad.js"])
 const previousJs = add("/previous.js","text/javascript",original)
 for (const engine of engines) {
-  const js = add("/"+engine+".js","text/javascript",await client(engine))
-  const wasm = engine === "bloodshad" ? add("/bloodshad.wasm","application/wasm",readFileSync("dist/bloodshad.wasm")) : 0
+  // The two Bloodshad builds share the native renderer and browser adapter.
+  const core = engine === "core"
+  const adapter = core ? "bloodshad" : engine
+  const js = add("/"+adapter+".js","text/javascript",await client(adapter))
+  const module = core ? "bloodshad-core.wasm" : "bloodshad.wasm"
+  const wasm = adapter === "bloodshad" ? add("/"+module,"application/wasm",readFileSync("dist/"+module)) : 0
   for (const count of sizes) {
-    const {html,times} = await ssr(engine,count)
-    const preload = '<link rel="modulepreload" href="/'+engine+'.js">' +
-      (wasm ? '<link rel="preload" href="/bloodshad.wasm" as="fetch" crossorigin>' : '')
+    const {html,times} = core ? bloodLists.get(count) : await ssr(engine,count)
+    if (engine === "bloodshad") bloodLists.set(count,{html,times})
+    const preload = (core ? '<meta name="bloodshad-module" content="'+module+'">' : '') +
+      '<link rel="modulepreload" href="/'+adapter+'.js">' +
+      (wasm ? '<link rel="preload" href="/'+module+'" as="fetch" crossorigin>' : '')
     const page = `<!doctype html><html lang="en"><meta charset="utf-8">${preload}<link rel="icon" href="data:,">
       <style>button{width:80px;height:36px}button[aria-pressed=true]{background:black;color:white}</style>
       <script>
@@ -106,7 +113,7 @@ for (const engine of engines) {
         })
         watcher.observe(document.documentElement, {attributes:true, attributeFilter:["data-bloodshad"]})
       </script>
-      <main data-count="${count}">${html}</main><script type="module" src="/${engine}.js"></script></html>`
+      <main data-count="${count}">${html}</main><script type="module" src="/${adapter}.js"></script></html>`
     const documentBytes = add("/"+engine+"/"+count,"text/html",page)
     console.log(engine,count,"HTML ms",median(times).toFixed(6),"gzip JS/Wasm",js,wasm)
     results.push({engine,count,render:times,ready:[],isolated:[],update:[],gzip:{html:documentBytes,js,wasm}})
@@ -119,7 +126,7 @@ for (const engine of engines) {
   }
 }
 
-// Keep the HTTP path, compression and cache policy the same for all three fixtures.
+// Keep the HTTP path, compression and cache policy the same for all fixtures.
 const server = createServer((request,response) => {
   const url = new URL(request.url,"http://localhost")
   const file = files.get(url.pathname)

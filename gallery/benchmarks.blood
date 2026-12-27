@@ -46,12 +46,16 @@ priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
     let slowest = 0.0
     for m in data.rows { slowest = std.num.max(slowest, m.readyMs) }
     let blood = 0.0
+    let full_bytes = 0u64
+    let core_bytes = 0u64
     let react = 0.0
     let vue = 0.0
     for m in data.rows {
         if m.count != count { continue }
+        let bytes = m.htmlBytes + m.jsBytes + m.wasmBytes
         let name = match m.engine {
-            "bloodshad" => { blood = m.readyMs; "Bloodshad" },
+            "bloodshad" => { blood = m.readyMs; full_bytes = bytes; "Bloodshad" },
+            "core" => { core_bytes = bytes; "Core" },
             "react" => { react = m.readyMs; "React" },
             _ => { vue = m.readyMs; "Vue" },
         }
@@ -63,10 +67,11 @@ priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
               <strong>${decimal(m.readyMs)} ms</strong>
             </div>
             """)
-        let size = (m.htmlBytes + m.jsBytes + m.wasmBytes).to_f64() / 1000.0
+        let size = bytes.to_f64() / 1000.0
         rows.push([name.clone(), "${decimal(m.isolatedMs)} ms", "${decimal(m.renderMs * 1000.0)} µs", "${decimal(m.updateMs * 1000.0)} µs", "${decimal(size)} kB"])
     }
     assert blood > 0.0 && react > 0.0 && vue > 0.0
+    assert full_bytes > 0 && core_bytes > 0
     let table = bloodshad.table("Isolated startup, HTML rendering, click to DOM update and compressed bytes", ["UI","Isolated","Render","Click","Gzip"],rows)
     html"""
         <div class="bench-results" data-toggles="$count">
@@ -77,6 +82,7 @@ priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
           $table
         </div>
         <p class="bench-result">Bloodshad took ${difference(blood,react)} React and ${difference(blood,vue)} Vue to become interactive in this test.</p>
+        <p class="bench-key">Bloodshad Core saves ${decimal((full_bytes.to_f64() - core_bytes.to_f64()) / 1000.0)} kB on this page by loading only common controls. <a href="#docs/webassembly">Choose a build ${bloodshad.icon("arrow-right")}</a></p>
         """
 }
 
@@ -96,7 +102,7 @@ pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
           </div>
           <span class="bench-label" aria-hidden="true">Toggles</span>
           $sizes
-          <p class="bench-key">Startup measures navigation to ready on a static host. Isolated repeats it with cross-origin isolation. Render measures HTML generation, Click measures a DOM update, and Gzip includes HTML, JS and Wasm.</p>
+          <p class="bench-key">Startup measures navigation to ready. Isolated adds cross-origin isolation. Render measures HTML generation and Click measures a DOM update. Gzip includes HTML, JS and Wasm.</p>
           <div class="bench-foot">
             <p>Medians from ${data.samples} runs on localhost · Chromium ${machine.chromium.split(".")[0]} · ${machine.cpu} · ${machine.date}</p>
             <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench" target="_blank" rel="noopener">Method and raw data ${bloodshad.icon("arrow-up-right")}</a>
