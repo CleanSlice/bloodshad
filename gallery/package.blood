@@ -1,6 +1,6 @@
 Package {
     name: "gallery"
-    ffi: Ffi { symbols: ["bs_event"] }
+    ffi: Ffi { symbols: ["bs_dispatch"] }
     entry: "gallery.main"
     deps: [
         Dep { name: "bloodshad" }

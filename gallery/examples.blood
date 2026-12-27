@@ -542,487 +542,223 @@ priv fn example_chart_tooltip() -> html.Html {
     bloodshad.chart_tooltip("April sales", 1240)
 }
 
+priv fn Example.describe(mut item: Example, description: str, move preview: html.Html) {
+    item.description = description.clone()
+    item.preview = preview
+}
+
+// Both builds use the same compact index. Only the native renderer needs the
+// description and the compiled preview. Each record stores slug, label, category
+// and source file stem in that order.
 pub fn catalogue(live: bool = true) -> Vec<Example> {
-    [
-        Example {
-            slug: "button", name: "Button", category: "Actions", source: "actions"
-            description: "Trigger an action with a primary, secondary, or icon button."
-            preview: if live { example_button() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "badge", name: "Badge", category: "Display", source: "display"
-            description: "Highlight a status or a short piece of metadata."
-            preview: if live { example_badge() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "avatar", name: "Avatar", category: "Display", source: "display"
-            description: "Represent people with images or initials."
-            preview: if live { example_avatar() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "input", name: "Input", category: "Forms", source: "form"
-            description: "Enter a single line of text with native form validation."
-            preview: if live { example_input() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "switch", name: "Switch", category: "Forms", source: "form"
-            description: "Turn settings on or off using a native checkbox."
-            preview: if live { example_switch() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "slider", name: "Slider", category: "Forms", source: "form"
-            description: "Choose a value within a range with the pointer or arrow keys."
-            preview: if live { example_slider() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "tabs", name: "Tabs", category: "Navigation", source: "navigation"
-            description: "Switch panels with arrow keys, Home, End or a click."
-            preview: if live { example_tabs() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "checkbox", name: "Checkbox", category: "Forms", source: "form"
-            description: "Choose any number of independent options."
-            preview: if live { example_checkbox() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "dialog", name: "Dialog", category: "Overlays", source: "overlay"
-            description: "Open a modal with native focus handling and Escape dismissal."
-            preview: if live { example_dialog() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "toast", name: "Toast", category: "Feedback", source: "overlay"
-            description: "Show a short message without taking focus."
-            preview: if live { example_toast() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "progress", name: "Progress", category: "Feedback", source: "display"
-            description: "Show completion of a task on a 0 to 100 scale."
-            preview: if live { example_progress() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "dropdown-menu", name: "Dropdown Menu", category: "Overlays", source: "overlay"
-            description: "Choose a command with arrow keys, Enter or the pointer."
-            preview: if live { example_dropdown_menu() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "radio-group", name: "Radio Group", category: "Forms", source: "form"
-            description: "Select exactly one option from a set."
-            preview: if live { example_radio_group() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "select", name: "Select", category: "Forms", source: "picker"
-            description: "Pick a value from a list using the pointer or arrow keys."
-            preview: if live { example_select() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "native-select", name: "Native Select", category: "Forms", source: "form"
-            description: "Choose from a list with the browser’s built-in picker."
-            preview: if live { example_native_select() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "combobox", name: "Combobox", category: "Forms", source: "picker"
-            description: "Filter a list of options before making a selection."
-            preview: if live { example_combobox() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "accordion", name: "Accordion", category: "Display", source: "navigation"
-            description: "Reveal one section at a time with grouped details elements."
-            preview: if live { example_accordion() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "tooltip", name: "Tooltip", category: "Overlays", source: "overlay"
-            description: "Add a description on hover or keyboard focus."
-            preview: if live { example_tooltip() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "button-group", name: "Button Group", category: "Actions", source: "navigation"
-            description: "Combine related actions into a single control."
-            preview: if live { example_button_group() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "toggle", name: "Toggle", category: "Actions", source: "navigation"
-            description: "Press once to activate, then again to release."
-            preview: if live { example_toggle() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "toggle-group", name: "Toggle Group", category: "Actions", source: "navigation"
-            description: "Arrange related pressed states in a compact group."
-            preview: if live { example_toggle_group() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "textarea", name: "Textarea", category: "Forms", source: "form"
-            description: "Collect multiple lines of text."
-            preview: if live { example_textarea() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "field", name: "Field", category: "Forms", source: "form"
-            description: "Group a label, control and explanatory text."
-            preview: if live { example_field() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "input-group", name: "Input Group", category: "Forms", source: "form"
-            description: "Place a leading or trailing element next to an input."
-            preview: if live { example_input_group() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "label", name: "Label", category: "Forms", source: "form"
-            description: "Give a form control a visible, clickable label."
-            preview: if live { example_label() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "pagination", name: "Pagination", category: "Navigation", source: "navigation"
-            description: "Move between a bounded set of pages."
-            preview: if live { example_pagination() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "breadcrumb", name: "Breadcrumb", category: "Navigation", source: "navigation"
-            description: "Link the current location to its parent pages."
-            preview: if live { example_breadcrumb() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "card", name: "Card", category: "Display", source: "display"
-            description: "Group related content with a title and optional footer."
-            preview: if live { example_card() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "table", name: "Table", category: "Display", source: "display"
-            description: "Present tabular data with scoped column headers."
-            preview: if live { example_table() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "alert", name: "Alert", category: "Feedback", source: "display"
-            description: "Announce a status message inline."
-            preview: if live { example_alert() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "spinner", name: "Spinner", category: "Feedback", source: "display"
-            description: "Indicate ongoing work without a known duration."
-            preview: if live { example_spinner() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "skeleton", name: "Skeleton", category: "Feedback", source: "display"
-            description: "Reserve space for content during loading."
-            preview: if live { example_skeleton() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "empty", name: "Empty", category: "Feedback", source: "display"
-            description: "Explain why a collection has no items."
-            preview: if live { example_empty() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "popover", name: "Popover", category: "Overlays", source: "overlay"
-            description: "Show contextual controls in the browser top layer."
-            preview: if live { example_popover() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "sheet", name: "Sheet", category: "Overlays", source: "overlay"
-            description: "Open a side panel without leaving the current screen."
-            preview: if live { example_sheet() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "drawer", name: "Drawer", category: "Overlays", source: "overlay"
-            description: "Show supplemental content along the bottom edge."
-            preview: if live { example_drawer() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "alert-dialog", name: "Alert Dialog", category: "Overlays", source: "overlay"
-            description: "Ask for confirmation before a consequential action."
-            preview: if live { example_alert_dialog() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "command", name: "Command", category: "Navigation", source: "picker"
-            description: "Search commands and run the highlighted action with Enter."
-            preview: if live { example_command() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "collapsible", name: "Collapsible", category: "Display", source: "navigation"
-            description: "Expand or collapse a single section independently."
-            preview: if live { example_collapsible() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "kbd", name: "Kbd", category: "Display", source: "display"
-            description: "Display keyboard shortcuts inline."
-            preview: if live { example_kbd() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "separator", name: "Separator", category: "Display", source: "display"
-            description: "Divide related groups horizontally or vertically."
-            preview: if live { example_separator() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "scroll-area", name: "Scroll Area", category: "Display", source: "display"
-            description: "Keep long lists within a keyboard-scrollable region."
-            preview: if live { example_scroll_area() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "input-otp", name: "Input OTP", category: "Forms", source: "controls"
-            description: "Enter a numeric one-time code, including leading zeros."
-            preview: if live { example_input_otp() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "password-input", name: "Password Input", category: "Forms", source: "controls"
-            description: "Show or conceal a password without clearing its value."
-            preview: if live { example_password_input() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "multi-select", name: "Multi Select", category: "Forms", source: "controls"
-            description: "Submit multiple choices from a native list."
-            preview: if live { example_multi_select() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "file-upload", name: "File Upload", category: "Forms", source: "controls"
-            description: "Choose a file for a form. No upload starts automatically."
-            preview: if live { example_file_upload() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "file-drop", name: "File Drop", category: "Forms", source: "controls"
-            description: "Drop files or browse for them with the keyboard."
-            preview: if live { example_file_drop() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "color-picker", name: "Color Picker", category: "Forms", source: "controls"
-            description: "Edit a color with the operating system picker."
-            preview: if live { example_color_picker() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "number-field", name: "Number Field", category: "Forms", source: "controls"
-            description: "Enter a number or use the step controls."
-            preview: if live { example_number_field() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "date-picker", name: "Date Picker", category: "Forms", source: "controls"
-            description: "Choose a calendar date with the native picker."
-            preview: if live { example_date_picker() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "time-picker", name: "Time Picker", category: "Forms", source: "controls"
-            description: "Enter a time in local clock notation."
-            preview: if live { example_time_picker() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "date-range-picker", name: "Date Range Picker", category: "Forms", source: "controls"
-            description: "Choose a start date and an end date no earlier than the start."
-            preview: if live { example_date_range_picker() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "form", name: "Form", category: "Forms", source: "controls"
-            description: "Validate a required email before processing a local form."
-            preview: if live { example_form() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "calendar", name: "Calendar", category: "Data", source: "calendar"
-            description: "Browse calendar months and submit a selected day."
-            preview: if live { example_calendar() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "data-table", name: "Data Table", category: "Data", source: "data"
-            description: "Filter, sort and select rows, hide columns and remove selections."
-            preview: if live { example_data_table() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "sidebar", name: "Sidebar", category: "Navigation", source: "layout"
-            description: "Collapse a navigation rail built from a details disclosure."
-            preview: if live { example_sidebar() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "navigation-menu", name: "Navigation Menu", category: "Navigation", source: "layout"
-            description: "Group navigation links in a named landmark."
-            preview: if live { example_navigation_menu() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "hover-card", name: "Hover Card", category: "Overlays", source: "layout"
-            description: "Reveal supporting information on focus or hover."
-            preview: if live { example_hover_card() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "item", name: "Item", category: "Display", source: "layout"
-            description: "Pair a title and description with a trailing control."
-            preview: if live { example_item() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "context-menu", name: "Context Menu", category: "Overlays", source: "layout"
-            description: "Open commands with a right click or a keyboard button."
-            preview: if live { example_context_menu() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "menubar", name: "Menubar", category: "Navigation", source: "layout"
-            description: "Group related command menus in a toolbar."
-            preview: if live { example_menubar() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "aspect-ratio", name: "Aspect Ratio", category: "Display", source: "layout"
-            description: "Constrain a flexible rectangle to a width-to-height ratio."
-            preview: if live { example_aspect_ratio() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "resizable", name: "Resizable", category: "Display", source: "layout"
-            description: "Resize adjacent panes with the separator or arrow keys."
-            preview: if live { example_resizable() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "typography", name: "Typography", category: "Display", source: "layout"
-            description: "Apply a consistent rhythm to prose."
-            preview: if live { example_typography() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "direction", name: "Direction", category: "Display", source: "layout"
-            description: "Set the writing direction for a subtree."
-            preview: if live { example_direction() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "carousel", name: "Carousel", category: "Display", source: "layout"
-            description: "Move between slides with previous and next buttons."
-            preview: if live { example_carousel() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "command-dialog", name: "Command Dialog", category: "Overlays", source: "layout"
-            description: "Search a command list inside a native modal."
-            preview: if live { example_command_dialog() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "responsive-dialog", name: "Responsive Dialog", category: "Overlays", source: "layout"
-            description: "Show a dialog as a bottom sheet on narrow screens."
-            preview: if live { example_responsive_dialog() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "chart", name: "Chart", category: "Data", source: "charts"
-            description: "Draw a labeled SVG series as area, bar, line, pie, radar or radial geometry."
-            preview: if live { example_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "attachment", name: "Attachment", category: "Display", source: "conversation"
-            description: "Show file metadata, progress or an action beside the file."
-            preview: if live { example_attachment() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "bubble", name: "Bubble", category: "Display", source: "conversation"
-            description: "Group conversation content in an incoming or outgoing bubble."
-            preview: if live { example_bubble() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "message", name: "Message", category: "Display", source: "conversation"
-            description: "Combine an author, an optional avatar and a message bubble."
-            preview: if live { example_message() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "marker", name: "Marker", category: "Display", source: "conversation"
-            description: "Label a transition in a conversation."
-            preview: if live { example_marker() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "code-block", name: "Code Block", category: "Display", source: "conversation"
-            description: "Display escaped source with an accessible copy action."
-            preview: if live { example_code_block() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "trace", name: "Trace", category: "Display", source: "conversation"
-            description: "Reveal a list of steps on demand."
-            preview: if live { example_trace() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "questionnaire", name: "Questionnaire", category: "Forms", source: "conversation"
-            description: "Collect answers locally and review them before starting over."
-            preview: if live { example_questionnaire() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "tree-view", name: "Tree View", category: "Navigation", source: "tree"
-            description: "Navigate a hierarchy and select a file using the keyboard."
-            preview: if live { example_tree_view() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "nested-navigation", name: "Nested Navigation", category: "Navigation", source: "tree"
-            description: "Organize related links into expandable branches."
-            preview: if live { example_nested_navigation() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "nested-dropdown-menu", name: "Nested Dropdown Menu", category: "Navigation", source: "tree"
-            description: "Open a submenu to choose a more specific action."
-            preview: if live { example_nested_dropdown_menu() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "breadcrumb-collapsing", name: "Breadcrumb Collapsing", category: "Navigation", source: "tree"
-            description: "Keep the first and current locations visible and collect intermediate links."
-            preview: if live { example_breadcrumb_collapsing() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "sonner", name: "Sonner", category: "Feedback", source: "notifications"
-            description: "Stack up to three transient notifications with independent dismiss buttons."
-            preview: if live { example_sonner() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "rich-notifications", name: "Rich Notifications", category: "Feedback", source: "notifications"
-            description: "Show a persistent notification with a custom action and description."
-            preview: if live { example_rich_notifications() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "virtual-scroll", name: "Virtual Scroll", category: "Display", source: "virtual"
-            description: "Render a moving window of fixed-height rows in a scrollable region."
-            preview: if live { example_virtual_scroll() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "message-scroller", name: "Message Scroller", category: "Display", source: "virtual"
-            description: "Browse a thread and append local messages without rendering the entire history."
-            preview: if live { example_message_scroller() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "pin-input", name: "PIN Input", category: "Forms", source: "fields"
-            description: "Enter a short numeric PIN in a masked field."
-            preview: if live { example_pin_input() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "tags-input", name: "Tags Input", category: "Forms", source: "fields"
-            description: "Add, remove and submit a collection of tags."
-            preview: if live { example_tags_input() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "stepper", name: "Stepper", category: "Forms", source: "fields"
-            description: "Guide a user through a sequence of panels."
-            preview: if live { example_stepper() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "range-calendar", name: "Range Calendar", category: "Forms", source: "fields"
-            description: "Select the first and last dates of a period in a calendar."
-            preview: if live { example_range_calendar() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "area-chart", name: "Area Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a area chart."
-            preview: if live { example_area_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "bar-chart", name: "Bar Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a bar chart."
-            preview: if live { example_bar_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "line-chart", name: "Line Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a line chart."
-            preview: if live { example_line_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "pie-chart", name: "Pie Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a pie chart."
-            preview: if live { example_pie_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "radar-chart", name: "Radar Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a radar chart."
-            preview: if live { example_radar_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "radial-chart", name: "Radial Chart", category: "Data", source: "charts"
-            description: "Plot a labeled series as a radial chart."
-            preview: if live { example_radial_chart() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "chart-legend", name: "Chart Legend", category: "Data", source: "charts"
-            description: "List the labels and values in a chart series."
-            preview: if live { example_chart_legend() } else { html.Html.empty() }
-        },
-        Example {
-            slug: "chart-tooltip", name: "Chart Tooltip", category: "Data", source: "charts"
-            description: "Reveal a point value on hover or keyboard focus."
-            preview: if live { example_chart_tooltip() } else { html.Html.empty() }
-        },
-    ]
+    let result: Vec<Example> = []
+    let index = """
+        button|Button|Actions|actions
+        badge|Badge|Display|display
+        avatar|Avatar|Display|display
+        input|Input|Forms|form
+        switch|Switch|Forms|form
+        slider|Slider|Forms|form
+        tabs|Tabs|Navigation|navigation
+        checkbox|Checkbox|Forms|form
+        dialog|Dialog|Overlays|overlay
+        toast|Toast|Feedback|overlay
+        progress|Progress|Feedback|display
+        dropdown-menu|Dropdown Menu|Overlays|overlay
+        radio-group|Radio Group|Forms|form
+        select|Select|Forms|picker
+        native-select|Native Select|Forms|form
+        combobox|Combobox|Forms|picker
+        accordion|Accordion|Display|navigation
+        tooltip|Tooltip|Overlays|overlay
+        button-group|Button Group|Actions|navigation
+        toggle|Toggle|Actions|navigation
+        toggle-group|Toggle Group|Actions|navigation
+        textarea|Textarea|Forms|form
+        field|Field|Forms|form
+        input-group|Input Group|Forms|form
+        label|Label|Forms|form
+        pagination|Pagination|Navigation|navigation
+        breadcrumb|Breadcrumb|Navigation|navigation
+        card|Card|Display|display
+        table|Table|Display|display
+        alert|Alert|Feedback|display
+        spinner|Spinner|Feedback|display
+        skeleton|Skeleton|Feedback|display
+        empty|Empty|Feedback|display
+        popover|Popover|Overlays|overlay
+        sheet|Sheet|Overlays|overlay
+        drawer|Drawer|Overlays|overlay
+        alert-dialog|Alert Dialog|Overlays|overlay
+        command|Command|Navigation|picker
+        collapsible|Collapsible|Display|navigation
+        kbd|Kbd|Display|display
+        separator|Separator|Display|display
+        scroll-area|Scroll Area|Display|display
+        input-otp|Input OTP|Forms|controls
+        password-input|Password Input|Forms|controls
+        multi-select|Multi Select|Forms|controls
+        file-upload|File Upload|Forms|controls
+        file-drop|File Drop|Forms|controls
+        color-picker|Color Picker|Forms|controls
+        number-field|Number Field|Forms|controls
+        date-picker|Date Picker|Forms|controls
+        time-picker|Time Picker|Forms|controls
+        date-range-picker|Date Range Picker|Forms|controls
+        form|Form|Forms|controls
+        calendar|Calendar|Data|calendar
+        data-table|Data Table|Data|data
+        sidebar|Sidebar|Navigation|layout
+        navigation-menu|Navigation Menu|Navigation|layout
+        hover-card|Hover Card|Overlays|layout
+        item|Item|Display|layout
+        context-menu|Context Menu|Overlays|layout
+        menubar|Menubar|Navigation|layout
+        aspect-ratio|Aspect Ratio|Display|layout
+        resizable|Resizable|Display|layout
+        typography|Typography|Display|layout
+        direction|Direction|Display|layout
+        carousel|Carousel|Display|layout
+        command-dialog|Command Dialog|Overlays|layout
+        responsive-dialog|Responsive Dialog|Overlays|layout
+        chart|Chart|Data|charts
+        attachment|Attachment|Display|conversation
+        bubble|Bubble|Display|conversation
+        message|Message|Display|conversation
+        marker|Marker|Display|conversation
+        code-block|Code Block|Display|conversation
+        trace|Trace|Display|conversation
+        questionnaire|Questionnaire|Forms|conversation
+        tree-view|Tree View|Navigation|tree
+        nested-navigation|Nested Navigation|Navigation|tree
+        nested-dropdown-menu|Nested Dropdown Menu|Navigation|tree
+        breadcrumb-collapsing|Breadcrumb Collapsing|Navigation|tree
+        sonner|Sonner|Feedback|notifications
+        rich-notifications|Rich Notifications|Feedback|notifications
+        virtual-scroll|Virtual Scroll|Display|virtual
+        message-scroller|Message Scroller|Display|virtual
+        pin-input|PIN Input|Forms|fields
+        tags-input|Tags Input|Forms|fields
+        stepper|Stepper|Forms|fields
+        range-calendar|Range Calendar|Forms|fields
+        area-chart|Area Chart|Data|charts
+        bar-chart|Bar Chart|Data|charts
+        line-chart|Line Chart|Data|charts
+        pie-chart|Pie Chart|Data|charts
+        radar-chart|Radar Chart|Data|charts
+        radial-chart|Radial Chart|Data|charts
+        chart-legend|Chart Legend|Data|charts
+        chart-tooltip|Chart Tooltip|Data|charts
+        """
+    for record in index.trim().split("\n") {
+        let fields = record.split("|")
+        assert fields.len() == 4
+        let item = Example {
+            slug: fields[0].clone(), name: fields[1].clone(), category: fields[2].clone(),
+            source: fields[3].clone(), description: "", preview: html.Html.empty()
+        }
+        if live {
+            match item.slug {
+                "button" => item.describe("Trigger an action with a primary, secondary, or icon button.", example_button()),
+                "badge" => item.describe("Highlight a status or a short piece of metadata.", example_badge()),
+                "avatar" => item.describe("Represent people with images or initials.", example_avatar()),
+                "input" => item.describe("Enter a single line of text with native form validation.", example_input()),
+                "switch" => item.describe("Turn settings on or off using a native checkbox.", example_switch()),
+                "slider" => item.describe("Choose a value within a range with the pointer or arrow keys.", example_slider()),
+                "tabs" => item.describe("Switch panels with arrow keys, Home, End or a click.", example_tabs()),
+                "checkbox" => item.describe("Choose any number of independent options.", example_checkbox()),
+                "dialog" => item.describe("Open a modal with native focus handling and Escape dismissal.", example_dialog()),
+                "toast" => item.describe("Show a short message without taking focus.", example_toast()),
+                "progress" => item.describe("Show completion of a task on a 0 to 100 scale.", example_progress()),
+                "dropdown-menu" => item.describe("Choose a command with arrow keys, Enter or the pointer.", example_dropdown_menu()),
+                "radio-group" => item.describe("Select exactly one option from a set.", example_radio_group()),
+                "select" => item.describe("Pick a value from a list using the pointer or arrow keys.", example_select()),
+                "native-select" => item.describe("Choose from a list with the browser’s built-in picker.", example_native_select()),
+                "combobox" => item.describe("Filter a list of options before making a selection.", example_combobox()),
+                "accordion" => item.describe("Reveal one section at a time with grouped details elements.", example_accordion()),
+                "tooltip" => item.describe("Add a description on hover or keyboard focus.", example_tooltip()),
+                "button-group" => item.describe("Combine related actions into a single control.", example_button_group()),
+                "toggle" => item.describe("Press once to activate, then again to release.", example_toggle()),
+                "toggle-group" => item.describe("Arrange related pressed states in a compact group.", example_toggle_group()),
+                "textarea" => item.describe("Collect multiple lines of text.", example_textarea()),
+                "field" => item.describe("Group a label, control and explanatory text.", example_field()),
+                "input-group" => item.describe("Place a leading or trailing element next to an input.", example_input_group()),
+                "label" => item.describe("Give a form control a visible, clickable label.", example_label()),
+                "pagination" => item.describe("Move between a bounded set of pages.", example_pagination()),
+                "breadcrumb" => item.describe("Link the current location to its parent pages.", example_breadcrumb()),
+                "card" => item.describe("Group related content with a title and optional footer.", example_card()),
+                "table" => item.describe("Present tabular data with scoped column headers.", example_table()),
+                "alert" => item.describe("Announce a status message inline.", example_alert()),
+                "spinner" => item.describe("Indicate ongoing work without a known duration.", example_spinner()),
+                "skeleton" => item.describe("Reserve space for content during loading.", example_skeleton()),
+                "empty" => item.describe("Explain why a collection has no items.", example_empty()),
+                "popover" => item.describe("Show contextual controls in the browser top layer.", example_popover()),
+                "sheet" => item.describe("Open a side panel without leaving the current screen.", example_sheet()),
+                "drawer" => item.describe("Show supplemental content along the bottom edge.", example_drawer()),
+                "alert-dialog" => item.describe("Ask for confirmation before a consequential action.", example_alert_dialog()),
+                "command" => item.describe("Search commands and run the highlighted action with Enter.", example_command()),
+                "collapsible" => item.describe("Expand or collapse a single section independently.", example_collapsible()),
+                "kbd" => item.describe("Display keyboard shortcuts inline.", example_kbd()),
+                "separator" => item.describe("Divide related groups horizontally or vertically.", example_separator()),
+                "scroll-area" => item.describe("Keep long lists within a keyboard-scrollable region.", example_scroll_area()),
+                "input-otp" => item.describe("Enter a numeric one-time code, including leading zeros.", example_input_otp()),
+                "password-input" => item.describe("Show or conceal a password without clearing its value.", example_password_input()),
+                "multi-select" => item.describe("Submit multiple choices from a native list.", example_multi_select()),
+                "file-upload" => item.describe("Choose a file for a form. No upload starts automatically.", example_file_upload()),
+                "file-drop" => item.describe("Drop files or browse for them with the keyboard.", example_file_drop()),
+                "color-picker" => item.describe("Edit a color with the operating system picker.", example_color_picker()),
+                "number-field" => item.describe("Enter a number or use the step controls.", example_number_field()),
+                "date-picker" => item.describe("Choose a calendar date with the native picker.", example_date_picker()),
+                "time-picker" => item.describe("Enter a time in local clock notation.", example_time_picker()),
+                "date-range-picker" => item.describe("Choose a start date and an end date no earlier than the start.", example_date_range_picker()),
+                "form" => item.describe("Validate a required email before processing a local form.", example_form()),
+                "calendar" => item.describe("Browse calendar months and submit a selected day.", example_calendar()),
+                "data-table" => item.describe("Filter, sort and select rows, hide columns and remove selections.", example_data_table()),
+                "sidebar" => item.describe("Collapse a navigation rail built from a details disclosure.", example_sidebar()),
+                "navigation-menu" => item.describe("Group navigation links in a named landmark.", example_navigation_menu()),
+                "hover-card" => item.describe("Reveal supporting information on focus or hover.", example_hover_card()),
+                "item" => item.describe("Pair a title and description with a trailing control.", example_item()),
+                "context-menu" => item.describe("Open commands with a right click or a keyboard button.", example_context_menu()),
+                "menubar" => item.describe("Group related command menus in a toolbar.", example_menubar()),
+                "aspect-ratio" => item.describe("Constrain a flexible rectangle to a width-to-height ratio.", example_aspect_ratio()),
+                "resizable" => item.describe("Resize adjacent panes with the separator or arrow keys.", example_resizable()),
+                "typography" => item.describe("Apply a consistent rhythm to prose.", example_typography()),
+                "direction" => item.describe("Set the writing direction for a subtree.", example_direction()),
+                "carousel" => item.describe("Move between slides with previous and next buttons.", example_carousel()),
+                "command-dialog" => item.describe("Search a command list inside a native modal.", example_command_dialog()),
+                "responsive-dialog" => item.describe("Show a dialog as a bottom sheet on narrow screens.", example_responsive_dialog()),
+                "chart" => item.describe("Draw a labeled SVG series as area, bar, line, pie, radar or radial geometry.", example_chart()),
+                "attachment" => item.describe("Show file metadata, progress or an action beside the file.", example_attachment()),
+                "bubble" => item.describe("Group conversation content in an incoming or outgoing bubble.", example_bubble()),
+                "message" => item.describe("Combine an author, an optional avatar and a message bubble.", example_message()),
+                "marker" => item.describe("Label a transition in a conversation.", example_marker()),
+                "code-block" => item.describe("Display escaped source with an accessible copy action.", example_code_block()),
+                "trace" => item.describe("Reveal a list of steps on demand.", example_trace()),
+                "questionnaire" => item.describe("Collect answers locally and review them before starting over.", example_questionnaire()),
+                "tree-view" => item.describe("Navigate a hierarchy and select a file using the keyboard.", example_tree_view()),
+                "nested-navigation" => item.describe("Organize related links into expandable branches.", example_nested_navigation()),
+                "nested-dropdown-menu" => item.describe("Open a submenu to choose a more specific action.", example_nested_dropdown_menu()),
+                "breadcrumb-collapsing" => item.describe("Keep the first and current locations visible and collect intermediate links.", example_breadcrumb_collapsing()),
+                "sonner" => item.describe("Stack up to three transient notifications with independent dismiss buttons.", example_sonner()),
+                "rich-notifications" => item.describe("Show a persistent notification with a custom action and description.", example_rich_notifications()),
+                "virtual-scroll" => item.describe("Render a moving window of fixed-height rows in a scrollable region.", example_virtual_scroll()),
+                "message-scroller" => item.describe("Browse a thread and append local messages without rendering the entire history.", example_message_scroller()),
+                "pin-input" => item.describe("Enter a short numeric PIN in a masked field.", example_pin_input()),
+                "tags-input" => item.describe("Add, remove and submit a collection of tags.", example_tags_input()),
+                "stepper" => item.describe("Guide a user through a sequence of panels.", example_stepper()),
+                "range-calendar" => item.describe("Select the first and last dates of a period in a calendar.", example_range_calendar()),
+                "area-chart" => item.describe("Plot a labeled series as a area chart.", example_area_chart()),
+                "bar-chart" => item.describe("Plot a labeled series as a bar chart.", example_bar_chart()),
+                "line-chart" => item.describe("Plot a labeled series as a line chart.", example_line_chart()),
+                "pie-chart" => item.describe("Plot a labeled series as a pie chart.", example_pie_chart()),
+                "radar-chart" => item.describe("Plot a labeled series as a radar chart.", example_radar_chart()),
+                "radial-chart" => item.describe("Plot a labeled series as a radial chart.", example_radial_chart()),
+                "chart-legend" => item.describe("List the labels and values in a chart series.", example_chart_legend()),
+                "chart-tooltip" => item.describe("Reveal a point value on hover or keyboard focus.", example_chart_tooltip()),
+                _ => (),
+            }
+        }
+        result.push(item)
+    }
+    result
 }

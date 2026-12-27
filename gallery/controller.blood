@@ -273,9 +273,9 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
     }
 }
 
-@export("bs_event")
+@export("bs_dispatch")
 pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
-    let e = bloodshad.Event.decode(input)
+    let e = bloodshad.Event.from_wire(input)
     let out = bloodshad.Effects {}
     let s = std.json.decode<Model>(e.app) ?? Model {}
     bloodshad.update(e, mut out)
@@ -284,5 +284,5 @@ pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
     handle(e, mut s, mut out)
     let next = std.json.encode(s)
     if next != e.app { out.send("app", "", next) }
-    out.write(mut result)
+    out.write_wire(mut result)
 }

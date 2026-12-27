@@ -20,6 +20,7 @@ test "gallery examples produce markup" {
     let examples = catalogue()
     for entry in examples {
         assert !entry.preview.is_empty()
+        assert !entry.description.is_empty()
     }
 }
 

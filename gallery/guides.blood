@@ -1,22 +1,45 @@
 namespace gallery
-pub struct Guide { pub slug: str, pub name: str, pub body: str }
+
+pub struct Guide { pub slug: str, pub name: str }
+
 pub fn guides() -> Vec<Guide> {
     [
-        Guide { slug: "introduction", name: "Introduction", body: "Compose a page from Blood functions. Each component returns html.Html so you can nest a button in a card, pass a field into a dialog or return a whole screen from one function. Browse Components to try each example and switch to Code for its compiled source." },
-        Guide { slug: "installation", name: "Installation", body: "Use Blood 0.0.25 and Clang 16 or newer. Run these commands in the directory containing package.blood. Use client_assets once for the whole page. Keep the stylesheet, adapter and Wasm files on the same release as the Blood package." },
-        Guide { slug: "quick-start", name: "Quick Start", body: "Create a project with blood new demo and enter it. Install both packages from Installation. Replace main.blood with the program below. Run blood check and blood run > index.html. Serve it with python3 -m http.server 4050 and open http://127.0.0.1:4050. Toggle the native switch and the Favorite button with Space." },
-        Guide { slug: "project-structure", name: "Project Structure", body: "Keep view functions beside the feature that uses them. Use a native main entry to write HTML and a capability-free event function to update state. In this repository ui holds shared components, runtime exports their event loop and gallery builds this site." },
-        Guide { slug: "components", name: "Components", body: "Open the catalogue, filter by category and choose a component name. Copy the example body into a function returning html.Html. Supply distinct IDs when rendering multiple instances. Load any images from your own assets directory." },
-        Guide { slug: "theming", name: "Theming", body: "Set data-scheme on the root element. Load overrides after bloodshad.css. Use the Themes editor to select a palette and copy the resulting primary color and radius. Apply the matching scheme attribute as shown in the selector." },
-        Guide { slug: "dark-mode", name: "Dark Mode", body: "Add class=\"dark\" to the html element. Use semantic foreground and background tokens, including popover and card pairs. This site stores display preferences locally. If storage is blocked, settings last for the open tab." },
-        Guide { slug: "icons", name: "Icons", body: "Use bloodshad.icon(\"heart\") inside an html template. Icons inherit the current text color. Supply an aria-label through Button.attrs when the button has no visible text. Available icon names are listed in ui/icons.blood." },
-        Guide { slug: "forms", name: "Forms", body: "Pair each input with field or label using the same id. Pass required and type constraints on Input, and use attrs for autocomplete and aria-describedby. Native controls retain browser submission and validation. Treat client validation as feedback and validate again on the server." },
-        Guide { slug: "state-management", name: "State Management", body: "For uncontrolled fields pass the initial value and let the browser track edits. For controlled screens decode the previous model in a Blood event handler, apply one action and return render effects for changed regions. See the table and Tasks examples for scoped state." },
-        Guide { slug: "events", name: "Events", body: "Native controls emit input and change. Composite controls bubble bloodshad:change with detail.value. Bind a named action with data-click or data-input and handle it in Blood when building your own Wasm entry. The standard library module handles built-in actions only." },
-        Guide { slug: "webassembly", name: "WebAssembly", body: "Quick Start inspects the rendered body in Blood. Static pages load CSS alone. Tabs, dialogs and forms use Core. A data table or calendar selects Full. All three options work with the package manager." },
-        Guide { slug: "accessibility", name: "Accessibility", body: "Keep source order logical, name controls and link error messages to fields. Test the interface with only a keyboard. Check focus after removing a row or closing a modal. Keep essential content visible without hover. Automated checks complement screen-reader testing." },
-        Guide { slug: "deployment", name: "Deployment", body: "Run make verify in the repository. Serve dist over HTTPS, preserving relative paths. Set application/wasm for Wasm files and a JavaScript MIME type for modules. Hash routes work on static hosts. Keep the version directories from all previous releases intact." },
+        Guide { slug: "introduction", name: "Introduction" },
+        Guide { slug: "installation", name: "Installation" },
+        Guide { slug: "quick-start", name: "Quick Start" },
+        Guide { slug: "project-structure", name: "Project Structure" },
+        Guide { slug: "components", name: "Components" },
+        Guide { slug: "theming", name: "Theming" },
+        Guide { slug: "dark-mode", name: "Dark Mode" },
+        Guide { slug: "icons", name: "Icons" },
+        Guide { slug: "forms", name: "Forms" },
+        Guide { slug: "state-management", name: "State Management" },
+        Guide { slug: "events", name: "Events" },
+        Guide { slug: "webassembly", name: "WebAssembly" },
+        Guide { slug: "accessibility", name: "Accessibility" },
+        Guide { slug: "deployment", name: "Deployment" },
     ]
+}
+
+// The native renderer owns the article copy. Routing only needs the titles.
+priv fn guide_body(slug: str) -> str {
+    match slug {
+        "introduction" => "Compose a page from Blood functions. Each component returns html.Html so you can nest a button in a card, pass a field into a dialog or return a whole screen from one function. Browse Components to try each example and switch to Code for its compiled source.",
+        "installation" => "Use Blood 0.0.25 and Clang 16 or newer. Run these commands in the directory containing package.blood. Use client_assets once for the whole page. Keep the stylesheet, adapter and Wasm files on the same release as the Blood package.",
+        "quick-start" => "Create a project with blood new demo and enter it. Install both packages from Installation. Replace main.blood with the program below. Run blood check and blood run > index.html. Serve it with python3 -m http.server 4050 and open http://127.0.0.1:4050. Toggle the native switch and the Favorite button with Space.",
+        "project-structure" => "Keep view functions beside the feature that uses them. Use a native main entry to write HTML and a capability-free event function to update state. In this repository ui holds shared components, runtime exports their event loop and gallery builds this site.",
+        "components" => "Open the catalogue, filter by category and choose a component name. Copy the example body into a function returning html.Html. Supply distinct IDs when rendering multiple instances. Load any images from your own assets directory.",
+        "theming" => "Set data-scheme on the root element. Load overrides after bloodshad.css. Use the Themes editor to select a palette and copy the resulting primary color and radius. Apply the matching scheme attribute as shown in the selector.",
+        "dark-mode" => "Add class=\"dark\" to the html element. Use semantic foreground and background tokens, including popover and card pairs. This site stores display preferences locally. If storage is blocked, settings last for the open tab.",
+        "icons" => "Use bloodshad.icon(\"heart\") inside an html template. Icons inherit the current text color. Supply an aria-label through Button.attrs when the button has no visible text. Available icon names are listed in ui/icons.blood.",
+        "forms" => "Pair each input with field or label using the same id. Pass required and type constraints on Input, and use attrs for autocomplete and aria-describedby. Native controls retain browser submission and validation. Treat client validation as feedback and validate again on the server.",
+        "state-management" => "For uncontrolled fields pass the initial value and let the browser track edits. For controlled screens decode the previous model in a Blood event handler, apply one action and return render effects for changed regions. See the table and Tasks examples for scoped state.",
+        "events" => "Native controls emit input and change. Composite controls bubble bloodshad:change with detail.value. Bind a named action with data-click or data-input and handle it in Blood when building your own Wasm entry. The standard library module handles built-in actions only.",
+        "webassembly" => "Quick Start inspects the rendered body in Blood. Static pages load CSS alone. Tabs, dialogs and forms use Core. A data table or calendar selects Full. All three options work with the package manager.",
+        "accessibility" => "Keep source order logical, name controls and link error messages to fields. Test the interface with only a keyboard. Check focus after removing a row or closing a modal. Keep essential content visible without hover. Automated checks complement screen-reader testing.",
+        "deployment" => "Run make verify in the repository. Serve dist over HTTPS, preserving relative paths. Set application/wasm for Wasm files and a JavaScript MIME type for modules. Hash routes work on static hosts. Keep the version directories from all previous releases intact.",
+        _ => "",
+    }
 }
 
 priv fn client_guide(starter: str) -> html.Html {
@@ -55,7 +78,7 @@ pub fn documentation(starter: str) -> html.Html {
         pages.push(html"""
             <article id="guide-$id" data-guide hidden>
               <h2>$name</h2>
-              <p>${g.body}</p>$example
+              <p>${guide_body(id)}</p>$example
               <div class="section-heading">$link$next</div>
             </article>
             """)
