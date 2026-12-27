@@ -1,0 +1,47 @@
+{
+  "shadcn": {
+    "repository": "https://github.com/shadcn-ui/ui",
+    "revision": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+    "directory": "apps/v4/registry/new-york-v4/ui",
+    "license": "MIT",
+    "licenseFile": "LICENSE.md",
+    "localLicense": "licenses/shadcn-ui.txt",
+    "licenseSha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+    "filesSha256": {
+      "button.tsx": "79dd6f75f8136394442202d6b8b922fb269eaad0a5dba579397c9d5b41f893bb",
+      "card.tsx": "ef8305b12c3112dab42a4708b41b1ebcc042fa5ab4c20f039da8d45b09ed5059",
+      "input.tsx": "0c9457181f6ddc80969bcf854e92c362903a55b6e889fbef3fd85343ecc4af5b",
+      "tabs.tsx": "e1df6e2f95ece373ca909c1d54b8ba8cf4c47dd425c1784bbb9a01c38dd0936b",
+      "table.tsx": "bd1a9fc83a5a2149e504038e274bb7e5a0351af59f6896df52ac4d5b439695ac"
+    }
+  },
+  "shadcn-vue": {
+    "repository": "https://github.com/unovue/shadcn-vue",
+    "revision": "834601f3d2dc8ac892d6a6966e00f1711051c706",
+    "directory": "apps/v4/registry/new-york-v4/ui",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "localLicense": "licenses/shadcn-vue.txt",
+    "licenseSha256": "69f84f4ad77be299dbf42d03d7fd862ab3ab05546c6e573c6c7c875b0168a94d",
+    "filesSha256": {
+      "button/Button.vue": "524555c91c024c0effb776b0af08fe2e8c15d44d01b15660d0b6b527d9bb21b3",
+      "button/index.ts": "1710820182b3f7c91823da7f4f516026a124ec86f7a3a10a96fb55e518f12b41",
+      "card/Card.vue": "b172e4c72e5efd4afd6a3ccd0ad48755a5887fcf9b35834d619338d0dbcd393d",
+      "card/CardHeader.vue": "0457d27bacc699941a1ed58dfb1bc651aeb4d642c2c97fac603b97efa77e3479",
+      "card/CardTitle.vue": "1b9f680e8ac4aaca861329e565f132f79420d48ed7fc5546e986e2913d463d6b",
+      "card/CardContent.vue": "59f351b6f6504d988658d955252c20c68008ed79120e99c19aeeafb7e2018d8d",
+      "input/Input.vue": "f139b995951243c34bf94be82d97c2e737b72d75484d9e0485ebe1d41c42e81a",
+      "table/Table.vue": "5d037621ff9fe9819500ba5596342aeecd254702807fb64630c74cede1329a8b",
+      "table/TableBody.vue": "5f5c913838cd7cf2223e0c173e5746c5fdeacd85b8cb4ce3bfafde7ba82029de",
+      "table/TableCell.vue": "5930bbf1f5fa1f0a5bba0fcb616aeb2b8369180c02fd7096e90c83e808f7f532",
+      "table/TableHead.vue": "76c52bbfa00c7b11d59f2953e514497d9bcdde53e7f4e826719c3048a7746532",
+      "table/TableHeader.vue": "d5f02c122c00d159742605328ebe51eebe4894bc8d669601ac7b654a8058839b",
+      "table/TableRow.vue": "66d2f6ec53c2ae28c4c40972ffbf791320f7206dc177a91c7695dcf8fdc98e50",
+      "tabs/Tabs.vue": "4127f1999834c7a460da6d3d16e7d38eafdac92a0ac04df7193168fd0da8bb3a",
+      "tabs/TabsContent.vue": "9bf9e4fdc2e1826a2717ffacfb7d3ab6f46896c695cc05a074d433b58e4d1eb2",
+      "tabs/TabsList.vue": "8f5d6ad5bf132484993867b6e7f58dcc57cccec8019757cc456f82345dfcf776",
+      "tabs/TabsTrigger.vue": "3c45abce5d7c76c5d3686dc445c54285f2b4c76042736b02a12b19611fe35d67",
+      "tabs/index.ts": "5e98735f90589ee6b48c4932a7b939b014d657ae346a7b07a99ffef6ba2fa437"
+    }
+  }
+}

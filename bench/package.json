@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "measure": "node measure.mjs"
+    "measure": "node measure.mjs",
+    "screens": "node screens.mjs"
   },
   "devDependencies": {
     "@vue/compiler-sfc": "3.5.48",

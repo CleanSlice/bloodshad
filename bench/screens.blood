@@ -1,0 +1,75 @@
+namespace comparison
+
+@derive(std.Json)
+priv struct Month {
+    label: str
+    values: Vec<str>
+    rows: Vec<Vec<str>>
+}
+
+@derive(std.Json)
+priv struct Fixture {
+    months: Vec<Month> = []
+    rows: Vec<Vec<str>> = []
+}
+
+priv fn dashboard(data: Fixture) -> html.Html {
+    let panels: Vec<bloodshad.Tab> = []
+    for month in data.months {
+        let revenue = bloodshad.card("Revenue", "", html"${month.values[0]}")
+        let customers = bloodshad.card("Customers", "", html"${month.values[1]}")
+        let orders = bloodshad.card("Orders", "", html"${month.values[2]}")
+        let recent = bloodshad.table("Recent invoices", ["Customer","Status","Amount"], month.rows)
+        panels.push(bloodshad.Tab {
+            label: month.label.clone()
+            panel: html"<div data-stats>$revenue$customers$orders</div><h2>Recent invoices</h2>$recent"
+        })
+    }
+    bloodshad.tabs("months", "Period", panels)
+}
+
+priv fn authentication() -> html.Html {
+    let email = bloodshad.input("email", bloodshad.Input { kind: .Email, required: true })
+    let password = bloodshad.password_input("password", "Password")
+    let submit = bloodshad.button(html"Validate", bloodshad.Button { submit: true })
+    let fields = html"<label for=\"email\">Email</label>$email<label for=\"password\">Password</label>$password$submit"
+    bloodshad.card("Sign in", "Local validation only", bloodshad.form("sign-in", fields))
+}
+
+priv fn screen(name: str, data: Fixture) -> html.Html {
+    match name {
+        "dashboard" => dashboard(data),
+        "authentication" => authentication(),
+        _ => bloodshad.data_table("invoices", bloodshad.DataTable {
+            title: "Invoices"
+            headers: ["Invoice","Customer","Status","Amount"]
+            rows: data.rows.clone()
+            numeric: [3]
+            limit: 10
+        }),
+    }
+}
+
+priv fn measure_screen(args: [str]) needs { std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError } {
+    let name = args[0]
+    assert name == "dashboard" || name == "authentication" || name == "data-table"
+    let batch = std.num.parse_u64(args[1]) ?? 0
+    let rounds = std.num.parse_u64(args[2]) ?? 0
+    assert batch > 0 && rounds > 0
+    let .Ok(data) = try std.json.decode<Fixture>(args[3]) else {
+        assert false
+        return
+    }
+    let page = screen(name, data)
+    let timings: Vec<u64> = []
+    for _ in 0..rounds {
+        let bytes = 0u64
+        let start = std.sys.Clock.now()
+        for _ in 0..batch { bytes += screen(name, data).as_str().len() }
+        timings.push(std.sys.Clock.now() - start)
+        assert bytes == page.as_str().len() * batch
+    }
+    std.sys.Stdio.write_out(std.json.encode(timings))?
+    std.sys.Stdio.write_out("\n")?
+    std.sys.Stdio.write_out(page.as_str())?
+}

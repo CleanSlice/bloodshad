@@ -10,13 +10,16 @@ import ts from "typescript"
 const here = new URL(".", import.meta.url)
 const digest = url => createHash("sha256").update(readFileSync(url)).digest("hex")
 export const upstream = JSON.parse(readFileSync(new URL("vendor/sources.json", here), "utf8"))
-for (const [engine, source] of Object.entries(upstream)) {
-  assert.equal(digest(new URL("../" + source.localLicense, here)), source.licenseSha256, engine + " license")
-  for (const [filename, sha256] of Object.entries(source.filesSha256)) {
-    const file = new URL("vendor/" + engine + "/" + filename, here)
-    assert.equal(digest(file), sha256, "Unexpected changes to " + file.pathname)
+export function verifySources(manifest) {
+  for (const [engine, source] of Object.entries(manifest)) {
+    assert.equal(digest(new URL("../" + source.localLicense, here)), source.licenseSha256, engine + " license")
+    for (const [filename, sha256] of Object.entries(source.filesSha256)) {
+      const file = new URL("vendor/" + engine + "/" + filename, here)
+      assert.equal(digest(file), sha256, "Unexpected changes to " + file.pathname)
+    }
   }
 }
+verifySources(upstream)
 
 registerTS(() => ts)
 export function registryOptions(engine, ssr = false) {
@@ -26,13 +29,13 @@ export function registryOptions(engine, ssr = false) {
     // Both upstream components import "cn". Keep each project's locked version.
     alias: { cn:"cn-vue" },
     plugins: [{
-      name:"vue-toggle",
+      name:"vue-registry",
       setup(builder) {
         builder.onLoad({filter:/\.vue$/}, ({path:filename}) => {
           const {descriptor, errors} = parse(readFileSync(filename,"utf8"), {filename})
           if (errors.length) throw errors[0]
           const {content} = compileScript(descriptor, {
-            id:"toggle", isProd:true, inlineTemplate:true,
+            id:filename.split("/").pop().split(".")[0].toLowerCase(), isProd:true, inlineTemplate:true,
             templateOptions:{ssr, isProd:true}
           })
           return {contents:content, loader:"ts"}
