@@ -19,15 +19,45 @@
 .dd-stats h3 { color: var(--muted-foreground); font: 500 14px/1.4 Geist, sans-serif; letter-spacing: -.015em }
 .dd-amount { display:flex; align-items:center; justify-content:space-between; font-weight:600; letter-spacing:-.05em; font-size:clamp(21px,3.2cqi,34px); font-variant-numeric:tabular-nums }
 .dd-amount svg { font-size: 19px; color: var(--muted-foreground) }
-.dd-charts select { position:absolute; top:16px; right:16px; width:auto; font-size:13px; height:33px }
+.dd-charts > [data-slot=card]:first-child { container: revenue / inline-size }
+.dd-chart-controls {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  position:absolute; top:16px; right:16px;
+}
+.dd-chart-controls [data-emit=dd-trend] { width:96px }
+.dd-chart-controls [data-emit=dd-period] { width:150px }
+.dd-chart-controls [role=combobox] {
+  min-height:36px; gap:8px; padding:7px 11px;
+  font-size:13px; font-weight:500; line-height:20px; white-space:nowrap;
+}
+.dd-chart-controls [role=combobox][aria-expanded=true] { border-color:var(--ring) }
+.dd-chart-controls .bs-options { scroll-margin-block:50px 18px; right:0; min-width:116px; box-shadow:0 6px 20px #0002 }
+.dd-chart-controls .bs-options li { padding:7px 8px; white-space:nowrap; line-height:20px }
+.dd-chart-controls .bs-options [aria-selected=true]::after {
+  content:""; width:5px; height:10px; margin:3px 4px 0 0;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+}
+@container revenue (max-width:465px) {
+  .dd-chart-controls { position:static; margin-top:6px }
+  .dd-chart-controls .bs-options { right:auto; left:0 }
+  .dd-chart-controls [data-emit=dd-period] + [data-emit=dd-trend] .bs-options { right:0; left:auto }
+}
 .dd-graph { margin-top: 12px }
-.dd-graph svg { max-height: 236px }
-.dd-customer { display: flex; align-items: center; gap: 12px; }
-.dd-customer [data-slot=avatar] { width:37px; height:37px; font-size:12px }
-.dd-customer [data-slot=item] { flex:1 }
-.dd-customer:last-child [data-slot=item] { border-bottom:0 }
-.dd-customer :is(strong,b) { font-weight:550; font-size:14px; letter-spacing:-.02em }
-.dd-customer b { white-space:nowrap; font-variant-numeric: tabular-nums }
+.dd-graph svg { max-height:clamp(236px,37cqi,302px) }
+.dd-graph [data-slot=chart-legend] { max-width:600px; margin-inline:auto }
+.dd-customer + .dd-customer { border-top:1px solid var(--border) }
+.dd-customer>[data-bs-open] {
+  width:100%; height:auto; min-height:clamp(62px,5.5cqi,76px); padding:9px 4px;
+  gap:clamp(6px,1cqi,12px); border:0; background:none; box-shadow:none;
+  color:var(--foreground); text-align:left; font-weight:550; white-space:normal;
+}
+.dd-customer>[data-bs-open]:is(:hover,:focus-visible) { background:var(--muted) }
+.dd-customer [data-slot=avatar] { width:35px; height:35px; font-size:12px }
+.dd-customer .dd-name { flex:1; min-width:0 }
+.dd-name small { display:block; font-size:12px; font-weight:400; color:var(--muted-foreground); margin-top:3px }
+.dd-customer svg { color:var(--muted-foreground) }
+.dd-customer b { font-weight:550; letter-spacing:-.02em; white-space:nowrap; font-variant-numeric:tabular-nums }
+.dd-customer [data-slot=item]:last-child { border:0 }
 .dd-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:0 0 20px }
 .dd-toolbar :is(.bs-row,form) { min-width:0; max-width:100% }
 .dd-toolbar .bs-row { flex-wrap:wrap; justify-content:flex-start; gap:8px }
@@ -79,7 +109,6 @@
 }
 @media (max-width:420px) {
   .dd-toolbar [data-slot=button] { padding-inline:10px; font-size:13px }
-  .dd-charts select { position:static; margin-top:4px }
   .dd-table .bs-results .bs-row output { order:-1; flex-basis:100%; padding:0 }
 }
 #dd-date { width:min(100%,375px) }
