@@ -50,13 +50,32 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.NotFound } {
     provide { std.sys.Host } {
         let args = std.os.args()
         let init = args.len() == 1 && args[0] == "init"
-        if !init && (args.len() != 2 || args[0] != "add") {
-            reject("Usage: bloodshad init | bloodshad add <component> | bloodshad add --all")?
+        let build = !args.is_empty() && args[0] == "build"
+        if !init && !build && (args.len() != 2 || args[0] != "add") {
+            reject("Usage: bloodshad init | add <component> | add --all | build [index.html [page.html...] [component...]]")?
             return
         }
         let bin = std.path.parent(std.sys.Process.self_path()?)?
         let root = std.path.parent(bin)?
         let target = "vendor/bloodshad"
+        let index = std.sys.Fs.read_text("$bin/components.txt")?
+        if build {
+            let page = if args.len() > 1 { args[1].clone() } else { "index.html" }
+            if !std.sys.Fs.exists(page)? { reject("Missing $page. Render your application first.")? }
+            let selected = bloodshad.client_features(std.sys.Fs.read_text(page)?)
+            for i in 2..args.len() {
+                let item = args[i]
+                if item.ends_with(".html") || item.ends_with(".htm") {
+                    if !std.sys.Fs.exists(item)? { reject("Missing page: $item")? }
+                    selected.merge(bloodshad.client_features(std.sys.Fs.read_text(item)?))
+                } else {
+                    if lookup(index, item) == "" { reject("Unknown component: $item")? }
+                    selected.merge(bloodshad.client_component(item))
+                }
+            }
+            install_client(root, "build", selected)?
+            return
+        }
         let config = "workspace.blood"
         let setup = "Workspace { members: [\".\", \"vendor/bloodshad\"], toolchain: \"0.0.25\" }\n"
         if !std.sys.Fs.exists("package.blood")? { reject("Run in the package created by blood new.")? }
@@ -72,11 +91,12 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.NotFound } {
             std.sys.Fs.make_dir_all("public")?
             copy("$root/ui/package.blood","$target/package.blood")?
             copy("$root/ui/icons.blood","$target/icons.blood")?
+            copy("$root/ui/client.blood","$target/client.blood")?
             copy("$root/LICENSE","$target/LICENSE")?
-            for ext in ["css", "js", "wasm"] {
+            for ext in ["css", "js"] {
                 copy("$root/dist/bloodshad.$ext", "public/bloodshad.$ext")?
             }
-            copy("$root/dist/bloodshad-core.wasm", "public/bloodshad-core.wasm")?
+            install_client(root, "init", bloodshad.ClientFeatures {})?
             if !std.sys.Fs.exists(config)? { std.sys.write_text(config, setup)? }
             if !manifest.contains("\"html\"") { dependency("html")? }
             if !manifest.contains("\"./vendor/bloodshad\"") { dependency("./vendor/bloodshad")? }
@@ -87,12 +107,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.NotFound } {
             for file in std.sys.Fs.list("$root/ui")? {
                 if file.name.ends_with(".blood") { copy("$root/ui/${file.name}", "$target/${file.name}")? }
             }
+            install_client(root, "all", bloodshad.ClientFeatures {})?
             return
         }
-        let group = lookup(std.sys.Fs.read_text("$bin/components.txt")?, args[1])
+        let group = lookup(index, args[1])
         let deps = modules(group)
         if deps.is_empty() { reject("Unknown component. Use a slug from the Components catalogue.")? }
         for name in deps { copy("$root/ui/$name.blood", "$target/$name.blood")? }
+        install_client(root, "add", bloodshad.client_component(args[1]))?
     }
 }
 
