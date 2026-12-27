@@ -47,4 +47,6 @@ The [registry manifest](vendor/screens.json) records upstream paths, revisions, 
 
 ## Report
 
+Open the [recorded results](screens.json) or expand **Compare three application screens** in the [interactive comparison](https://cleanslice.github.io/bloodshad/#benchmarks).
+
 `rows` contains medians and transfer sizes for each combination of `screen`, `engine` and `client`. `results` includes raw render batches and per-visit measurements, including first-input processing timestamps. `environment` records the toolchain, CPU, OS, package versions, lockfile digest and hashes of the served assets. `upstream` embeds the registry manifest. These measurements describe the documented fixtures. A deployment with routing, network latency, custom fonts, external data or more client logic needs its own tests.

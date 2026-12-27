@@ -21,8 +21,8 @@ const { app: shadcnApp } = await registryServer("shadcn-vue")
 // Keep network sensitivity out of the unthrottled and isolated medians.
 const network = process.argv.includes("--network")
 const profile = {latencyMs:80, downloadMbps:10, uploadMbps:2}
-const engines = network ? ["bloodshad", "core", "shadcn", "shadcn-vue"] :
-  ["bloodshad", "core", "react", "vue", "shadcn", "shadcn-vue"]
+const engines = network ? ["bloodshad", "core", "custom", "shadcn", "shadcn-vue"] :
+  ["bloodshad", "core", "custom", "react", "vue", "shadcn", "shadcn-vue"]
 const usesReact = engine => engine === "react" || engine === "shadcn"
 const sizes = [1,100,1000]
 const quick = process.argv.includes("--quick")
@@ -99,17 +99,25 @@ const control = {engine:"control",count:1000,ready:[],isolated:[],firstScript:[]
 const marker = add("/control.js","text/javascript",'document.documentElement.dataset.bloodshad="ready"')
 const original = execFileSync("git",["show","v0.2.0:runtime/bloodshad.js"])
 const previousJs = add("/previous.js","text/javascript",original)
+run("--frozen","build","installer.main","-o",".build/bloodshad")
 for (const engine of engines) {
-  // The two Bloodshad builds share the native renderer and browser adapter.
+  // All Bloodshad builds share the native renderer and browser adapter.
+  const custom = engine === "custom"
+  if (custom) {
+    const cwd = ".build/bench/toggle"
+    mkdirSync(cwd,{recursive:true})
+    writeFileSync(cwd+"/index.html", bloodLists.get(1000).html)
+    execFileSync(process.cwd()+"/.build/bloodshad",["build","index.html"],{cwd})
+  }
   const core = engine === "core"
-  const adapter = core ? "bloodshad" : engine
+  const adapter = (core || custom) ? "bloodshad" : engine
   const js = add("/"+adapter+".js","text/javascript",await client(adapter))
-  const module = core ? "bloodshad-core.wasm" : "bloodshad.wasm"
-  const wasm = adapter === "bloodshad" ? add("/"+module,"application/wasm",readFileSync("dist/"+module)) : 0
+  const module = custom ? "toggle.wasm" : core ? "bloodshad-core.wasm" : "bloodshad-full.wasm"
+  const wasm = adapter === "bloodshad" ? add("/"+module,"application/wasm",readFileSync(custom ? ".build/bench/toggle/public/bloodshad.wasm" : "dist/"+module)) : 0
   for (const count of sizes) {
-    const {html,times} = core ? bloodLists.get(count) : await ssr(engine,count)
+    const {html,times} = (core || custom) ? bloodLists.get(count) : await ssr(engine,count)
     if (engine === "bloodshad") bloodLists.set(count,{html,times})
-    const preload = (core ? '<meta name="bloodshad-module" content="'+module+'">' : '') +
+    const preload = (wasm ? '<meta name="bloodshad-module" content="'+module+'">' : '') +
       '<link rel="modulepreload" href="/'+adapter+'.js">' +
       (wasm ? '<link rel="preload" href="/'+module+'" as="fetch" crossorigin>' : '')
     const page = `<!doctype html><html lang="en"><meta charset="utf-8">${preload}<link rel="icon" href="data:,">
@@ -129,6 +137,7 @@ for (const engine of engines) {
     console.log(engine,count,"HTML ms",median(times).toFixed(6),"gzip JS/Wasm",js,wasm)
     results.push({engine,count,render:times,ready:[],isolated:[],update:[],gzip:{html:documentBytes,js,wasm}})
     if (engine === "bloodshad" && count === baseline.count) {
+      files.set("/bloodshad.wasm",files.get("/bloodshad-full.wasm"))
       const before = page.replace(preload,"").replace("/bloodshad.js","/previous.js")
       baseline.gzip = {html:add("/previous/"+count,"text/html",before),js:previousJs,wasm}
       const passive = before.replace("/previous.js","/control.js")

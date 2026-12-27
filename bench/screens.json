@@ -1,0 +1,5417 @@
+{
+  "quick": false,
+  "samples": 33,
+  "batch": 5,
+  "warmup": 20,
+  "environment": {
+    "browser": "161.0.8219.4",
+    "viewport": [
+      1280,
+      800
+    ],
+    "node": "v22.23.1",
+    "blood": "blood 0.0.25 (store vintage #e480e909)",
+    "os": "darwin 25.4.0 arm64",
+    "cpu": "Apple M5 Pro",
+    "dependencies": {
+      "@vue/compiler-sfc": "3.5.48",
+      "@vueuse/core": "14.4.0",
+      "class-variance-authority": "0.7.1",
+      "cn": "0.2.4",
+      "cn-vue": "npm:cn@0.4.0",
+      "esbuild": "0.28.2",
+      "radix-ui": "1.4.3",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "reka-ui": "2.11.0",
+      "typescript": "5.9.3",
+      "vue": "3.5.48"
+    },
+    "playwright": "1.66.1",
+    "lockSha256": "3df9d24c382d3a110ee37a32a73538c6d8a3f7e2162117e7a03076cc678bda63",
+    "assetsSha256": {
+      "/bloodshad.js": "b1276d2be1c965cdec7e77bc305d56c9423e913d249934888b4b6d8dfad50361",
+      "/bloodshad-core.wasm": "21bece56bb1a7d0897e3bde9d7bdf52af1c5e14ca28e447ea0a8af32c13446fc",
+      "/dashboard/bloodshad": "504a677a06ec8f73bcb5d320639895c146fd792f2e9031a88878b9f6b7706b8f",
+      "/dashboard/shadcn.js": "193d8b270e4b8d61606d62a3a5ea7030ed8504091d97317047d00a6f5c7de7db",
+      "/dashboard/shadcn": "2554e64a6dbad28c8e8b8ff080d40150340badbe756fe7a3953f48ead2d59e78",
+      "/dashboard/shadcn-vue.js": "f33400cc3b89bdfb904ceacc91001f3c3e29ee65c5020258cfef9eb67770c173",
+      "/dashboard/shadcn-vue": "7c4cdb0f180a63cfc2b35c1d0c488e12543081958ea57e2b67e69116475d633d",
+      "/authentication/bloodshad": "690e0e275307ab49bcc3bf7f371122f54035ba09bb4e2bf3feca45c1267c1cf8",
+      "/authentication/shadcn.js": "ab5c59cb7f7c4d976ed946370598b08d45ce8b8d520feb63ea7acaa046d22ca8",
+      "/authentication/shadcn": "2cccb52678cbfcbbc8fb38c3f3da6f8f2acec2810f4f333cfde7182fb07a3d9f",
+      "/authentication/shadcn-vue.js": "bd343a26a40fdbd138d00d7491cb03f1ceedba2878d4f2981f52fad1ac57ef5a",
+      "/authentication/shadcn-vue": "3a3d676775d1ddafbf0707f29c2fe3a1f9362488ce2a62f3793fb264448fa166",
+      "/bloodshad-full.wasm": "f54e5189e4c2d8f1b6bdb33951e8c6f358cfc2ba8de2a38dfeced12cb022a585",
+      "/data-table/bloodshad": "a0c17be97bd0e18746eef73de660f4585426bfa17b658ecec3811a2e041efc18",
+      "/data-table/shadcn.js": "37c72ac3c97d1ddfd50f4526078e0ad0ce18c58f8835bf4f646b507c1e2788f2",
+      "/data-table/shadcn": "943d1e4ca9c2afb3e0b8b8c09a53a2dd20c294d3d6663115ed679a1c8450ded4",
+      "/data-table/shadcn-vue.js": "90d6959404ceef60bd9db22495dcf1472a366019e4eb8afe41a875a7a6dd6db2",
+      "/data-table/shadcn-vue": "21d4a3024ab95ddf29675bcc5ff368d6fbd209af6f2f2d3ca3534323382a49f3"
+    }
+  },
+  "upstream": {
+    "shadcn": {
+      "repository": "https://github.com/shadcn-ui/ui",
+      "revision": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+      "directory": "apps/v4/registry/new-york-v4/ui",
+      "license": "MIT",
+      "licenseFile": "LICENSE.md",
+      "localLicense": "licenses/shadcn-ui.txt",
+      "licenseSha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "filesSha256": {
+        "button.tsx": "79dd6f75f8136394442202d6b8b922fb269eaad0a5dba579397c9d5b41f893bb",
+        "card.tsx": "ef8305b12c3112dab42a4708b41b1ebcc042fa5ab4c20f039da8d45b09ed5059",
+        "input.tsx": "0c9457181f6ddc80969bcf854e92c362903a55b6e889fbef3fd85343ecc4af5b",
+        "tabs.tsx": "e1df6e2f95ece373ca909c1d54b8ba8cf4c47dd425c1784bbb9a01c38dd0936b",
+        "table.tsx": "bd1a9fc83a5a2149e504038e274bb7e5a0351af59f6896df52ac4d5b439695ac"
+      }
+    },
+    "shadcn-vue": {
+      "repository": "https://github.com/unovue/shadcn-vue",
+      "revision": "834601f3d2dc8ac892d6a6966e00f1711051c706",
+      "directory": "apps/v4/registry/new-york-v4/ui",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "localLicense": "licenses/shadcn-vue.txt",
+      "licenseSha256": "69f84f4ad77be299dbf42d03d7fd862ab3ab05546c6e573c6c7c875b0168a94d",
+      "filesSha256": {
+        "button/Button.vue": "524555c91c024c0effb776b0af08fe2e8c15d44d01b15660d0b6b527d9bb21b3",
+        "button/index.ts": "1710820182b3f7c91823da7f4f516026a124ec86f7a3a10a96fb55e518f12b41",
+        "card/Card.vue": "b172e4c72e5efd4afd6a3ccd0ad48755a5887fcf9b35834d619338d0dbcd393d",
+        "card/CardHeader.vue": "0457d27bacc699941a1ed58dfb1bc651aeb4d642c2c97fac603b97efa77e3479",
+        "card/CardTitle.vue": "1b9f680e8ac4aaca861329e565f132f79420d48ed7fc5546e986e2913d463d6b",
+        "card/CardContent.vue": "59f351b6f6504d988658d955252c20c68008ed79120e99c19aeeafb7e2018d8d",
+        "input/Input.vue": "f139b995951243c34bf94be82d97c2e737b72d75484d9e0485ebe1d41c42e81a",
+        "table/Table.vue": "5d037621ff9fe9819500ba5596342aeecd254702807fb64630c74cede1329a8b",
+        "table/TableBody.vue": "5f5c913838cd7cf2223e0c173e5746c5fdeacd85b8cb4ce3bfafde7ba82029de",
+        "table/TableCell.vue": "5930bbf1f5fa1f0a5bba0fcb616aeb2b8369180c02fd7096e90c83e808f7f532",
+        "table/TableHead.vue": "76c52bbfa00c7b11d59f2953e514497d9bcdde53e7f4e826719c3048a7746532",
+        "table/TableHeader.vue": "d5f02c122c00d159742605328ebe51eebe4894bc8d669601ac7b654a8058839b",
+        "table/TableRow.vue": "66d2f6ec53c2ae28c4c40972ffbf791320f7206dc177a91c7695dcf8fdc98e50",
+        "tabs/Tabs.vue": "4127f1999834c7a460da6d3d16e7d38eafdac92a0ac04df7193168fd0da8bb3a",
+        "tabs/TabsContent.vue": "9bf9e4fdc2e1826a2717ffacfb7d3ab6f46896c695cc05a074d433b58e4d1eb2",
+        "tabs/TabsList.vue": "8f5d6ad5bf132484993867b6e7f58dcc57cccec8019757cc456f82345dfcf776",
+        "tabs/TabsTrigger.vue": "3c45abce5d7c76c5d3686dc445c54285f2b4c76042736b02a12b19611fe35d67",
+        "tabs/index.ts": "5e98735f90589ee6b48c4932a7b939b014d657ae346a7b07a99ffef6ba2fa437"
+      }
+    }
+  },
+  "rows": [
+    {
+      "screen": "dashboard",
+      "engine": "bloodshad",
+      "client": "core",
+      "renderMs": 0.018058400000000002,
+      "fcpMs": 16,
+      "readyMs": 8.600000143051147,
+      "domMs": 1.5,
+      "eventMs": 8,
+      "htmlBytes": 1506,
+      "jsBytes": 4629,
+      "wasmBytes": 31052
+    },
+    {
+      "screen": "dashboard",
+      "engine": "shadcn",
+      "client": "react",
+      "renderMs": 0.08420839999999999,
+      "fcpMs": 16,
+      "readyMs": 18.5,
+      "domMs": 0.6000001430511475,
+      "eventMs": 8,
+      "htmlBytes": 2764,
+      "jsBytes": 87517,
+      "wasmBytes": 0
+    },
+    {
+      "screen": "dashboard",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "renderMs": 0.9767084,
+      "fcpMs": 16,
+      "readyMs": 18,
+      "domMs": 1.1999998092651367,
+      "eventMs": 16,
+      "htmlBytes": 2560,
+      "jsBytes": 68171,
+      "wasmBytes": 0
+    },
+    {
+      "screen": "authentication",
+      "engine": "bloodshad",
+      "client": "core",
+      "renderMs": 0.0048,
+      "fcpMs": 12,
+      "readyMs": 8,
+      "domMs": 1.2999999523162842,
+      "eventMs": 8,
+      "htmlBytes": 1307,
+      "jsBytes": 4629,
+      "wasmBytes": 31052
+    },
+    {
+      "screen": "authentication",
+      "engine": "shadcn",
+      "client": "react",
+      "renderMs": 0.026516599999999998,
+      "fcpMs": 12,
+      "readyMs": 15,
+      "domMs": 1.2000000476837158,
+      "eventMs": 8,
+      "htmlBytes": 1839,
+      "jsBytes": 83016,
+      "wasmBytes": 0
+    },
+    {
+      "screen": "authentication",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "renderMs": 0.03275,
+      "fcpMs": 12,
+      "readyMs": 12.5,
+      "domMs": 1.2000000476837158,
+      "eventMs": 8,
+      "htmlBytes": 1836,
+      "jsBytes": 43554,
+      "wasmBytes": 0
+    },
+    {
+      "screen": "data-table",
+      "engine": "bloodshad",
+      "client": "full",
+      "renderMs": 0.047325,
+      "fcpMs": 20,
+      "readyMs": 14.299999952316284,
+      "domMs": 4.900000095367432,
+      "eventMs": 8,
+      "htmlBytes": 2793,
+      "jsBytes": 4629,
+      "wasmBytes": 146037
+    },
+    {
+      "screen": "data-table",
+      "engine": "shadcn",
+      "client": "react",
+      "renderMs": 0.0731082,
+      "fcpMs": 20,
+      "readyMs": 20.700000047683716,
+      "domMs": 1.9000000953674316,
+      "eventMs": 8,
+      "htmlBytes": 3167,
+      "jsBytes": 83600,
+      "wasmBytes": 0
+    },
+    {
+      "screen": "data-table",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "renderMs": 0.174675,
+      "fcpMs": 20,
+      "readyMs": 18.600000143051147,
+      "domMs": 2.299999952316284,
+      "eventMs": 8,
+      "htmlBytes": 3149,
+      "jsBytes": 44204,
+      "wasmBytes": 0
+    }
+  ],
+  "results": [
+    {
+      "screen": "dashboard",
+      "engine": "bloodshad",
+      "client": "core",
+      "path": "/dashboard/bloodshad",
+      "resources": {
+        "/bloodshad.js": 4629,
+        "/bloodshad-core.wasm": 31052
+      },
+      "htmlBytes": 1506,
+      "jsBytes": 4629,
+      "wasmBytes": 31052,
+      "renderMs": [
+        0.019625,
+        0.018016599999999997,
+        0.017933400000000002,
+        0.0178584,
+        0.0253832,
+        0.017825,
+        0.017708400000000003,
+        0.017775,
+        0.0178,
+        0.0179,
+        0.01775,
+        0.017775,
+        0.017958400000000003,
+        0.018325,
+        0.0180332,
+        0.017875,
+        0.022683400000000003,
+        0.0182584,
+        0.019975,
+        0.018641599999999998,
+        0.01825,
+        0.0181916,
+        0.0183418,
+        0.0183582,
+        0.018191799999999998,
+        0.018058400000000002,
+        0.0179332,
+        0.01805,
+        0.0179582,
+        0.0182918,
+        0.0180832,
+        0.0189,
+        0.0201166
+      ],
+      "visits": [
+        {
+          "fcpMs": 12,
+          "readyMs": 8.5,
+          "start": 47,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 47,
+            "duration": 0,
+            "processingStart": 47.09999990463257,
+            "processingEnd": 48.19999980926514,
+            "interactionId": 8659
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.599999904632568,
+          "start": 44.5,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.5,
+            "duration": 8,
+            "processingStart": 44.59999990463257,
+            "processingEnd": 45.69999980926514,
+            "interactionId": 7847
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.299999952316284,
+          "start": 44.40000009536743,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.40000009536743,
+            "duration": 8,
+            "processingStart": 44.5,
+            "processingEnd": 45.5,
+            "interactionId": 2431
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.200000047683716,
+          "start": 41.700000047683716,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.700000047683716,
+            "duration": 8,
+            "processingStart": 41.80000019073486,
+            "processingEnd": 42.700000047683716,
+            "interactionId": 9437
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.799999952316284,
+          "start": 45.09999990463257,
+          "trusted": true,
+          "domMs": 1.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 45.09999990463257,
+            "duration": 0,
+            "processingStart": 45.19999980926514,
+            "processingEnd": 46.299999952316284,
+            "interactionId": 7977
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.399999856948853,
+          "start": 45,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 45,
+            "duration": 8,
+            "processingStart": 45.09999990463257,
+            "processingEnd": 46,
+            "interactionId": 673
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.799999952316284,
+          "start": 45,
+          "trusted": true,
+          "domMs": 1.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 45,
+            "duration": 8,
+            "processingStart": 45.09999990463257,
+            "processingEnd": 46.200000047683716,
+            "interactionId": 7700
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.599999904632568,
+          "start": 24.899999856948853,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 24.899999856948853,
+            "duration": 8,
+            "processingStart": 24.899999856948853,
+            "processingEnd": 25.799999952316284,
+            "interactionId": 9257
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.600000143051147,
+          "start": 42.299999952316284,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.299999952316284,
+            "duration": 8,
+            "processingStart": 42.40000009536743,
+            "processingEnd": 43.40000009536743,
+            "interactionId": 9613
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 10.799999952316284,
+          "start": 56.200000047683716,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.200000047683716,
+            "duration": 8,
+            "processingStart": 56.299999952316284,
+            "processingEnd": 57.200000047683716,
+            "interactionId": 9422
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.799999952316284,
+          "start": 44.700000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.700000047683716,
+            "duration": 8,
+            "processingStart": 44.700000047683716,
+            "processingEnd": 45.700000047683716,
+            "interactionId": 6197
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.199999809265137,
+          "start": 47.09999990463257,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 47.09999990463257,
+            "duration": 8,
+            "processingStart": 47.19999980926514,
+            "processingEnd": 48.19999980926514,
+            "interactionId": 5723
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.699999809265137,
+          "start": 42.799999952316284,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.799999952316284,
+            "duration": 8,
+            "processingStart": 42.89999985694885,
+            "processingEnd": 43.89999985694885,
+            "interactionId": 7135
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.400000095367432,
+          "start": 24.40000009536743,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 24.40000009536743,
+            "duration": 8,
+            "processingStart": 24.5,
+            "processingEnd": 25.40000009536743,
+            "interactionId": 3711
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.399999856948853,
+          "start": 44.299999952316284,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.299999952316284,
+            "duration": 8,
+            "processingStart": 44.5,
+            "processingEnd": 45.5,
+            "interactionId": 613
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.600000143051147,
+          "start": 43.700000047683716,
+          "trusted": true,
+          "domMs": 1.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.700000047683716,
+            "duration": 8,
+            "processingStart": 43.700000047683716,
+            "processingEnd": 45,
+            "interactionId": 3204
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9.700000047683716,
+          "start": 42.700000047683716,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.700000047683716,
+            "duration": 8,
+            "processingStart": 42.799999952316284,
+            "processingEnd": 43.799999952316284,
+            "interactionId": 4596
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.400000095367432,
+          "start": 56.700000047683716,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.700000047683716,
+            "duration": 8,
+            "processingStart": 56.90000009536743,
+            "processingEnd": 57.90000009536743,
+            "interactionId": 9722
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.400000095367432,
+          "start": 42.700000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.700000047683716,
+            "duration": 8,
+            "processingStart": 42.80000019073486,
+            "processingEnd": 43.700000047683716,
+            "interactionId": 5209
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.600000143051147,
+          "start": 23.90000009536743,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 23.90000009536743,
+            "duration": 8,
+            "processingStart": 24,
+            "processingEnd": 25,
+            "interactionId": 6910
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9.599999904632568,
+          "start": 44,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 44,
+            "duration": 8,
+            "processingStart": 44.09999990463257,
+            "processingEnd": 45.09999990463257,
+            "interactionId": 8374
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.599999904632568,
+          "start": 57.39999985694885,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.39999985694885,
+            "duration": 16,
+            "processingStart": 57.5,
+            "processingEnd": 58.89999985694885,
+            "interactionId": 497
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 10.899999856948853,
+          "start": 52.89999985694885,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 52.89999985694885,
+            "duration": 8,
+            "processingStart": 52.89999985694885,
+            "processingEnd": 54,
+            "interactionId": 4105
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9.099999904632568,
+          "start": 57.39999985694885,
+          "trusted": true,
+          "domMs": 1.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.39999985694885,
+            "duration": 8,
+            "processingStart": 57.5,
+            "processingEnd": 58.59999990463257,
+            "interactionId": 5910
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 9.299999952316284,
+          "start": 59.5,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.5,
+            "duration": 8,
+            "processingStart": 59.5,
+            "processingEnd": 60.59999990463257,
+            "interactionId": 1547
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 8.5,
+          "start": 43.10000014305115,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.10000014305115,
+            "duration": 8,
+            "processingStart": 43.10000014305115,
+            "processingEnd": 44.10000014305115,
+            "interactionId": 595
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 11.200000047683716,
+          "start": 57.10000014305115,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.10000014305115,
+            "duration": 8,
+            "processingStart": 57.10000014305115,
+            "processingEnd": 58.10000014305115,
+            "interactionId": 4915
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.599999904632568,
+          "start": 43,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 43,
+            "duration": 8,
+            "processingStart": 43,
+            "processingEnd": 44,
+            "interactionId": 9913
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9,
+          "start": 57.799999952316284,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.799999952316284,
+            "duration": 8,
+            "processingStart": 57.89999985694885,
+            "processingEnd": 58.89999985694885,
+            "interactionId": 7557
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9.100000143051147,
+          "start": 43,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 43,
+            "duration": 8,
+            "processingStart": 43,
+            "processingEnd": 44,
+            "interactionId": 9347
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.5,
+          "start": 24.90000009536743,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 24.90000009536743,
+            "duration": 8,
+            "processingStart": 25,
+            "processingEnd": 26.100000143051147,
+            "interactionId": 4285
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 9.5,
+          "start": 42.89999985694885,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.89999985694885,
+            "duration": 8,
+            "processingStart": 43,
+            "processingEnd": 44,
+            "interactionId": 4111
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.700000047683716,
+          "start": 42.09999990463257,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.09999990463257,
+            "duration": 8,
+            "processingStart": 42.200000047683716,
+            "processingEnd": 43.200000047683716,
+            "interactionId": 322
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "dashboard",
+      "engine": "shadcn",
+      "client": "react",
+      "path": "/dashboard/shadcn",
+      "resources": {
+        "/dashboard/shadcn.js": 87517
+      },
+      "htmlBytes": 2764,
+      "jsBytes": 87517,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.0941168,
+        0.0850334,
+        0.08575,
+        0.08708339999999999,
+        0.0850084,
+        0.08409180000000001,
+        0.08341660000000001,
+        0.1154916,
+        0.0943584,
+        0.13540839999999998,
+        0.08516660000000001,
+        0.08420839999999999,
+        0.0843,
+        0.09105,
+        0.08414160000000001,
+        0.08941660000000001,
+        0.08555,
+        0.0839916,
+        0.083025,
+        0.110175,
+        0.1406,
+        0.08195,
+        0.0828082,
+        0.0820832,
+        0.0812082,
+        0.0837416,
+        0.083675,
+        0.083925,
+        0.0825416,
+        0.0838582,
+        0.0827,
+        0.14189179999999998,
+        0.0828668
+      ],
+      "visits": [
+        {
+          "fcpMs": 16,
+          "readyMs": 20.59999990463257,
+          "start": 53.299999952316284,
+          "trusted": true,
+          "domMs": 0.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 53.299999952316284,
+            "duration": 8,
+            "processingStart": 53.299999952316284,
+            "processingEnd": 54,
+            "interactionId": 589
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.200000047683716,
+          "start": 33.89999985694885,
+          "trusted": true,
+          "domMs": 0.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.89999985694885,
+            "duration": 16,
+            "processingStart": 34.09999990463257,
+            "processingEnd": 34.5,
+            "interactionId": 7865
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.5,
+          "start": 31.700000047683716,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.700000047683716,
+            "duration": 0,
+            "processingStart": 31.90000009536743,
+            "processingEnd": 32.299999952316284,
+            "interactionId": 7165
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.59999990463257,
+          "start": 31.899999856948853,
+          "trusted": true,
+          "domMs": 0.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.899999856948853,
+            "duration": 8,
+            "processingStart": 31.899999856948853,
+            "processingEnd": 32.5,
+            "interactionId": 8883
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.09999990463257,
+          "start": 33.5,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.5,
+            "duration": 0,
+            "processingStart": 33.59999990463257,
+            "processingEnd": 34.09999990463257,
+            "interactionId": 2913
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.59999990463257,
+          "start": 32.19999980926514,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.19999980926514,
+            "duration": 16,
+            "processingStart": 32.299999952316284,
+            "processingEnd": 32.89999985694885,
+            "interactionId": 2359
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.700000047683716,
+          "start": 57.700000047683716,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.700000047683716,
+            "duration": 8,
+            "processingStart": 57.799999952316284,
+            "processingEnd": 58.299999952316284,
+            "interactionId": 725
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.5,
+          "start": 32.700000047683716,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.700000047683716,
+            "duration": 0,
+            "processingStart": 32.700000047683716,
+            "processingEnd": 33.299999952316284,
+            "interactionId": 4131
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.700000047683716,
+          "start": 34.5,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.5,
+            "duration": 16,
+            "processingStart": 34.59999990463257,
+            "processingEnd": 35.200000047683716,
+            "interactionId": 5713
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 21.5,
+          "start": 39.89999985694885,
+          "trusted": true,
+          "domMs": 0.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 39.89999985694885,
+            "duration": 16,
+            "processingStart": 40.09999990463257,
+            "processingEnd": 40.69999980926514,
+            "interactionId": 4066
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.200000047683716,
+          "start": 33.700000047683716,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.700000047683716,
+            "duration": 16,
+            "processingStart": 33.80000019073486,
+            "processingEnd": 34.40000009536743,
+            "interactionId": 6319
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.5,
+          "start": 56.89999985694885,
+          "trusted": true,
+          "domMs": 0.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.89999985694885,
+            "duration": 8,
+            "processingStart": 57,
+            "processingEnd": 57.5,
+            "interactionId": 7598
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 25.299999952316284,
+          "start": 60.09999990463257,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.09999990463257,
+            "duration": 8,
+            "processingStart": 60.200000047683716,
+            "processingEnd": 60.799999952316284,
+            "interactionId": 677
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.5,
+          "start": 32.10000014305115,
+          "trusted": true,
+          "domMs": 0.6999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.10000014305115,
+            "duration": 0,
+            "processingStart": 32.200000047683716,
+            "processingEnd": 32.799999952316284,
+            "interactionId": 2865
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.5,
+          "start": 32.5,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.5,
+            "duration": 16,
+            "processingStart": 32.59999990463257,
+            "processingEnd": 33.200000047683716,
+            "interactionId": 3690
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 25,
+          "start": 54.59999990463257,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.59999990463257,
+            "duration": 16,
+            "processingStart": 54.799999952316284,
+            "processingEnd": 55.89999985694885,
+            "interactionId": 996
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19,
+          "start": 35.30000019073486,
+          "trusted": true,
+          "domMs": 0.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 35.30000019073486,
+            "duration": 16,
+            "processingStart": 35.40000009536743,
+            "processingEnd": 36.10000014305115,
+            "interactionId": 4267
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.09999990463257,
+          "start": 56,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 56,
+            "duration": 8,
+            "processingStart": 56.09999990463257,
+            "processingEnd": 56.59999990463257,
+            "interactionId": 1873
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 26.300000190734863,
+          "start": 53.5,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 53.5,
+            "duration": 8,
+            "processingStart": 53.60000014305115,
+            "processingEnd": 54.80000019073486,
+            "interactionId": 6269
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.5,
+          "start": 31.600000143051147,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.600000143051147,
+            "duration": 0,
+            "processingStart": 31.800000190734863,
+            "processingEnd": 32.30000019073486,
+            "interactionId": 8266
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.100000143051147,
+          "start": 58.299999952316284,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.299999952316284,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 59.10000014305115,
+            "interactionId": 3947
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.700000047683716,
+          "start": 65.59999990463257,
+          "trusted": true,
+          "domMs": 1,
+          "event": {
+            "name": "keydown",
+            "startTime": 65.59999990463257,
+            "duration": 16,
+            "processingStart": 65.70000004768372,
+            "processingEnd": 66.59999990463257,
+            "interactionId": 7811
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.700000047683716,
+          "start": 56.700000047683716,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.700000047683716,
+            "duration": 8,
+            "processingStart": 56.799999952316284,
+            "processingEnd": 57.299999952316284,
+            "interactionId": 3809
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.700000047683716,
+          "start": 31.90000009536743,
+          "trusted": true,
+          "domMs": 0.6999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.90000009536743,
+            "duration": 24,
+            "processingStart": 32,
+            "processingEnd": 32.59999990463257,
+            "interactionId": 9416
+          },
+          "eventMs": 24
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.59999990463257,
+          "start": 40.09999990463257,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 40.09999990463257,
+            "duration": 8,
+            "processingStart": 40.09999990463257,
+            "processingEnd": 40.799999952316284,
+            "interactionId": 2350
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 22.700000047683716,
+          "start": 58.30000019073486,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.30000019073486,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 58.90000009536743,
+            "interactionId": 7481
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.199999809265137,
+          "start": 33.5,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.5,
+            "duration": 16,
+            "processingStart": 33.59999990463257,
+            "processingEnd": 34.09999990463257,
+            "interactionId": 5378
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.299999952316284,
+          "start": 33.5,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.5,
+            "duration": 16,
+            "processingStart": 33.59999990463257,
+            "processingEnd": 34.200000047683716,
+            "interactionId": 9577
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.40000009536743,
+          "start": 73.60000014305115,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 73.60000014305115,
+            "duration": 16,
+            "processingStart": 73.70000004768372,
+            "processingEnd": 74.80000019073486,
+            "interactionId": 146
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.5,
+          "start": 34.299999952316284,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.299999952316284,
+            "duration": 16,
+            "processingStart": 34.39999985694885,
+            "processingEnd": 35,
+            "interactionId": 4070
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.40000009536743,
+          "start": 33.09999990463257,
+          "trusted": true,
+          "domMs": 0.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.09999990463257,
+            "duration": 16,
+            "processingStart": 33.200000047683716,
+            "processingEnd": 33.700000047683716,
+            "interactionId": 6027
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.5,
+          "start": 32.700000047683716,
+          "trusted": true,
+          "domMs": 0.7000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.700000047683716,
+            "duration": 0,
+            "processingStart": 32.700000047683716,
+            "processingEnd": 33.40000009536743,
+            "interactionId": 1063
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.700000047683716,
+          "start": 31.700000047683716,
+          "trusted": true,
+          "domMs": 0.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.700000047683716,
+            "duration": 0,
+            "processingStart": 31.700000047683716,
+            "processingEnd": 32.299999952316284,
+            "interactionId": 7412
+          },
+          "eventMs": 0
+        }
+      ]
+    },
+    {
+      "screen": "dashboard",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "path": "/dashboard/shadcn-vue",
+      "resources": {
+        "/dashboard/shadcn-vue.js": 68171
+      },
+      "htmlBytes": 2560,
+      "jsBytes": 68171,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.8548084,
+        0.7383084,
+        2.0923334,
+        0.482325,
+        0.4697584,
+        3.2519584,
+        0.584625,
+        0.8752834,
+        2.1055916,
+        0.5114584,
+        0.5263918000000001,
+        2.2219166,
+        1.783575,
+        0.5351916,
+        0.6684831999999999,
+        2.1079584,
+        0.465225,
+        1.26435,
+        3.0722084,
+        2.4097416000000003,
+        2.9770332,
+        10.4344084,
+        2.1178416,
+        0.6545082,
+        0.790125,
+        1.6585668,
+        2.8169332000000002,
+        0.9746,
+        1.3590583999999999,
+        2.6052166,
+        0.6372,
+        0.9767084,
+        0.5885416
+      ],
+      "visits": [
+        {
+          "fcpMs": 16,
+          "readyMs": 17.700000047683716,
+          "start": 34.799999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.799999952316284,
+            "duration": 16,
+            "processingStart": 35,
+            "processingEnd": 36.200000047683716,
+            "interactionId": 1586
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.200000047683716,
+          "start": 32.90000009536743,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.90000009536743,
+            "duration": 24,
+            "processingStart": 33.09999990463257,
+            "processingEnd": 34.200000047683716,
+            "interactionId": 657
+          },
+          "eventMs": 24
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.299999952316284,
+          "start": 33.10000014305115,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.10000014305115,
+            "duration": 0,
+            "processingStart": 33.299999952316284,
+            "processingEnd": 34.299999952316284,
+            "interactionId": 2634
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.399999856948853,
+          "start": 33.89999985694885,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.89999985694885,
+            "duration": 16,
+            "processingStart": 34,
+            "processingEnd": 35.200000047683716,
+            "interactionId": 5595
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.200000047683716,
+          "start": 35.700000047683716,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 35.700000047683716,
+            "duration": 16,
+            "processingStart": 35.799999952316284,
+            "processingEnd": 37,
+            "interactionId": 5204
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.40000009536743,
+          "start": 33,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 33,
+            "duration": 16,
+            "processingStart": 33.10000014305115,
+            "processingEnd": 34.10000014305115,
+            "interactionId": 6449
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.09999990463257,
+          "start": 34.200000047683716,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.200000047683716,
+            "duration": 16,
+            "processingStart": 34.200000047683716,
+            "processingEnd": 35.39999985694885,
+            "interactionId": 8747
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.600000143051147,
+          "start": 33.90000009536743,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.90000009536743,
+            "duration": 16,
+            "processingStart": 34,
+            "processingEnd": 35,
+            "interactionId": 2084
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.200000047683716,
+          "start": 33.39999985694885,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.39999985694885,
+            "duration": 16,
+            "processingStart": 33.5,
+            "processingEnd": 34.700000047683716,
+            "interactionId": 4543
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 23.09999990463257,
+          "start": 45.09999990463257,
+          "trusted": true,
+          "domMs": 2.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 45.09999990463257,
+            "duration": 16,
+            "processingStart": 45.299999952316284,
+            "processingEnd": 47.299999952316284,
+            "interactionId": 5351
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.5,
+          "start": 35.80000019073486,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 35.80000019073486,
+            "duration": 16,
+            "processingStart": 35.90000009536743,
+            "processingEnd": 37,
+            "interactionId": 9654
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.600000143051147,
+          "start": 36,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 36,
+            "duration": 16,
+            "processingStart": 36.10000014305115,
+            "processingEnd": 37.200000047683716,
+            "interactionId": 7976
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.200000047683716,
+          "start": 56,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 56,
+            "duration": 8,
+            "processingStart": 56.09999990463257,
+            "processingEnd": 57.200000047683716,
+            "interactionId": 2798
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.700000047683716,
+          "start": 34.5,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.5,
+            "duration": 16,
+            "processingStart": 34.59999990463257,
+            "processingEnd": 35.700000047683716,
+            "interactionId": 3791
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.5,
+          "start": 33.59999990463257,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.59999990463257,
+            "duration": 16,
+            "processingStart": 33.799999952316284,
+            "processingEnd": 34.799999952316284,
+            "interactionId": 4229
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 21.700000047683716,
+          "start": 58.200000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.200000047683716,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 59.5,
+            "interactionId": 2366
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.799999952316284,
+          "start": 58.200000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.200000047683716,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 59.59999990463257,
+            "interactionId": 7941
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.700000047683716,
+          "start": 34,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 34,
+            "duration": 16,
+            "processingStart": 34.200000047683716,
+            "processingEnd": 35.200000047683716,
+            "interactionId": 3930
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 29.299999952316284,
+          "start": 57,
+          "trusted": true,
+          "domMs": 2.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 57,
+            "duration": 8,
+            "processingStart": 57.09999990463257,
+            "processingEnd": 59.59999990463257,
+            "interactionId": 5115
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 33.69999980926514,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.69999980926514,
+            "duration": 16,
+            "processingStart": 33.89999985694885,
+            "processingEnd": 35.09999990463257,
+            "interactionId": 8845
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.90000009536743,
+          "start": 57.90000009536743,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.90000009536743,
+            "duration": 8,
+            "processingStart": 58,
+            "processingEnd": 59.10000014305115,
+            "interactionId": 1322
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 24,
+          "readyMs": 30.5,
+          "start": 60.40000009536743,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.40000009536743,
+            "duration": 8,
+            "processingStart": 60.60000014305115,
+            "processingEnd": 63,
+            "interactionId": 7074
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20,
+          "start": 44,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 44,
+            "duration": 16,
+            "processingStart": 44.200000047683716,
+            "processingEnd": 45.299999952316284,
+            "interactionId": 6570
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.09999990463257,
+          "start": 34.799999952316284,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.799999952316284,
+            "duration": 16,
+            "processingStart": 34.90000009536743,
+            "processingEnd": 36,
+            "interactionId": 8367
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 35,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 35,
+            "duration": 16,
+            "processingStart": 35.10000014305115,
+            "processingEnd": 36.200000047683716,
+            "interactionId": 3161
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 35.40000009536743,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 35.40000009536743,
+            "duration": 16,
+            "processingStart": 35.59999990463257,
+            "processingEnd": 36.59999990463257,
+            "interactionId": 4816
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.90000009536743,
+          "start": 49.90000009536743,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 49.90000009536743,
+            "duration": 8,
+            "processingStart": 50,
+            "processingEnd": 51.30000019073486,
+            "interactionId": 8996
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.600000143051147,
+          "start": 33.700000047683716,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.700000047683716,
+            "duration": 16,
+            "processingStart": 33.700000047683716,
+            "processingEnd": 34.799999952316284,
+            "interactionId": 6023
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 24.799999952316284,
+          "start": 44.59999990463257,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.59999990463257,
+            "duration": 16,
+            "processingStart": 44.799999952316284,
+            "processingEnd": 46,
+            "interactionId": 8942
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18,
+          "start": 34.200000047683716,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.200000047683716,
+            "duration": 16,
+            "processingStart": 34.299999952316284,
+            "processingEnd": 35.40000009536743,
+            "interactionId": 3948
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.200000047683716,
+          "start": 57.5,
+          "trusted": true,
+          "domMs": 1,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.5,
+            "duration": 8,
+            "processingStart": 57.5,
+            "processingEnd": 58.700000047683716,
+            "interactionId": 7243
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 32,
+          "readyMs": 41.09999990463257,
+          "start": 58.89999985694885,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.89999985694885,
+            "duration": 8,
+            "processingStart": 59,
+            "processingEnd": 60,
+            "interactionId": 7128
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.200000047683716,
+          "start": 32.60000014305115,
+          "trusted": true,
+          "domMs": 0.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.60000014305115,
+            "duration": 8,
+            "processingStart": 32.60000014305115,
+            "processingEnd": 33.700000047683716,
+            "interactionId": 8972
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "authentication",
+      "engine": "bloodshad",
+      "client": "core",
+      "path": "/authentication/bloodshad",
+      "resources": {
+        "/bloodshad.js": 4629,
+        "/bloodshad-core.wasm": 31052
+      },
+      "htmlBytes": 1307,
+      "jsBytes": 4629,
+      "wasmBytes": 31052,
+      "renderMs": [
+        0.0049418000000000005,
+        0.0190666,
+        0.005358399999999999,
+        0.0051918,
+        0.0051082,
+        0.0051,
+        0.007375,
+        0.011158399999999999,
+        0.0050166,
+        0.0049416,
+        0.0153166,
+        0.0061832,
+        0.006025,
+        0.0060416,
+        0.0281,
+        0.00495,
+        0.004775,
+        0.0047166000000000005,
+        0.0047666,
+        0.0047334,
+        0.0047334,
+        0.004691600000000001,
+        0.0047,
+        0.0047,
+        0.0048,
+        0.0047082,
+        0.0047,
+        0.004675,
+        0.0046668000000000005,
+        0.004691600000000001,
+        0.004675,
+        0.0046834,
+        0.0046834
+      ],
+      "visits": [
+        {
+          "fcpMs": 12,
+          "readyMs": 8.199999809265137,
+          "start": 45.39999985694885,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 45.39999985694885,
+            "duration": 8,
+            "processingStart": 45.59999990463257,
+            "processingEnd": 46.5,
+            "interactionId": 9800
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 42.89999985694885,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.89999985694885,
+            "duration": 8,
+            "processingStart": 43,
+            "processingEnd": 43.89999985694885,
+            "interactionId": 672
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.800000190734863,
+          "start": 41.30000019073486,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.30000019073486,
+            "duration": 8,
+            "processingStart": 41.40000009536743,
+            "processingEnd": 42.200000047683716,
+            "interactionId": 9149
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 10.899999856948853,
+          "start": 26.399999856948853,
+          "trusted": true,
+          "domMs": 1.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 26.399999856948853,
+            "duration": 8,
+            "processingStart": 26.5,
+            "processingEnd": 27.59999990463257,
+            "interactionId": 2268
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 45.5,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 45.5,
+            "duration": 8,
+            "processingStart": 45.59999990463257,
+            "processingEnd": 46.40000009536743,
+            "interactionId": 7202
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 22.59999990463257,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 22.59999990463257,
+            "duration": 8,
+            "processingStart": 22.59999990463257,
+            "processingEnd": 23.5,
+            "interactionId": 9020
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 22.90000009536743,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 22.90000009536743,
+            "duration": 8,
+            "processingStart": 23,
+            "processingEnd": 23.799999952316284,
+            "interactionId": 8230
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 43.90000009536743,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.90000009536743,
+            "duration": 8,
+            "processingStart": 44,
+            "processingEnd": 44.799999952316284,
+            "interactionId": 3844
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.800000190734863,
+          "start": 42.30000019073486,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.30000019073486,
+            "duration": 8,
+            "processingStart": 42.40000009536743,
+            "processingEnd": 43.30000019073486,
+            "interactionId": 4420
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 10.299999952316284,
+          "start": 32,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 32,
+            "duration": 0,
+            "processingStart": 32.09999990463257,
+            "processingEnd": 33.39999985694885,
+            "interactionId": 6678
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.800000190734863,
+          "start": 44.60000014305115,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.60000014305115,
+            "duration": 8,
+            "processingStart": 44.700000047683716,
+            "processingEnd": 45.5,
+            "interactionId": 5572
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 41.90000009536743,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.90000009536743,
+            "duration": 8,
+            "processingStart": 41.90000009536743,
+            "processingEnd": 42.90000009536743,
+            "interactionId": 5200
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.100000143051147,
+          "start": 44.10000014305115,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.10000014305115,
+            "duration": 8,
+            "processingStart": 44.10000014305115,
+            "processingEnd": 45,
+            "interactionId": 2727
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 9.200000047683716,
+          "start": 55.60000014305115,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 55.60000014305115,
+            "duration": 8,
+            "processingStart": 55.700000047683716,
+            "processingEnd": 56.60000014305115,
+            "interactionId": 8257
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.100000143051147,
+          "start": 41.90000009536743,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.90000009536743,
+            "duration": 8,
+            "processingStart": 42,
+            "processingEnd": 42.90000009536743,
+            "interactionId": 6843
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.900000095367432,
+          "start": 44.5,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.5,
+            "duration": 8,
+            "processingStart": 44.700000047683716,
+            "processingEnd": 45.5,
+            "interactionId": 6205
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.400000095367432,
+          "start": 44.299999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.299999952316284,
+            "duration": 8,
+            "processingStart": 44.40000009536743,
+            "processingEnd": 45.200000047683716,
+            "interactionId": 8694
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8,
+          "start": 42.799999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.799999952316284,
+            "duration": 8,
+            "processingStart": 42.90000009536743,
+            "processingEnd": 43.700000047683716,
+            "interactionId": 4984
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.599999904632568,
+          "start": 42,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 42,
+            "duration": 8,
+            "processingStart": 42.09999990463257,
+            "processingEnd": 42.90000009536743,
+            "interactionId": 6947
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 9,
+          "start": 25.700000047683716,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 25.700000047683716,
+            "duration": 8,
+            "processingStart": 25.799999952316284,
+            "processingEnd": 26.799999952316284,
+            "interactionId": 6098
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 9.099999904632568,
+          "start": 57.19999980926514,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.19999980926514,
+            "duration": 8,
+            "processingStart": 57.299999952316284,
+            "processingEnd": 58.19999980926514,
+            "interactionId": 7381
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.599999904632568,
+          "start": 24.59999990463257,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 24.59999990463257,
+            "duration": 8,
+            "processingStart": 24.699999809265137,
+            "processingEnd": 25.5,
+            "interactionId": 3163
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 9.700000047683716,
+          "start": 56.40000009536743,
+          "trusted": true,
+          "domMs": 1.5999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.40000009536743,
+            "duration": 0,
+            "processingStart": 56.5,
+            "processingEnd": 57.60000014305115,
+            "interactionId": 5953
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.8999998569488525,
+          "start": 41.09999990463257,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.09999990463257,
+            "duration": 8,
+            "processingStart": 41.200000047683716,
+            "processingEnd": 42.09999990463257,
+            "interactionId": 9313
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.900000095367432,
+          "start": 44.40000009536743,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.40000009536743,
+            "duration": 8,
+            "processingStart": 44.5,
+            "processingEnd": 45.40000009536743,
+            "interactionId": 8179
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.5,
+          "start": 43.09999990463257,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.09999990463257,
+            "duration": 8,
+            "processingStart": 43.200000047683716,
+            "processingEnd": 44.09999990463257,
+            "interactionId": 8173
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.900000095367432,
+          "start": 23.200000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 23.200000047683716,
+            "duration": 8,
+            "processingStart": 23.299999952316284,
+            "processingEnd": 24.200000047683716,
+            "interactionId": 5735
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.799999952316284,
+          "start": 43.700000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.700000047683716,
+            "duration": 8,
+            "processingStart": 43.799999952316284,
+            "processingEnd": 44.700000047683716,
+            "interactionId": 3601
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8.299999952316284,
+          "start": 43,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 43,
+            "duration": 8,
+            "processingStart": 43.09999990463257,
+            "processingEnd": 44,
+            "interactionId": 7076
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8,
+          "start": 41.40000009536743,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 41.40000009536743,
+            "duration": 8,
+            "processingStart": 41.40000009536743,
+            "processingEnd": 42.5,
+            "interactionId": 5008
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 9.5,
+          "start": 45.09999990463257,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 45.09999990463257,
+            "duration": 8,
+            "processingStart": 45.200000047683716,
+            "processingEnd": 46.09999990463257,
+            "interactionId": 6827
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 8,
+          "start": 46.59999990463257,
+          "trusted": true,
+          "domMs": 1.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 46.59999990463257,
+            "duration": 0,
+            "processingStart": 46.799999952316284,
+            "processingEnd": 47.799999952316284,
+            "interactionId": 521
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 7.8999998569488525,
+          "start": 39.59999990463257,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 39.59999990463257,
+            "duration": 8,
+            "processingStart": 39.799999952316284,
+            "processingEnd": 40.59999990463257,
+            "interactionId": 9239
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "authentication",
+      "engine": "shadcn",
+      "client": "react",
+      "path": "/authentication/shadcn",
+      "resources": {
+        "/authentication/shadcn.js": 83016
+      },
+      "htmlBytes": 1839,
+      "jsBytes": 83016,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.07366660000000001,
+        0.07543319999999999,
+        0.0243,
+        0.021558400000000002,
+        0.021483400000000003,
+        0.021408200000000002,
+        0.021,
+        0.0553084,
+        0.028833400000000002,
+        0.049941599999999996,
+        0.0834084,
+        0.03495,
+        0.026683400000000003,
+        0.0309,
+        0.028941599999999998,
+        0.0265,
+        0.02645,
+        0.0263832,
+        0.0265,
+        0.0266582,
+        0.0264332,
+        0.026516599999999998,
+        0.0264834,
+        0.026441799999999998,
+        0.0266,
+        0.03215,
+        0.0281918,
+        0.0280834,
+        0.1882416,
+        0.015283399999999999,
+        0.0147,
+        0.0147418,
+        0.014475
+      ],
+      "visits": [
+        {
+          "fcpMs": 16,
+          "readyMs": 21.5,
+          "start": 64,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 64,
+            "duration": 0,
+            "processingStart": 64.20000004768372,
+            "processingEnd": 64.40000009536743,
+            "interactionId": 9663
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.399999856948853,
+          "start": 46,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 46,
+            "duration": 8,
+            "processingStart": 46,
+            "processingEnd": 46.200000047683716,
+            "interactionId": 375
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.900000095367432,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.200000047683716,
+            "interactionId": 1667
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 32,
+          "readyMs": 40.39999985694885,
+          "start": 73.59999990463257,
+          "trusted": true,
+          "domMs": 3.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 73.59999990463257,
+            "duration": 16,
+            "processingStart": 73.79999995231628,
+            "processingEnd": 74.20000004768372,
+            "interactionId": 2136
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.700000047683716,
+          "start": 28.09999990463257,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.09999990463257,
+            "duration": 8,
+            "processingStart": 28.200000047683716,
+            "processingEnd": 28.299999952316284,
+            "interactionId": 9690
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.400000095367432,
+          "start": 27,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27,
+            "duration": 8,
+            "processingStart": 27,
+            "processingEnd": 27.200000047683716,
+            "interactionId": 9436
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.199999809265137,
+          "start": 29.5,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.5,
+            "duration": 0,
+            "processingStart": 29.59999990463257,
+            "processingEnd": 29.699999809265137,
+            "interactionId": 152
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.600000143051147,
+          "start": 28.200000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.200000047683716,
+            "duration": 8,
+            "processingStart": 28.300000190734863,
+            "processingEnd": 28.5,
+            "interactionId": 7154
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.600000143051147,
+          "start": 29.5,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.5,
+            "duration": 0,
+            "processingStart": 29.600000143051147,
+            "processingEnd": 29.700000047683716,
+            "interactionId": 6158
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 26.799999952316284,
+          "start": 54.39999985694885,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.39999985694885,
+            "duration": 8,
+            "processingStart": 54.59999990463257,
+            "processingEnd": 54.799999952316284,
+            "interactionId": 5738
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.599999904632568,
+          "start": 27.90000009536743,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.90000009536743,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.200000047683716,
+            "interactionId": 8679
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.899999856948853,
+          "start": 27.5,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.5,
+            "duration": 8,
+            "processingStart": 27.59999990463257,
+            "processingEnd": 27.699999809265137,
+            "interactionId": 1601
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.799999952316284,
+          "start": 28.399999856948853,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.399999856948853,
+            "duration": 0,
+            "processingStart": 28.5,
+            "processingEnd": 28.59999990463257,
+            "interactionId": 3135
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.799999952316284,
+          "start": 27.899999856948853,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.899999856948853,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.09999990463257,
+            "interactionId": 6182
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.5,
+          "start": 27.200000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.200000047683716,
+            "duration": 8,
+            "processingStart": 27.300000190734863,
+            "processingEnd": 27.40000009536743,
+            "interactionId": 3965
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.5,
+          "start": 44,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 44,
+            "duration": 8,
+            "processingStart": 44.10000014305115,
+            "processingEnd": 44.200000047683716,
+            "interactionId": 2532
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.799999952316284,
+          "start": 27.600000143051147,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.600000143051147,
+            "duration": 8,
+            "processingStart": 27.700000047683716,
+            "processingEnd": 27.799999952316284,
+            "interactionId": 7170
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 17.200000047683716,
+          "start": 32.799999952316284,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 32.799999952316284,
+            "duration": 16,
+            "processingStart": 32.89999985694885,
+            "processingEnd": 33,
+            "interactionId": 2715
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15,
+          "start": 28.199999809265137,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.199999809265137,
+            "duration": 0,
+            "processingStart": 28.199999809265137,
+            "processingEnd": 28.399999856948853,
+            "interactionId": 4705
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.599999904632568,
+          "start": 27.899999856948853,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.899999856948853,
+            "duration": 8,
+            "processingStart": 27.899999856948853,
+            "processingEnd": 28.09999990463257,
+            "interactionId": 5214
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 16.799999952316284,
+          "start": 56.299999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.299999952316284,
+            "duration": 8,
+            "processingStart": 56.5,
+            "processingEnd": 56.5,
+            "interactionId": 5325
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.800000190734863,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 8,
+            "processingStart": 28.100000143051147,
+            "processingEnd": 28.100000143051147,
+            "interactionId": 4167
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 16.5,
+          "start": 33,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 33,
+            "duration": 16,
+            "processingStart": 33.200000047683716,
+            "processingEnd": 33.299999952316284,
+            "interactionId": 4838
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.199999809265137,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 8,
+            "processingStart": 28.09999990463257,
+            "processingEnd": 28.199999809265137,
+            "interactionId": 1778
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.100000143051147,
+          "start": 28.800000190734863,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.800000190734863,
+            "duration": 0,
+            "processingStart": 28.90000009536743,
+            "processingEnd": 29.100000143051147,
+            "interactionId": 1503
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.5,
+          "start": 29,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 29,
+            "duration": 0,
+            "processingStart": 29.09999990463257,
+            "processingEnd": 29.199999809265137,
+            "interactionId": 8151
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 16.700000047683716,
+          "start": 54.09999990463257,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.09999990463257,
+            "duration": 8,
+            "processingStart": 54.200000047683716,
+            "processingEnd": 54.299999952316284,
+            "interactionId": 7335
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15,
+          "start": 28.199999809265137,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.199999809265137,
+            "duration": 8,
+            "processingStart": 28.199999809265137,
+            "processingEnd": 28.399999856948853,
+            "interactionId": 7815
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.100000143051147,
+          "start": 28.700000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.700000047683716,
+            "duration": 8,
+            "processingStart": 28.799999952316284,
+            "processingEnd": 28.90000009536743,
+            "interactionId": 7960
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15,
+          "start": 29.399999856948853,
+          "trusted": true,
+          "domMs": 1.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.399999856948853,
+            "duration": 8,
+            "processingStart": 29.5,
+            "processingEnd": 29.59999990463257,
+            "interactionId": 6396
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 15.099999904632568,
+          "start": 30.799999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 30.799999952316284,
+            "duration": 0,
+            "processingStart": 30.899999856948853,
+            "processingEnd": 31.09999990463257,
+            "interactionId": 4517
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.799999952316284,
+          "start": 43.59999990463257,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.59999990463257,
+            "duration": 8,
+            "processingStart": 43.799999952316284,
+            "processingEnd": 43.89999985694885,
+            "interactionId": 7406
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.900000095367432,
+          "start": 27.90000009536743,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.90000009536743,
+            "duration": 8,
+            "processingStart": 27.90000009536743,
+            "processingEnd": 28,
+            "interactionId": 866
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "authentication",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "path": "/authentication/shadcn-vue",
+      "resources": {
+        "/authentication/shadcn-vue.js": 43554
+      },
+      "htmlBytes": 1836,
+      "jsBytes": 43554,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.0327584,
+        0.03275,
+        0.0322082,
+        0.151375,
+        0.54405,
+        0.044308400000000005,
+        0.0305918,
+        0.0300084,
+        0.030741599999999997,
+        0.0311332,
+        0.049375,
+        0.044075,
+        0.0282916,
+        0.029116799999999998,
+        0.027741599999999998,
+        0.0281666,
+        0.0277834,
+        0.027491599999999998,
+        0.0279084,
+        0.0284,
+        0.0275666,
+        0.027466599999999997,
+        0.0302916,
+        0.1556334,
+        0.043275,
+        0.0415084,
+        0.0410584,
+        0.0414832,
+        0.0473834,
+        0.0409666,
+        0.041158400000000005,
+        0.041383199999999995,
+        0.0738334
+      ],
+      "visits": [
+        {
+          "fcpMs": 12,
+          "readyMs": 12.5,
+          "start": 28.799999952316284,
+          "trusted": true,
+          "domMs": 1.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.799999952316284,
+            "duration": 8,
+            "processingStart": 28.90000009536743,
+            "processingEnd": 29,
+            "interactionId": 6783
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.299999952316284,
+          "start": 27.600000143051147,
+          "trusted": true,
+          "domMs": 1.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.600000143051147,
+            "duration": 0,
+            "processingStart": 27.600000143051147,
+            "processingEnd": 27.700000047683716,
+            "interactionId": 5706
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.100000143051147,
+          "start": 27.200000047683716,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.200000047683716,
+            "duration": 8,
+            "processingStart": 27.300000190734863,
+            "processingEnd": 27.40000009536743,
+            "interactionId": 4667
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.5,
+          "start": 47,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 47,
+            "duration": 8,
+            "processingStart": 47,
+            "processingEnd": 47.10000014305115,
+            "interactionId": 2777
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.5,
+          "start": 49.10000014305115,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 49.10000014305115,
+            "duration": 0,
+            "processingStart": 49.200000047683716,
+            "processingEnd": 49.40000009536743,
+            "interactionId": 9954
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.200000047683716,
+          "start": 44.30000019073486,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.30000019073486,
+            "duration": 8,
+            "processingStart": 44.40000009536743,
+            "processingEnd": 44.5,
+            "interactionId": 369
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.700000047683716,
+          "start": 57.700000047683716,
+          "trusted": true,
+          "domMs": 1.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.700000047683716,
+            "duration": 8,
+            "processingStart": 57.799999952316284,
+            "processingEnd": 57.90000009536743,
+            "interactionId": 3269
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.5,
+          "start": 28.200000047683716,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.200000047683716,
+            "duration": 8,
+            "processingStart": 28.200000047683716,
+            "processingEnd": 28.299999952316284,
+            "interactionId": 8373
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 29,
+          "start": 67.59999990463257,
+          "trusted": true,
+          "domMs": 2.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 67.59999990463257,
+            "duration": 24,
+            "processingStart": 67.70000004768372,
+            "processingEnd": 67.89999985694885,
+            "interactionId": 4694
+          },
+          "eventMs": 24
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.700000047683716,
+          "start": 69.39999985694885,
+          "trusted": true,
+          "domMs": 3.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 69.39999985694885,
+            "duration": 16,
+            "processingStart": 69.70000004768372,
+            "processingEnd": 70.89999985694885,
+            "interactionId": 3652
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.600000143051147,
+          "start": 27.90000009536743,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.90000009536743,
+            "duration": 8,
+            "processingStart": 27.90000009536743,
+            "processingEnd": 28.100000143051147,
+            "interactionId": 2427
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.299999952316284,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.200000047683716,
+            "interactionId": 376
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12,
+          "start": 27.300000190734863,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.300000190734863,
+            "duration": 8,
+            "processingStart": 27.40000009536743,
+            "processingEnd": 27.5,
+            "interactionId": 8043
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.5,
+          "start": 27.90000009536743,
+          "trusted": true,
+          "domMs": 1.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.90000009536743,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.09999990463257,
+            "interactionId": 3921
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.900000095367432,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 8,
+            "processingStart": 28.100000143051147,
+            "processingEnd": 28.200000047683716,
+            "interactionId": 4917
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.099999904632568,
+          "start": 27.899999856948853,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.899999856948853,
+            "duration": 8,
+            "processingStart": 28,
+            "processingEnd": 28.09999990463257,
+            "interactionId": 5284
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.5,
+          "start": 28.5,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.5,
+            "duration": 8,
+            "processingStart": 28.5,
+            "processingEnd": 28.700000047683716,
+            "interactionId": 6951
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.400000095367432,
+          "start": 27.700000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.700000047683716,
+            "duration": 8,
+            "processingStart": 27.800000190734863,
+            "processingEnd": 27.90000009536743,
+            "interactionId": 1913
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.100000143051147,
+          "start": 26.700000047683716,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 26.700000047683716,
+            "duration": 8,
+            "processingStart": 26.800000190734863,
+            "processingEnd": 26.800000190734863,
+            "interactionId": 1480
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.299999952316284,
+          "start": 28.200000047683716,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 28.200000047683716,
+            "duration": 8,
+            "processingStart": 28.200000047683716,
+            "processingEnd": 28.40000009536743,
+            "interactionId": 123
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 14.400000095367432,
+          "start": 55,
+          "trusted": true,
+          "domMs": 1.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 55,
+            "duration": 8,
+            "processingStart": 55.10000014305115,
+            "processingEnd": 55.200000047683716,
+            "interactionId": 2782
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.900000095367432,
+          "start": 30,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 30,
+            "duration": 8,
+            "processingStart": 30,
+            "processingEnd": 30.200000047683716,
+            "interactionId": 4800
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.700000047683716,
+          "start": 31.90000009536743,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 31.90000009536743,
+            "duration": 16,
+            "processingStart": 32,
+            "processingEnd": 32.200000047683716,
+            "interactionId": 3922
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.699999809265137,
+          "start": 29.299999952316284,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.299999952316284,
+            "duration": 8,
+            "processingStart": 29.5,
+            "processingEnd": 29.5,
+            "interactionId": 4784
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.200000047683716,
+          "start": 27.5,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.5,
+            "duration": 8,
+            "processingStart": 27.600000143051147,
+            "processingEnd": 27.600000143051147,
+            "interactionId": 490
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.900000095367432,
+          "start": 29.100000143051147,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.100000143051147,
+            "duration": 8,
+            "processingStart": 29.200000047683716,
+            "processingEnd": 29.299999952316284,
+            "interactionId": 6875
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.700000047683716,
+          "start": 30.600000143051147,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 30.600000143051147,
+            "duration": 16,
+            "processingStart": 30.700000047683716,
+            "processingEnd": 30.90000009536743,
+            "interactionId": 2022
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.200000047683716,
+          "start": 27.299999952316284,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.299999952316284,
+            "duration": 8,
+            "processingStart": 27.399999856948853,
+            "processingEnd": 27.399999856948853,
+            "interactionId": 9150
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.900000095367432,
+          "start": 29.40000009536743,
+          "trusted": true,
+          "domMs": 1.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 29.40000009536743,
+            "duration": 16,
+            "processingStart": 29.600000143051147,
+            "processingEnd": 29.700000047683716,
+            "interactionId": 5076
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 13,
+          "start": 28,
+          "trusted": true,
+          "domMs": 1.2999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 28,
+            "duration": 0,
+            "processingStart": 28.100000143051147,
+            "processingEnd": 28.299999952316284,
+            "interactionId": 9214
+          },
+          "eventMs": 0
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.100000143051147,
+          "start": 27,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27,
+            "duration": 8,
+            "processingStart": 27.100000143051147,
+            "processingEnd": 27.200000047683716,
+            "interactionId": 2262
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.200000047683716,
+          "start": 27.100000143051147,
+          "trusted": true,
+          "domMs": 1.2000000476837158,
+          "event": {
+            "name": "keydown",
+            "startTime": 27.100000143051147,
+            "duration": 8,
+            "processingStart": 27.200000047683716,
+            "processingEnd": 27.200000047683716,
+            "interactionId": 267
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 12,
+          "readyMs": 12.299999952316284,
+          "start": 26.799999952316284,
+          "trusted": true,
+          "domMs": 1.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 26.799999952316284,
+            "duration": 8,
+            "processingStart": 26.799999952316284,
+            "processingEnd": 27,
+            "interactionId": 9807
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "data-table",
+      "engine": "bloodshad",
+      "client": "full",
+      "path": "/data-table/bloodshad",
+      "resources": {
+        "/bloodshad.js": 4629,
+        "/bloodshad-full.wasm": 146037
+      },
+      "htmlBytes": 2793,
+      "jsBytes": 4629,
+      "wasmBytes": 146037,
+      "renderMs": [
+        0.1161334,
+        0.047425,
+        0.047391800000000005,
+        0.0472166,
+        0.0497084,
+        0.04725,
+        0.0471334,
+        0.063475,
+        0.0420916,
+        0.09858339999999999,
+        0.045775,
+        0.04065,
+        0.0399,
+        0.0401,
+        0.040075,
+        0.0761,
+        0.0403334,
+        0.052733199999999994,
+        0.04935,
+        0.047325,
+        0.0474,
+        0.047325,
+        0.047325,
+        0.047566800000000006,
+        0.04755,
+        0.048616599999999996,
+        0.047208400000000005,
+        0.048725,
+        0.0466,
+        0.046825,
+        0.0467166,
+        0.0467,
+        0.0467416
+      ],
+      "visits": [
+        {
+          "fcpMs": 20,
+          "readyMs": 14.400000095367432,
+          "start": 62.700000047683716,
+          "trusted": true,
+          "domMs": 5.6000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 62.700000047683716,
+            "duration": 8,
+            "processingStart": 62.90000009536743,
+            "processingEnd": 65.60000014305115,
+            "interactionId": 2826
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14,
+          "start": 61.799999952316284,
+          "trusted": true,
+          "domMs": 4.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.799999952316284,
+            "duration": 8,
+            "processingStart": 61.89999985694885,
+            "processingEnd": 63.89999985694885,
+            "interactionId": 4505
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.900000095367432,
+          "start": 59.40000009536743,
+          "trusted": true,
+          "domMs": 4.699999809265137,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.40000009536743,
+            "duration": 8,
+            "processingStart": 59.59999990463257,
+            "processingEnd": 61.5,
+            "interactionId": 8872
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.599999904632568,
+          "start": 44.59999990463257,
+          "trusted": true,
+          "domMs": 4.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 44.59999990463257,
+            "duration": 8,
+            "processingStart": 44.59999990463257,
+            "processingEnd": 46.5,
+            "interactionId": 1421
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.5,
+          "start": 58,
+          "trusted": true,
+          "domMs": 4.700000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 58,
+            "duration": 8,
+            "processingStart": 58.10000014305115,
+            "processingEnd": 60.10000014305115,
+            "interactionId": 4439
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 13.5,
+          "start": 59.90000009536743,
+          "trusted": true,
+          "domMs": 4.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.90000009536743,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 62,
+            "interactionId": 8830
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 15.300000190734863,
+          "start": 57,
+          "trusted": true,
+          "domMs": 4.800000190734863,
+          "event": {
+            "name": "keydown",
+            "startTime": 57,
+            "duration": 8,
+            "processingStart": 57.200000047683716,
+            "processingEnd": 59.200000047683716,
+            "interactionId": 2217
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14,
+          "start": 60.299999952316284,
+          "trusted": true,
+          "domMs": 4.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.299999952316284,
+            "duration": 8,
+            "processingStart": 60.40000009536743,
+            "processingEnd": 62.5,
+            "interactionId": 2928
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 36,
+          "readyMs": 29.399999856948853,
+          "start": 74.70000004768372,
+          "trusted": true,
+          "domMs": 5.099999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 74.70000004768372,
+            "duration": 8,
+            "processingStart": 74.79999995231628,
+            "processingEnd": 76.79999995231628,
+            "interactionId": 3496
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 22.799999952316284,
+          "start": 65.59999990463257,
+          "trusted": true,
+          "domMs": 6.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 65.59999990463257,
+            "duration": 16,
+            "processingStart": 65.59999990463257,
+            "processingEnd": 68.29999995231628,
+            "interactionId": 9404
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.800000190734863,
+          "start": 58.30000019073486,
+          "trusted": true,
+          "domMs": 5.099999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.30000019073486,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 60.5,
+            "interactionId": 2294
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 17.700000047683716,
+          "start": 60,
+          "trusted": true,
+          "domMs": 4.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 60,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 62,
+            "interactionId": 5717
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 32,
+          "readyMs": 26.299999952316284,
+          "start": 72.59999990463257,
+          "trusted": true,
+          "domMs": 5.900000095367432,
+          "event": {
+            "name": "keydown",
+            "startTime": 72.59999990463257,
+            "duration": 16,
+            "processingStart": 72.69999980926514,
+            "processingEnd": 75.09999990463257,
+            "interactionId": 6987
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.399999856948853,
+          "start": 58.299999952316284,
+          "trusted": true,
+          "domMs": 4.900000095367432,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.299999952316284,
+            "duration": 8,
+            "processingStart": 58.5,
+            "processingEnd": 60.5,
+            "interactionId": 7018
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 15.5,
+          "start": 58.89999985694885,
+          "trusted": true,
+          "domMs": 4.700000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.89999985694885,
+            "duration": 8,
+            "processingStart": 59,
+            "processingEnd": 61.09999990463257,
+            "interactionId": 9954
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 13.400000095367432,
+          "start": 61.30000019073486,
+          "trusted": true,
+          "domMs": 5.099999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.30000019073486,
+            "duration": 8,
+            "processingStart": 61.5,
+            "processingEnd": 63.60000014305115,
+            "interactionId": 959
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.600000143051147,
+          "start": 61.5,
+          "trusted": true,
+          "domMs": 4.900000095367432,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.5,
+            "duration": 8,
+            "processingStart": 61.60000014305115,
+            "processingEnd": 63.60000014305115,
+            "interactionId": 8831
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14,
+          "start": 43.30000019073486,
+          "trusted": true,
+          "domMs": 4.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 43.30000019073486,
+            "duration": 8,
+            "processingStart": 43.30000019073486,
+            "processingEnd": 45.200000047683716,
+            "interactionId": 902
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.299999952316284,
+          "start": 59.700000047683716,
+          "trusted": true,
+          "domMs": 5.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.700000047683716,
+            "duration": 8,
+            "processingStart": 59.799999952316284,
+            "processingEnd": 61.90000009536743,
+            "interactionId": 203
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.400000095367432,
+          "start": 60.30000019073486,
+          "trusted": true,
+          "domMs": 4.699999809265137,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.30000019073486,
+            "duration": 8,
+            "processingStart": 60.40000009536743,
+            "processingEnd": 62.30000019073486,
+            "interactionId": 7689
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 15,
+          "start": 62.200000047683716,
+          "trusted": true,
+          "domMs": 5.700000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 62.200000047683716,
+            "duration": 8,
+            "processingStart": 62.30000019073486,
+            "processingEnd": 64.5,
+            "interactionId": 5582
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.300000190734863,
+          "start": 60.80000019073486,
+          "trusted": true,
+          "domMs": 5,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.80000019073486,
+            "duration": 8,
+            "processingStart": 60.90000009536743,
+            "processingEnd": 63,
+            "interactionId": 6808
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 15.700000047683716,
+          "start": 34.10000014305115,
+          "trusted": true,
+          "domMs": 5.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.10000014305115,
+            "duration": 8,
+            "processingStart": 34.30000019073486,
+            "processingEnd": 36.30000019073486,
+            "interactionId": 445
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.800000190734863,
+          "start": 60.10000014305115,
+          "trusted": true,
+          "domMs": 4.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.10000014305115,
+            "duration": 8,
+            "processingStart": 60.200000047683716,
+            "processingEnd": 62.200000047683716,
+            "interactionId": 508
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.100000143051147,
+          "start": 59.700000047683716,
+          "trusted": true,
+          "domMs": 4.700000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.700000047683716,
+            "duration": 8,
+            "processingStart": 59.90000009536743,
+            "processingEnd": 61.90000009536743,
+            "interactionId": 8529
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 17.40000009536743,
+          "start": 68.29999995231628,
+          "trusted": true,
+          "domMs": 11,
+          "event": {
+            "name": "keydown",
+            "startTime": 68.29999995231628,
+            "duration": 40,
+            "processingStart": 68.5,
+            "processingEnd": 71.90000009536743,
+            "interactionId": 7352
+          },
+          "eventMs": 40
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.899999856948853,
+          "start": 60.09999990463257,
+          "trusted": true,
+          "domMs": 4.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.09999990463257,
+            "duration": 8,
+            "processingStart": 60.200000047683716,
+            "processingEnd": 62.200000047683716,
+            "interactionId": 3035
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14,
+          "start": 59.299999952316284,
+          "trusted": true,
+          "domMs": 5,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.299999952316284,
+            "duration": 8,
+            "processingStart": 59.39999985694885,
+            "processingEnd": 61.39999985694885,
+            "interactionId": 8198
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 16,
+          "start": 70.40000009536743,
+          "trusted": true,
+          "domMs": 11.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 70.40000009536743,
+            "duration": 16,
+            "processingStart": 70.5,
+            "processingEnd": 76.10000014305115,
+            "interactionId": 1809
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14,
+          "start": 59.80000019073486,
+          "trusted": true,
+          "domMs": 4.599999904632568,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.80000019073486,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 61.90000009536743,
+            "interactionId": 5952
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.299999952316284,
+          "start": 59.59999990463257,
+          "trusted": true,
+          "domMs": 4.900000095367432,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.59999990463257,
+            "duration": 8,
+            "processingStart": 59.59999990463257,
+            "processingEnd": 61.59999990463257,
+            "interactionId": 861
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 14.099999904632568,
+          "start": 61.299999952316284,
+          "trusted": true,
+          "domMs": 5.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.299999952316284,
+            "duration": 8,
+            "processingStart": 61.39999985694885,
+            "processingEnd": 63.59999990463257,
+            "interactionId": 1316
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 13.599999904632568,
+          "start": 58.299999952316284,
+          "trusted": true,
+          "domMs": 4.700000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.299999952316284,
+            "duration": 8,
+            "processingStart": 58.39999985694885,
+            "processingEnd": 60.39999985694885,
+            "interactionId": 8880
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "data-table",
+      "engine": "shadcn",
+      "client": "react",
+      "path": "/data-table/shadcn",
+      "resources": {
+        "/data-table/shadcn.js": 83600
+      },
+      "htmlBytes": 3167,
+      "jsBytes": 83600,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.10133339999999999,
+        0.08085,
+        0.070625,
+        0.070325,
+        0.0707666,
+        0.0725334,
+        0.07825,
+        0.2535918,
+        0.088625,
+        0.07040819999999999,
+        0.0731082,
+        0.0695916,
+        0.10965,
+        0.0706082,
+        0.0762582,
+        0.1207834,
+        0.121725,
+        0.08130839999999999,
+        0.0704084,
+        0.1191334,
+        0.0700666,
+        0.08264160000000001,
+        0.077025,
+        1.149575,
+        0.0726,
+        0.0711584,
+        0.08903319999999999,
+        0.0866584,
+        0.0723916,
+        0.069925,
+        0.068875,
+        0.06865,
+        0.0688166
+      ],
+      "visits": [
+        {
+          "fcpMs": 20,
+          "readyMs": 20.90000009536743,
+          "start": 60.09999990463257,
+          "trusted": true,
+          "domMs": 1.8000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.09999990463257,
+            "duration": 8,
+            "processingStart": 60.200000047683716,
+            "processingEnd": 60.299999952316284,
+            "interactionId": 3102
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.09999990463257,
+          "start": 57.799999952316284,
+          "trusted": true,
+          "domMs": 1.9000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.799999952316284,
+            "duration": 8,
+            "processingStart": 57.89999985694885,
+            "processingEnd": 58,
+            "interactionId": 9069
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.5,
+          "start": 34.200000047683716,
+          "trusted": true,
+          "domMs": 1.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.200000047683716,
+            "duration": 8,
+            "processingStart": 34.299999952316284,
+            "processingEnd": 34.40000009536743,
+            "interactionId": 4105
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 20.399999856948853,
+          "start": 59.69999980926514,
+          "trusted": true,
+          "domMs": 1.8000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.69999980926514,
+            "duration": 8,
+            "processingStart": 59.69999980926514,
+            "processingEnd": 59.89999985694885,
+            "interactionId": 1357
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.40000009536743,
+          "start": 58.30000019073486,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.30000019073486,
+            "duration": 8,
+            "processingStart": 58.30000019073486,
+            "processingEnd": 58.5,
+            "interactionId": 4017
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.899999856948853,
+          "start": 33.200000047683716,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 33.200000047683716,
+            "duration": 8,
+            "processingStart": 33.299999952316284,
+            "processingEnd": 33.5,
+            "interactionId": 3797
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.5,
+          "start": 57.40000009536743,
+          "trusted": true,
+          "domMs": 1.9000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.40000009536743,
+            "duration": 8,
+            "processingStart": 57.60000014305115,
+            "processingEnd": 57.60000014305115,
+            "interactionId": 3294
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.299999952316284,
+          "start": 57.89999985694885,
+          "trusted": true,
+          "domMs": 1.9000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.89999985694885,
+            "duration": 8,
+            "processingStart": 57.89999985694885,
+            "processingEnd": 58.09999990463257,
+            "interactionId": 8502
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.200000047683716,
+          "start": 59.90000009536743,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.90000009536743,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 60.10000014305115,
+            "interactionId": 8206
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 24,
+          "readyMs": 28.59999990463257,
+          "start": 69.89999985694885,
+          "trusted": true,
+          "domMs": 2.8000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 69.89999985694885,
+            "duration": 8,
+            "processingStart": 70,
+            "processingEnd": 70.20000004768372,
+            "interactionId": 2659
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 21.09999990463257,
+          "start": 54.799999952316284,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.799999952316284,
+            "duration": 8,
+            "processingStart": 54.89999985694885,
+            "processingEnd": 55,
+            "interactionId": 1553
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 21.199999809265137,
+          "start": 37.39999985694885,
+          "trusted": true,
+          "domMs": 2.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 37.39999985694885,
+            "duration": 16,
+            "processingStart": 37.39999985694885,
+            "processingEnd": 37.5,
+            "interactionId": 8223
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.40000009536743,
+          "start": 62.200000047683716,
+          "trusted": true,
+          "domMs": 2.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 62.200000047683716,
+            "duration": 8,
+            "processingStart": 62.40000009536743,
+            "processingEnd": 62.5,
+            "interactionId": 9063
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.100000143051147,
+          "start": 56.10000014305115,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.10000014305115,
+            "duration": 8,
+            "processingStart": 56.200000047683716,
+            "processingEnd": 56.40000009536743,
+            "interactionId": 976
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.200000047683716,
+          "start": 59.200000047683716,
+          "trusted": true,
+          "domMs": 1.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.200000047683716,
+            "duration": 8,
+            "processingStart": 59.200000047683716,
+            "processingEnd": 59.40000009536743,
+            "interactionId": 6832
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 21.700000047683716,
+          "start": 58.700000047683716,
+          "trusted": true,
+          "domMs": 1.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.700000047683716,
+            "duration": 8,
+            "processingStart": 58.700000047683716,
+            "processingEnd": 58.799999952316284,
+            "interactionId": 1119
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.200000047683716,
+          "start": 56.60000014305115,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.60000014305115,
+            "duration": 8,
+            "processingStart": 56.60000014305115,
+            "processingEnd": 56.799999952316284,
+            "interactionId": 5720
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 21.799999952316284,
+          "start": 58.90000009536743,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.90000009536743,
+            "duration": 8,
+            "processingStart": 59,
+            "processingEnd": 59.10000014305115,
+            "interactionId": 1197
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 20.5,
+          "start": 59.700000047683716,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.700000047683716,
+            "duration": 8,
+            "processingStart": 59.799999952316284,
+            "processingEnd": 59.89999985694885,
+            "interactionId": 537
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.399999856948853,
+          "start": 60.799999952316284,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.799999952316284,
+            "duration": 8,
+            "processingStart": 60.89999985694885,
+            "processingEnd": 61,
+            "interactionId": 6877
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.299999952316284,
+          "start": 55.59999990463257,
+          "trusted": true,
+          "domMs": 1.9000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 55.59999990463257,
+            "duration": 8,
+            "processingStart": 55.69999980926514,
+            "processingEnd": 55.799999952316284,
+            "interactionId": 6654
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 20.699999809265137,
+          "start": 57.59999990463257,
+          "trusted": true,
+          "domMs": 1.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.59999990463257,
+            "duration": 8,
+            "processingStart": 57.69999980926514,
+            "processingEnd": 57.799999952316284,
+            "interactionId": 6648
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 32.40000009536743,
+          "start": 56.5,
+          "trusted": true,
+          "domMs": 3.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.5,
+            "duration": 16,
+            "processingStart": 56.700000047683716,
+            "processingEnd": 56.90000009536743,
+            "interactionId": 968
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.799999952316284,
+          "start": 54.799999952316284,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.799999952316284,
+            "duration": 8,
+            "processingStart": 54.89999985694885,
+            "processingEnd": 55,
+            "interactionId": 6252
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.700000047683716,
+          "start": 63.200000047683716,
+          "trusted": true,
+          "domMs": 2.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 63.200000047683716,
+            "duration": 8,
+            "processingStart": 63.40000009536743,
+            "processingEnd": 63.5,
+            "interactionId": 6353
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 33.700000047683716,
+          "start": 58.5,
+          "trusted": true,
+          "domMs": 3.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.5,
+            "duration": 8,
+            "processingStart": 58.700000047683716,
+            "processingEnd": 58.90000009536743,
+            "interactionId": 8070
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 20.899999856948853,
+          "start": 54.89999985694885,
+          "trusted": true,
+          "domMs": 1.7999999523162842,
+          "event": {
+            "name": "keydown",
+            "startTime": 54.89999985694885,
+            "duration": 8,
+            "processingStart": 55,
+            "processingEnd": 55.09999990463257,
+            "interactionId": 1802
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.100000143051147,
+          "start": 56.10000014305115,
+          "trusted": true,
+          "domMs": 1.8999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.10000014305115,
+            "duration": 8,
+            "processingStart": 56.200000047683716,
+            "processingEnd": 56.299999952316284,
+            "interactionId": 2717
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 34,
+          "start": 77.09999990463257,
+          "trusted": true,
+          "domMs": 2.8000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 77.09999990463257,
+            "duration": 16,
+            "processingStart": 77.20000004768372,
+            "processingEnd": 77.5,
+            "interactionId": 5180
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 20.200000047683716,
+          "start": 59.90000009536743,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.90000009536743,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 60.09999990463257,
+            "interactionId": 1133
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.600000143051147,
+          "start": 58.90000009536743,
+          "trusted": true,
+          "domMs": 1.9000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.90000009536743,
+            "duration": 8,
+            "processingStart": 59,
+            "processingEnd": 59.10000014305115,
+            "interactionId": 735
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 33.799999952316284,
+          "start": 57.200000047683716,
+          "trusted": true,
+          "domMs": 3.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.200000047683716,
+            "duration": 16,
+            "processingStart": 57.40000009536743,
+            "processingEnd": 57.5,
+            "interactionId": 8798
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 19.799999952316284,
+          "start": 60.60000014305115,
+          "trusted": true,
+          "domMs": 2,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.60000014305115,
+            "duration": 8,
+            "processingStart": 60.700000047683716,
+            "processingEnd": 60.799999952316284,
+            "interactionId": 2730
+          },
+          "eventMs": 8
+        }
+      ]
+    },
+    {
+      "screen": "data-table",
+      "engine": "shadcn-vue",
+      "client": "vue",
+      "path": "/data-table/shadcn-vue",
+      "resources": {
+        "/data-table/shadcn-vue.js": 44204
+      },
+      "htmlBytes": 3149,
+      "jsBytes": 44204,
+      "wasmBytes": 0,
+      "renderMs": [
+        0.11691660000000001,
+        0.117075,
+        0.1164582,
+        0.11904160000000001,
+        0.2187834,
+        0.1769584,
+        0.8080418,
+        0.1733,
+        0.169575,
+        0.2191166,
+        0.1789,
+        0.17355,
+        0.25879179999999996,
+        0.6145416,
+        0.1803418,
+        0.17773339999999999,
+        0.1694832,
+        0.174675,
+        0.213525,
+        0.142975,
+        0.4973168,
+        0.11336660000000001,
+        0.1147334,
+        0.1859666,
+        0.16415,
+        0.16575,
+        0.2480166,
+        0.5619584,
+        0.1320334,
+        0.1182,
+        0.11966660000000001,
+        0.2561416,
+        0.208625
+      ],
+      "visits": [
+        {
+          "fcpMs": 20,
+          "readyMs": 18.800000190734863,
+          "start": 60.10000014305115,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.10000014305115,
+            "duration": 8,
+            "processingStart": 60.200000047683716,
+            "processingEnd": 60.200000047683716,
+            "interactionId": 2365
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 60.10000014305115,
+          "trusted": true,
+          "domMs": 2.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.10000014305115,
+            "duration": 8,
+            "processingStart": 60.10000014305115,
+            "processingEnd": 60.200000047683716,
+            "interactionId": 7324
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.90000009536743,
+          "start": 62.5,
+          "trusted": true,
+          "domMs": 2.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 62.5,
+            "duration": 8,
+            "processingStart": 62.60000014305115,
+            "processingEnd": 62.700000047683716,
+            "interactionId": 8643
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.90000009536743,
+          "start": 56.90000009536743,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.90000009536743,
+            "duration": 8,
+            "processingStart": 57,
+            "processingEnd": 57.200000047683716,
+            "interactionId": 7945
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.399999856948853,
+          "start": 57.5,
+          "trusted": true,
+          "domMs": 2.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.5,
+            "duration": 8,
+            "processingStart": 57.59999990463257,
+            "processingEnd": 57.59999990463257,
+            "interactionId": 6785
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.699999809265137,
+          "start": 59.89999985694885,
+          "trusted": true,
+          "domMs": 2.1000001430511475,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.89999985694885,
+            "duration": 8,
+            "processingStart": 60,
+            "processingEnd": 60.09999990463257,
+            "interactionId": 6831
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.700000047683716,
+          "start": 57,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 57,
+            "duration": 8,
+            "processingStart": 57.09999990463257,
+            "processingEnd": 57.200000047683716,
+            "interactionId": 1662
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.600000143051147,
+          "start": 59.200000047683716,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.200000047683716,
+            "duration": 8,
+            "processingStart": 59.299999952316284,
+            "processingEnd": 59.40000009536743,
+            "interactionId": 4629
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 40,
+          "readyMs": 41.40000009536743,
+          "start": 72.90000009536743,
+          "trusted": true,
+          "domMs": 3.799999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 72.90000009536743,
+            "duration": 16,
+            "processingStart": 73.10000014305115,
+            "processingEnd": 73.30000019073486,
+            "interactionId": 1697
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 27.299999952316284,
+          "start": 53.09999990463257,
+          "trusted": true,
+          "domMs": 3.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 53.09999990463257,
+            "duration": 8,
+            "processingStart": 53.09999990463257,
+            "processingEnd": 53.39999985694885,
+            "interactionId": 1499
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 22.699999809265137,
+          "start": 42.69999980926514,
+          "trusted": true,
+          "domMs": 2.4000000953674316,
+          "event": {
+            "name": "keydown",
+            "startTime": 42.69999980926514,
+            "duration": 16,
+            "processingStart": 42.799999952316284,
+            "processingEnd": 42.89999985694885,
+            "interactionId": 4579
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19.600000143051147,
+          "start": 58.700000047683716,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.700000047683716,
+            "duration": 8,
+            "processingStart": 58.80000019073486,
+            "processingEnd": 58.80000019073486,
+            "interactionId": 8694
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 20.299999952316284,
+          "start": 61.200000047683716,
+          "trusted": true,
+          "domMs": 2.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.200000047683716,
+            "duration": 8,
+            "processingStart": 61.299999952316284,
+            "processingEnd": 61.40000009536743,
+            "interactionId": 2283
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18,
+          "start": 34.09999990463257,
+          "trusted": true,
+          "domMs": 2.3000001907348633,
+          "event": {
+            "name": "keydown",
+            "startTime": 34.09999990463257,
+            "duration": 8,
+            "processingStart": 34.200000047683716,
+            "processingEnd": 34.40000009536743,
+            "interactionId": 8227
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 33,
+          "trusted": true,
+          "domMs": 2.1999998092651367,
+          "event": {
+            "name": "keydown",
+            "startTime": 33,
+            "duration": 8,
+            "processingStart": 33.19999980926514,
+            "processingEnd": 33.299999952316284,
+            "interactionId": 8045
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.899999856948853,
+          "start": 57.59999990463257,
+          "trusted": true,
+          "domMs": 2.0999999046325684,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.59999990463257,
+            "duration": 8,
+            "processingStart": 57.59999990463257,
+            "processingEnd": 57.69999980926514,
+            "interactionId": 3375
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19,
+          "start": 60.80000019073486,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 60.80000019073486,
+            "duration": 8,
+            "processingStart": 60.90000009536743,
+            "processingEnd": 61,
+            "interactionId": 7123
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.40000009536743,
+          "start": 58.299999952316284,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.299999952316284,
+            "duration": 8,
+            "processingStart": 58.40000009536743,
+            "processingEnd": 58.5,
+            "interactionId": 3489
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.100000143051147,
+          "start": 57.200000047683716,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.200000047683716,
+            "duration": 8,
+            "processingStart": 57.30000019073486,
+            "processingEnd": 57.40000009536743,
+            "interactionId": 4650
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.299999952316284,
+          "start": 59.59999990463257,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.59999990463257,
+            "duration": 8,
+            "processingStart": 59.700000047683716,
+            "processingEnd": 59.799999952316284,
+            "interactionId": 3928
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19,
+          "start": 56.59999990463257,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.59999990463257,
+            "duration": 8,
+            "processingStart": 56.700000047683716,
+            "processingEnd": 56.700000047683716,
+            "interactionId": 8883
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.399999856948853,
+          "start": 61.09999990463257,
+          "trusted": true,
+          "domMs": 2.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 61.09999990463257,
+            "duration": 8,
+            "processingStart": 61.09999990463257,
+            "processingEnd": 61.200000047683716,
+            "interactionId": 5477
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 28,
+          "readyMs": 30.59999990463257,
+          "start": 55.200000047683716,
+          "trusted": true,
+          "domMs": 3.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 55.200000047683716,
+            "duration": 16,
+            "processingStart": 55.200000047683716,
+            "processingEnd": 55.39999985694885,
+            "interactionId": 8459
+          },
+          "eventMs": 16
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19.100000143051147,
+          "start": 59.5,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.5,
+            "duration": 8,
+            "processingStart": 59.5,
+            "processingEnd": 59.60000014305115,
+            "interactionId": 4732
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19.199999809265137,
+          "start": 58.59999990463257,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 58.59999990463257,
+            "duration": 8,
+            "processingStart": 58.799999952316284,
+            "processingEnd": 58.799999952316284,
+            "interactionId": 2740
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.299999952316284,
+          "start": 57.39999985694885,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.39999985694885,
+            "duration": 8,
+            "processingStart": 57.39999985694885,
+            "processingEnd": 57.5,
+            "interactionId": 9378
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.09999990463257,
+          "start": 53.90000009536743,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 53.90000009536743,
+            "duration": 8,
+            "processingStart": 54,
+            "processingEnd": 54.09999990463257,
+            "interactionId": 3047
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 18.700000047683716,
+          "start": 55.90000009536743,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 55.90000009536743,
+            "duration": 8,
+            "processingStart": 56,
+            "processingEnd": 56.10000014305115,
+            "interactionId": 9538
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19.200000047683716,
+          "start": 56.799999952316284,
+          "trusted": true,
+          "domMs": 2.299999952316284,
+          "event": {
+            "name": "keydown",
+            "startTime": 56.799999952316284,
+            "duration": 8,
+            "processingStart": 56.90000009536743,
+            "processingEnd": 57,
+            "interactionId": 5048
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 18.200000047683716,
+          "start": 59.200000047683716,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 59.200000047683716,
+            "duration": 8,
+            "processingStart": 59.200000047683716,
+            "processingEnd": 59.40000009536743,
+            "interactionId": 6554
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 20,
+          "readyMs": 19.59999990463257,
+          "start": 53.69999980926514,
+          "trusted": true,
+          "domMs": 2.5,
+          "event": {
+            "name": "keydown",
+            "startTime": 53.69999980926514,
+            "duration": 8,
+            "processingStart": 53.799999952316284,
+            "processingEnd": 53.89999985694885,
+            "interactionId": 3038
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 57.799999952316284,
+          "trusted": true,
+          "domMs": 2.200000047683716,
+          "event": {
+            "name": "keydown",
+            "startTime": 57.799999952316284,
+            "duration": 8,
+            "processingStart": 57.89999985694885,
+            "processingEnd": 58,
+            "interactionId": 6751
+          },
+          "eventMs": 8
+        },
+        {
+          "fcpMs": 16,
+          "readyMs": 17.799999952316284,
+          "start": 59,
+          "trusted": true,
+          "domMs": 2.3999998569488525,
+          "event": {
+            "name": "keydown",
+            "startTime": 59,
+            "duration": 8,
+            "processingStart": 59.09999990463257,
+            "processingEnd": 59.19999980926514,
+            "interactionId": 4193
+          },
+          "eventMs": 8
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # When can a user toggle a button?
 
-The [interactive comparison](https://cleanslice.github.io/bloodshad/#benchmarks) uses the [recorded samples](results.json) for six versions of the same list. Four use library components. Two measure custom buttons in React and Vue. Run the experiment on your target device before choosing an approach. The results describe small test pages served from memory over localhost. A production application has its own network, stylesheet, fonts, layout and event handlers.
+The [interactive comparison](https://cleanslice.github.io/bloodshad/#benchmarks) uses the [recorded samples](results.json) for seven versions of the same list. Five use library components. Two measure custom buttons in React and Vue. See the separate [screen tests](SCREENS.md) for password visibility, dashboard tabs and invoice sorting. Run the experiment on your target device before choosing an approach. The results describe small test pages served from memory over localhost. A production application has its own network, stylesheet, fonts, layout and event handlers.
 
 ## Reproduce the experiment
 
@@ -22,7 +22,7 @@ Each page contains 1, 100 or 1,000 independently toggleable buttons. Each starts
 
 ### Library components
 
-- [Bloodshad](main.blood) renders the public `bloodshad.toggle` component with a native release build. The production [adapter](../runtime/bloodshad.js) delegates events to the default [full client](../runtime/main.blood) or the optional [Core client](../runtime/core/main.blood). Both builds use the same native rendering samples because only the browser binary changes. Each is timed in separate browser visits and signals readiness after mounting. Core includes the cost of the module selection meta tag.
+- [Bloodshad](main.blood) renders the public `bloodshad.toggle` component with a native release build. Three builds use the production [adapter](../runtime/bloodshad.js). The default [Core client](../runtime/core/main.blood) handles common controls. The [CLI](../docs/CLI.md) compiles the Toggle-only client directly from the 1,000-toggle fixture, which uses the same component as the smaller lists. The [full client](../runtime/main.blood) includes all handlers. These builds reuse one set of native rendering samples. Each one declares its module in a meta tag, loads in a separate browser visit and signals readiness after mounting.
 - [shadcn/ui](shadcn.mjs) uses the registry’s [React Toggle](https://github.com/shadcn-ui/ui/blob/7d685c2bd1f478c9227ccf762c5724d98d15bbcd/apps/v4/registry/new-york-v4/ui/toggle.tsx) with Radix UI. It uses the same React renderer, hydration and ready signal as the React baseline.
 - [shadcn-vue](shadcn-vue.mjs) uses the registry’s [Vue Toggle](https://github.com/unovue/shadcn-vue/tree/834601f3d2dc8ac892d6a6966e00f1711051c706/apps/v4/registry/new-york-v4/ui/toggle) with Reka UI. It uses the same Vue renderer, hydration and ready signal as the Vue baseline.
 
@@ -47,7 +47,7 @@ The fixture checks all button labels and initial states, exercises a press and r
 - **Render** measures complete HTML list generation in memory. Each engine gets 20 warm-up batches followed by 33 measured batches. A batch produces 1,000 buttons across one or more lists and consumes each string’s length. Divide by lists per batch to get time per list. Compilation, process startup, disk I/O and transport are excluded.
 - **Gzip** is the sum of encoded response bodies for the document with inline styles, client JS and any Wasm. The table uses decimal kB. Headers and transport overhead are excluded.
 
-The [runner](measure.mjs) rotates the order of the clients and alternates which hosting profile runs first. It drops one warm-up navigation per case and retains 33 samples for each size, implementation and profile. The graph uses the median, rounded for display. Relative time savings are calculated from unrounded medians. Small differences can be noise. The site calculates the startup percentages against the two registry components using the standard hosting profile. The two framework baselines are separate. The 1,000-toggle list is a stress test. Switch to a single toggle to see the fixed cost of each client. See `readyQ1` and `readyQ3` for the middle half of the startup observations.
+The [runner](measure.mjs) rotates the order of the clients and alternates which hosting profile runs first. It drops one warm-up navigation per case and retains 33 samples for each size, implementation and profile. The graph uses the median, rounded for display. Relative time savings are calculated from unrounded medians. Small differences can be noise. The site calculates the default Core client’s startup percentages against the two registry components using the standard hosting profile. The two framework baselines are separate. The 1,000-toggle list is a stress test. Switch to a single toggle to see the fixed cost of each client. See `readyQ1` and `readyQ3` for the middle half of the startup observations.
 
 ## Diagnosing startup
 
@@ -64,39 +64,41 @@ Chromium 161 on an Apple M5 Pro, 33 measured visits per case. All times below ar
 
 | Milestone | Standard HTTP on localhost | Cross-origin isolated |
 | --- | ---: | ---: |
-| Control, first inline script | 3.2 | 25.5 |
-| Control, deferred marker with no interaction | 10.9 | 32.5 |
-| Previous adapter with the current full Wasm, interactive | 13.6 | 38.7 |
-| Bloodshad, interactive | 12.7 | 34.9 |
-| Bloodshad Core, interactive | 12.4 | 36.9 |
-| shadcn/ui, interactive | 26.6 | 51.4 |
-| shadcn-vue, interactive | 53.2 | 82.8 |
-| React only, interactive | 18.8 | 43.8 |
-| Vue only, interactive | 18.1 | 42.7 |
+| Control, first inline script | 3.2 | 25.8 |
+| Control, deferred marker with no interaction | 10.9 | 32.7 |
+| Previous adapter with the current full Wasm, interactive | 14.0 | 39.6 |
+| Bloodshad Core | 12.5 | 37.4 |
+| Bloodshad Toggle only | 12.6 | 37.5 |
+| Bloodshad Full | 12.8 | 38.2 |
+| shadcn/ui | 27.6 | 52.7 |
+| shadcn-vue | 60.2 | 86.4 |
+| React only | 19.5 | 45.4 |
+| Vue only | 18.3 | 43.4 |
 
-The isolated control passed 30 ms without any application logic. These figures describe the fixture, including navigation. The small difference between the two Bloodshad medians on localhost falls within the spread of the samples.
+The isolated control reached its marker at 32.7 ms with no interaction code. This overhead is part of the isolated figure. Look at the standard column for ordinary static hosting.
 
 ### Interpreting the 1,000-toggle test
 
-Among the library builds, Core reached readiness first on standard localhost. The default Bloodshad build took 52% less time to reach readiness than shadcn/ui and 76% less than shadcn-vue. The latter transferred the fewest bytes of the library builds and produced the quickest click-to-DOM change at 107.5 µs, compared with 137.5 µs for Bloodshad, 145 µs for Core and 250 µs for shadcn/ui. These measurements exclude painting. They do not establish a speed ranking for a full application.
+Core took 55% less time to reach readiness than shadcn/ui and 79% less than shadcn-vue on standard localhost. Click to DOM update took 140.0 µs for Core, 147.5 µs for Toggle only, 262.5 µs for shadcn/ui and 120.0 µs for shadcn-vue. These observations end before painting. Results for a stress test of a single component cannot establish a ranking for a full application.
 
 ### Transfer size
 
-Each column shows gzip-compressed bytes, including the inline style rules in the HTML. These pages omit application-specific styles, fonts and images. The earlier [v0.2.1 measurements](https://github.com/CleanSlice/bloodshad/blob/v0.2.1/bench/results.json) provide a comparison with the previous release. That row is separate from the adapter diagnostic above.
+The table shows gzip-compressed bytes, including the two shared style rules in the HTML. The [v0.2.1](https://github.com/CleanSlice/bloodshad/blob/v0.2.1/bench/results.json) and [v0.3.0](https://github.com/CleanSlice/bloodshad/blob/v0.3.0/bench/results.json) rows are historical measurements. They are separate from the previous adapter diagnostic above.
 
 | Build | HTML | JS | Wasm | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Bloodshad 0.2.1 | 6,434 | 3,862 | 216,980 | 227,276 |
 | Bloodshad 0.3.0 | 6,434 | 3,862 | 146,078 | 156,374 |
 | Bloodshad Core 0.3.0 | 6,468 | 3,862 | 47,405 | 57,735 |
+| Bloodshad Core | 6,468 | 4,629 | 31,052 | 42,149 |
+| Bloodshad Toggle only | 6,463 | 4,629 | 7,921 | 19,013 |
+| Bloodshad Full | 6,468 | 4,629 | 146,037 | 157,134 |
 | shadcn/ui | 9,094 | 82,803 | 0 | 91,897 |
 | shadcn-vue | 9,336 | 44,614 | 0 | 53,950 |
 | React only | 6,312 | 69,144 | 0 | 75,456 |
 | Vue only | 6,310 | 28,304 | 0 | 34,614 |
 
-The default module includes the full event dispatcher. Core covers common controls and omits the [advanced handlers](../README.md#choose-the-smallest-client-for-your-page). Both support the independent toggles used here. The framework baselines use only their client frameworks and the fixture components. A slower network can change the order of the startup results.
-
-The [previous run](https://github.com/CleanSlice/bloodshad/blob/v0.3.0/bench/results.json) compared the two Bloodshad builds with the framework baselines. The current run measures all six clients together.
+All three Bloodshad builds handle the complete workload. The Toggle-only build links one event handler. The [other builds](../README.md#choose-the-smallest-client-for-your-page) include shared controls for other pages. The gallery itself uses a separate application module and its own assets.
 
 ## Network test
 
@@ -106,17 +108,18 @@ How much does the download matter on a first visit? After setup, run the followi
 npm --prefix bench run measure -- --network
 ```
 
-This separate [recording](network.json) uses the same four library builds, markup, gzip responses and readiness checks. Chromium emulates a 10 Mbps download, 2 Mbps upload and 80 ms latency on localhost. There is no CPU throttling or cross-origin isolation. The test rotates the builds, discards one warm-up per case and measures 15 visits in fresh browser contexts. The runner writes `.build/bench/network.json` separately from the main report.
+This separate [recording](network.json) uses the same five library builds, markup, gzip responses and readiness checks. Chromium emulates a 10 Mbps download, 2 Mbps upload and 80 ms latency on localhost. There is no CPU throttling or cross-origin isolation. The test rotates the builds, discards one warm-up per case and measures 15 visits in fresh browser contexts. The runner writes `.build/bench/network.json` separately from the main report.
 
 Median milliseconds from navigation start on the same machine as the local test. The first three columns measure readiness at different list sizes. The last column shows when Chromium first painted any page content for the largest list.
 
 | Build | Ready, 1 toggle | Ready, 100 | Ready, 1,000 | First contentful paint, 1,000 |
 | --- | ---: | ---: | ---: | ---: |
-| Bloodshad | 296.4 | 295.8 | 296.2 | 104.0 |
-| Bloodshad Core | 216.6 | 217.5 | 216.7 | 104.0 |
-| shadcn/ui | 253.6 | 256.8 | 260.7 | 104.0 |
-| shadcn-vue | 217.8 | 229.8 | 264.5 | 104.0 |
+| Bloodshad Core | 204.2 | 204.3 | 204.2 | 104.0 |
+| Bloodshad Toggle only | 187.7 | 187.5 | 187.6 | 104.0 |
+| Bloodshad Full | 298.3 | 297.0 | 297.6 | 104.0 |
+| shadcn/ui | 252.1 | 253.8 | 261.7 | 108.0 |
+| shadcn-vue | 220.0 | 230.8 | 268.6 | 108.0 |
 
-The browser can paint the server-rendered buttons while the client downloads. Core reached readiness first with 1,000 toggles under this profile. The full Bloodshad client finished after both shadcn implementations. It includes handlers that the toggle list never calls. The local startup percentages on the homepage apply only to the unthrottled profile.
+The 1,000-toggle page became interactive 16.6 ms earlier with the CLI build than with Core under this profile. Both painted content at 104 ms. On unthrottled localhost the same clients were 0.1 ms apart. The homepage percentages apply only to that local startup test.
 
-This is a lab simulation. It does not cover repeat visits, connection setup to a public host, mobile CPU limits or a complete application. [First contentful paint](https://web.dev/articles/fcp) records the first visible content. [Interaction to Next Paint](https://web.dev/articles/inp) covers the response through visual feedback. The click-to-DOM column in the local test stops earlier.
+This lab simulation excludes repeat visits, connection setup to a public host, mobile CPU limits and production app logic. [First contentful paint](https://web.dev/articles/fcp) records the first visible content. [Interaction to Next Paint](https://web.dev/articles/inp) covers the response through visual feedback. The click-to-DOM column in the local test stops earlier.
