@@ -38,36 +38,39 @@ priv fn demo_name(id: str, name: str = "") -> html.Html {
 
 priv fn auth_card(mode: str) -> html.Html {
     let back = auth_step("Back to sign in", "login")
-    if mode == "done" || mode == "recovered" {
-        let message = if mode == "done" { "The demo code matched. No account or session was created." } else { "A connected app could send a reset link here. No email was sent." }
-        let title = if mode == "done" { "Code verified" } else { "Email format accepted" }
-        return bloodshad.card(title, message, back)
+    if mode == "done" {
+        let launch = bloodshad.button(html"Open dashboard ${bloodshad.icon("arrow-right")}",bloodshad.Button { attrs: html.Attrs.new().set("data-click","auth-dashboard") })
+        return bloodshad.card("Code verified", "Explore Taylor Park’s workspace. This demo creates no account or session.", html"<div class=\"auth-complete\">$launch<a href=\"#examples/settings\">Review profile</a></div>", back)
+    }
+    if mode == "recovered" {
+        return bloodshad.card("Address checked", "The address format is valid. No email was sent.", back)
     }
     let email = demo_email("auth-email")
-    let title = "Sign in"
-    let lead = "Enter sample credentials to try two-step verification."
+    let title = "Welcome back"
+    let lead = "Sign in to your Forma Studio workspace."
     let content = html.Html.empty()
     let links = back.clone()
     if mode == "otp" {
         title = "Verify your code"
         lead = "Use the six-digit demo code 042681."
         let otp = bloodshad.field("auth-code", "Verification code", bloodshad.input_otp("auth-code", "Verification code"))
-        content = html"$otp${submit_label("Verify code")}"
+        content = html"$otp${auth_step("Fill demo code","code")}${submit_label("Verify code")}"
     } else if mode == "forgot" {
         title = "Forgot password?"
-        lead = "Check a recovery address locally."
+        lead = "Check the format of your recovery address locally."
         content = html"$email${submit_label("Check address")}"
     } else {
         let input = bloodshad.password_input("auth-password", "Password", true, html.Attrs.new().set("autocomplete","new-password").set("aria-describedby","auth-password-hint"))
-        let secret = bloodshad.field("auth-password", "Password", input, "Use at least 8 characters. Never enter a real password.")
+        let secret = bloodshad.field("auth-password", "Password", input, "Use 8+ characters. Never enter a real password.")
         if mode == "register" {
             title = "Sign up"
-            lead = "Try the registration form with sample data."
+            lead = "Try registration with sample data."
             let again = bloodshad.password_input("auth-repeat", "Confirm password", true, html.Attrs.new().set("autocomplete","new-password"))
             let repeat = bloodshad.field("auth-repeat", "Confirm password", again)
             content = html"${demo_name("auth-name")}$email$secret$repeat${submit_label("Continue")}"
         } else {
-            content = html"$email$secret${submit_label("Sign in")}"
+            let fill = bloodshad.button(html"${studio_avatar()} Use demo credentials", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("aria-label","Use demo credentials").set("data-click","auth-fill") })
+            content = html"$fill<div class=\"auth-or\">or enter sample details</div>$email$secret${submit_label("Sign in")}"
             links = html"${auth_step("Forgot password?", "forgot")}${auth_step("Sign up", "register")}"
         }
     }
@@ -76,15 +79,55 @@ priv fn auth_card(mode: str) -> html.Html {
     bloodshad.card(title, lead, form, html"<div class=\"auth-links\">$links</div>")
 }
 
+priv fn studio_avatar() -> html.Html {
+    bloodshad.avatar("Taylor Park","TP","assets/1506794778202-cad84cf45f1d.jpg")
+}
+
+/// Each print is a stack of contours generated once during HTML rendering.
+priv fn studio_print(index: u64, title: str, discipline: str) -> html.Html {
+    // The SVG contains only fixed shapes and integer coordinates. Project
+    // titles and descriptions stay outside the SVG and use escaped HTML.
+    let svg = "<svg viewBox=\"-260 -260 520 520\" aria-hidden=\"true\" fill=\"none\" stroke-width=\"1.4\" stroke=\"url(#ink-$index)\">"
+    svg.push("<defs><linearGradient id=\"ink-$index\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\">")
+    svg.push("<stop stop-color=\"var(--ink-a)\"/><stop offset=\".5\" stop-color=\"var(--ink-b)\"/><stop offset=\"1\" stop-color=\"var(--ink-c)\"/></linearGradient></defs>")
+    svg.push("<g transform=\"rotate(-34) scale(1 .82)\">")
+    let contours: u64 = 72
+    for i in 0..contours {
+        if index == 1 {
+            svg.push("<ellipse rx=\"198\" ry=\"96\" cy=\"44\" transform=\"rotate(${i*5})\"></ellipse>")
+        } else if index == 2 {
+            svg.push("<rect x=\"-145\" y=\"-145\" width=\"290\" height=\"290\" rx=\"${i+2}\" transform=\"rotate(${i*2}) translate(0 ${i})\"></rect>")
+        } else {
+            svg.push("<ellipse rx=\"${92+i}\" ry=\"164\" transform=\"rotate(${i*3}) translate(0 62)\"></ellipse>")
+        }
+    }
+    svg.push("</g></svg>")
+    let artwork = html.Html.raw_trusted(move svg)
+    html"""
+        <div class="studio-print" data-print="$index">
+          $artwork
+          <div class="studio-credit"><strong>$title</strong><span>$discipline</span></div>
+          <span class="studio-index">0$index / 03</span>
+        </div>
+        """
+}
+
 pub fn authentication() -> html.Html {
+    let prints = bloodshad.carousel("Studio projects", [
+        studio_print(1,"Orbit","Visual identity"),
+        studio_print(2,"Off Grid","Art direction"),
+        studio_print(3,"Form & Field","Packaging design")
+    ])
     html"""
         <div class="auth-screen">
-          <div id="auth-panel" tabindex="-1">${auth_card("login")}</div>
-          <aside class="auth-guide" aria-label="About this demo">
-            <h2>Local demo</h2>
-            <p>Try signing in with a sample address such as taylor@example.com and a made-up password.</p>
-            <p>Blood checks each field in your browser. No credentials are stored and no emails are sent.</p>
+          <aside class="studio-art" aria-label="Forma Studio">
+            <div class="studio-logo">${studio_mark()}Forma Studio</div>
+            $prints
           </aside>
+          <div class="auth-editor">
+            <div id="auth-panel" tabindex="-1">${auth_card("login")}</div>
+            <small class="auth-local">${bloodshad.icon("lock")} Local demo. Credentials stay in this tab.</small>
+          </div>
         </div>
         """
 }
@@ -98,6 +141,12 @@ priv fn form_problem(mut out: bloodshad.Effects, id: str, message: str) {
 }
 
 priv fn auth_open(mut out: bloodshad.Effects, mode: str) {
+    if mode == "code" {
+        out.send("value","#auth-code","042681")
+        out.send("focus","#auth-form button[type=submit]")
+        return
+    }
+    if mode == "done" { out.send("flag","#prefs-verified","false","hidden") }
     out.render("#auth-panel", auth_card(mode))
     let target = match mode {
         "login" | "forgot" => "#auth-email",
@@ -130,6 +179,8 @@ priv fn auth_submit(e: bloodshad.Event, mut out: bloodshad.Effects) {
     for _c in password.chars() { length += 1 }
     if length < 8 {
         form_problem(mut out, "auth-password", "Use at least 8 characters.")
+    } else if e.arg == "login" && form_value(e.fields,"auth-email") == "taylor@example.com" && password != "forma-demo" {
+        form_problem(mut out, "auth-password", "Incorrect sample password. Choose Use demo credentials to fill it.")
     } else if e.arg == "register" && form_value(e.fields,"auth-repeat") != password {
         form_problem(mut out, "auth-repeat", "The passwords do not match.")
     } else { auth_open(mut out, "otp") }
@@ -155,9 +206,14 @@ priv fn preference_fields(section: str, fields: [bloodshad.Node]) -> html.Html {
     match section {
         "Profile" => {
             let name = demo_name("pref-name", form_value(fields,"pref-name","Taylor Park"))
-            let about = bloodshad.textarea("pref-bio","What do you work on?",form_value(fields,"pref-bio","Product designer"),html.Attrs.new().set("maxlength","160"))
+            let about = bloodshad.textarea("pref-bio","What do you work on?",form_value(fields,"pref-bio",studio_bio()),html.Attrs.new().set("maxlength","160"))
             let bio = bloodshad.field("pref-bio","Bio",about,"Up to 160 characters.")
-            html"$name$bio"
+            let status = bloodshad.native_select("pref-status","Status",[
+                bloodshad.Item { value:"Available", text:"Available" },
+                bloodshad.Item { value:"In focus", text:"In focus" },
+                bloodshad.Item { value:"Away", text:"Away" }
+            ],form_value(fields,"pref-status","Available"))
+            html"$name${bloodshad.field("pref-status","Status",status)}$bio"
         },
         "Account" => {
             let email = demo_email("pref-email",form_value(fields,"pref-email","taylor@example.com"))
@@ -214,7 +270,7 @@ priv fn preference_fields(section: str, fields: [bloodshad.Node]) -> html.Html {
 priv fn preference_card(section: str) -> html.Html {
     let id = "prefs-${std.text.lower(section)}"
     let lead = match section {
-        "Profile" => "Choose how your sample profile appears in the workspace.",
+        "Profile" => "Choose how your teammates see you in the studio directory.",
         "Account" => "Use an example address for this local profile.",
         "Appearance" => "Choose the spacing used throughout these settings.",
         "Notifications" => "Choose the updates you would receive. No emails are sent.",
@@ -222,8 +278,9 @@ priv fn preference_card(section: str) -> html.Html {
         _ => "Estimate the sample team plan. No payments are collected.",
     }
     let button = if section == "Billing" { "Save estimate" } else { "Save changes" }
-    let attrs = html.Attrs.new().set("data-arg",section).set("data-mount","prefs-load").set("autocomplete","off")
-    let body = html"<div class=\"pref-controls\">${preference_fields(section,[])}</div>${submit_label(button)}"
+    let attrs = html.Attrs.new().set("data-arg",section).set("data-mount","prefs-load").set("autocomplete","off").set("data-input","prefs-edit").set("data-bs-items","#pref-name,#pref-bio,#pref-status,#pref-email,#pref-seats,[name=pref-cycle]")
+    let discard = bloodshad.button(html"Discard",bloodshad.Button { variant:.Outline, disabled:true, attrs:html.Attrs.new().set("data-click","prefs-discard").set("data-arg",section) })
+    let body = html"<div class=\"pref-controls\">${preference_fields(section,[])}</div><div class=\"prefs-actions\">${submit_label(button)}$discard</div>"
     let editor = bloodshad.form(id, body, "prefs-save", attrs)
     bloodshad.card(section, lead, editor)
 }
@@ -243,6 +300,10 @@ priv fn preference_reset() -> html.Html {
     },confirmation)
 }
 
+priv fn studio_bio() -> str {
+    "Design lead at Forma Studio. Building brand identities and digital experiences."
+}
+
 pub fn settings() -> html.Html {
     let sections: Vec<bloodshad.Tab> = []
     let options: Vec<bloodshad.Item> = []
@@ -255,42 +316,54 @@ pub fn settings() -> html.Html {
     html"""
         <div id="account-prefs">
           <div class="prefs-person">
-            <div class="bs-row">${bloodshad.avatar("Demo profile","TP")}<div>
+            <div class="bs-row">${studio_avatar()}<div>
               <strong id="prefs-person-name">Taylor Park</strong>
-              <small id="prefs-person-email">taylor@example.com</small>
+              <small>Forma Studio <span id="prefs-verified" hidden>· Demo code verified</span></small>
             </div></div>
             ${preference_reset()}
           </div>
           <div class="prefs-settings" data-mount="prefs-nav" data-emit="prefs-tab">
             $picker$menu
+            <aside class="prefs-preview" aria-label="Directory preview">
+              <div class="prefs-cover" aria-hidden="true"></div>
+              <div class="prefs-preview-body">
+                <div class="prefs-face">${studio_avatar()}<span id="prefs-availability" data-status="Available">Available</span></div>
+                <strong id="prefs-preview-name">Taylor Park</strong>
+                <small id="prefs-person-email">taylor@example.com</small>
+                <p id="prefs-preview-bio">${studio_bio()}</p>
+                <small class="prefs-caption">${bloodshad.icon("eye")} Directory preview</small>
+              </div>
+            </aside>
           </div>
           <p>Demo settings are saved only in this browser. Use sample data.</p>
         </div>
         """
 }
 
-priv fn reflect_preferences(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
+priv fn preview_preferences(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
     match section {
         "Profile" => {
             let name = form_value(fields,"pref-name","Taylor Park").trim()
-            out.send("text", "#prefs-person-name", name)
-            let initials = ""
-            let count: u64 = 0
-            for word in name.split(" ") {
-                if word.is_empty() { continue }
-                let end: u64 = 1
-                while !word.is_char_boundary(end) { end += 1 }
-                initials.push(word[0..end])
-                count += 1
-                if count == 2 { break }
-            }
-            out.send("text", "#account-prefs [data-slot=avatar]", initials)
+            let status = form_value(fields,"pref-status","Available")
+            out.send("text","#prefs-preview-name",if name.is_empty() { "Your name" } else { name })
+            out.send("text","#prefs-preview-bio",form_value(fields,"pref-bio",studio_bio()))
+            out.send("text","#prefs-availability",status)
+            out.attr("#prefs-availability","data-status",status)
         },
         "Account" => out.send("text", "#prefs-person-email", form_value(fields,"pref-email","taylor@example.com")),
         "Appearance" => out.send("class", "#account-prefs", "${form_value(fields,"pref-density") == "compact"}", "compact"),
         "Billing" => out.send("text", "#pref-total", plan_cost(fields)),
         _ => (),
     }
+}
+
+priv fn reflect_preferences(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
+    if section == "Profile" {
+        out.send("text","#prefs-person-name",form_value(fields,"pref-name","Taylor Park").trim())
+    }
+    let form = "#prefs-${std.text.lower(section)}"
+    out.send("flag","$form [data-click=prefs-discard]","true","disabled")
+    preview_preferences(section,fields,mut out)
 }
 
 priv fn restore_preference(section: str, fields: [bloodshad.Node], mut out: bloodshad.Effects) {
@@ -302,6 +375,15 @@ priv fn restore_preference(section: str, fields: [bloodshad.Node], mut out: bloo
 
 pub fn form_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
     match e.action {
+        "auth-fill" => {
+            out.send("value","#auth-email","taylor@example.com")
+            out.send("value","#auth-password","forma-demo")
+            out.send("remove",">input","","aria-invalid")
+            out.send("remove",">input","","aria-errormessage")
+            out.send("text",">output")
+            out.send("focus","#auth-form button[type=submit]")
+        },
+        "auth-dashboard" => out.send("hash","","examples/dashboard"),
         "auth-step" => auth_open(mut out, e.arg),
         "auth-submit" => auth_submit(e, mut out),
         "prefs-nav" => out.attr("#account-prefs [role=tablist]","aria-orientation","vertical"),
@@ -320,11 +402,27 @@ pub fn form_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
                 bloodshad.update(vertical,mut out)
             }
         },
+        "prefs-edit" => {
+            out.send("flag",">[data-click=prefs-discard]","false","disabled")
+            out.send("text",">output","Unsaved changes")
+            if e.arg == "Billing" {
+                let fields: Vec<bloodshad.Node> = []
+                for item in e.items {
+                    if item.selected { fields.push(bloodshad.Node { id:"pref-cycle", value:item.value.clone() }) }
+                    else if item.id == "pref-seats" { fields.push(item.clone()) }
+                }
+                preview_preferences(e.arg,fields,mut out)
+            } else if e.arg == "Profile" || e.arg == "Account" {
+                preview_preferences(e.arg,e.items,mut out)
+            }
+        },
+        "prefs-discard" => out.send("load","@root","bloodshad.demo.${e.arg}","prefs-undo"),
         "prefs-load" => out.send("load", "@self", "bloodshad.demo.${e.arg}", "prefs-restore"),
-        "prefs-restore" => {
-            if e.value.is_empty() { return }
+        "prefs-restore" | "prefs-undo" => {
+            if e.value.is_empty() && e.action == "prefs-restore" { return }
             let fields = std.json.decode<Vec<bloodshad.Node>>(e.value) ?? []
             restore_preference(e.arg, fields, mut out)
+            if e.action == "prefs-undo" { out.send("focus",">button[type=submit]") }
         },
         "prefs-save" => {
             out.send("prevent")
@@ -382,4 +480,8 @@ test "small and large settings navigations share the same panel" {
     form_demo_event(bloodshad.Event { action: "prefs-tab", value: "4" }, mut out)
     assert out.list[1].target == "#prefs-section"
     assert out.list[1].value == "4"
+}
+
+test "studio projects render their artwork" {
+    assert studio_print(1,"Orbit","Visual identity").as_str().contains("<ellipse")
 }

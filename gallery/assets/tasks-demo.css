@@ -1,0 +1,110 @@
+/* Storefront launch workspace */
+.dd-task-foot { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; color:var(--muted-foreground); font-size:12px; margin-top:18px }
+.dd-task-foot button[data-bs-open] { height:30px; font-size:12px }
+#dd-tasks { container-type:inline-size; min-width:0; font-size:14px }
+.dd-project, .dd-team, .dd-project-title, .dd-task-tools, .dd-line, .dd-progress, .dd-note,
+.dd-notes form, #dd-tasks dialog footer { display:flex; align-items:center; gap:12px }
+.dd-project, .dd-line { justify-content:space-between }
+.dd-project-title > span { display:flex }
+.dd-project-title small, .dd-line > span, .dd-progress span, .dd-caption small,
+.dd-notes h4 span, .dd-properties label { font-size:12px; font-weight:450; color:var(--muted-foreground) }
+#dd-tasks h2, .dd-task-detail h3 { font-size:21px; line-height:1.3; letter-spacing:-.035em; font-weight:600; margin:0 }
+.dd-team [data-slot=avatar] { width:32px; height:32px; margin-left:-8px }
+#dd-tasks [data-bs-open=dd-new-dialog] { background:var(--primary); color:var(--primary-foreground); border-color:transparent; padding:0 13px }
+.dd-task-tools { position:relative; justify-content:space-between; margin:58px 0 16px }
+.dd-progress { position:absolute; top:-38px; inset-inline:0; white-space:nowrap }
+.dd-progress progress { height:5px }
+.dd-filters { display:flex; background:var(--muted); border-radius:var(--radius); padding:3px }
+#dd-tasks .dd-filters button { padding:0 12px; height:30px; font-size:13px; gap:7px; border-radius:calc(var(--radius) - 2px) }
+.dd-filters span { color:var(--muted-foreground); font-size:12px; font-weight:450 }
+#dd-tasks .dd-filters button[aria-pressed=true] { background:var(--background); box-shadow:0 1px 3px #0002 }
+.dd-search { width:min(100%,270px); position:relative }
+.dd-search svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted-foreground); font-size:16px }
+#dd-search { padding-left:35px; font-size:13px }
+.dd-results {
+  display:grid; grid-template-columns:minmax(0, 42fr) minmax(0, 58fr); gap:0;
+  border:1px solid var(--border); border-radius:calc(var(--radius) + 4px); overflow:hidden;
+}
+.dd-results > [data-slot=empty] { grid-column:1/-1; padding:52px 16px }
+.dd-task-list { min-width:0; max-height:590px; overflow:auto }
+#dd-tasks .dd-task-list button {
+  width:100%; gap:14px; height:81px; justify-content:start; text-align:left; padding:12px 20px;
+  border:0; border-bottom:1px solid var(--border); border-radius:0; outline-offset:-3px;
+}
+#dd-tasks .dd-task-list button:last-child { border-bottom:0 }
+#dd-tasks .dd-task-list button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--primary) 7%,var(--background)); box-shadow:inset 3px 0 var(--primary);
+}
+.dd-caption { min-width:0; text-overflow:ellipsis; overflow:hidden; margin-right:auto; white-space:nowrap; letter-spacing:-.014em }
+.dd-caption small { display:flex; align-items:center; gap:10px; margin-top:6px; font-size:11px; letter-spacing:.015em }
+.dd-caption small span { border-left:1px solid var(--border); padding-left:10px }
+.dd-task-list [data-slot=avatar], .dd-note [data-slot=avatar] { width:28px; height:28px }
+.dd-stage { display:inline-grid; place-items:center; flex:none; width:16px; height:16px; border-radius:50%; border:1.7px solid var(--muted-foreground) }
+.dd-stage[data-stage="In progress"] { border-color:#d59013; background:linear-gradient(to right,#e6a522 50%,transparent 50%); box-shadow:inset 0 0 0 2px var(--background) }
+.dd-stage[data-stage=Done] { border:0; background:#249469; color:white }
+#dd-tasks .dd-stage svg { font-size:12px; stroke-width:3 }
+.dd-priority { display:inline-flex; gap:2px; align-items:end; color:#7890ba }
+.dd-priority i { display:block; width:3px; height:6px; border-radius:1px; background:currentColor }
+.dd-priority i:nth-child(2) { height:9px }
+.dd-priority i:nth-child(3) { height:13px }
+.dd-priority[data-level=High] { color:#eb674f }
+.dd-priority[data-level=Medium] { color:#dfa42a }
+.dd-priority[data-level=Low] i:not(:first-child), .dd-priority[data-level=Medium] i:last-child { background:var(--border) }
+.dd-task-detail { min-width:0; border-left:1px solid var(--border); padding:22px 28px 24px; overflow-wrap:anywhere }
+#dd-tasks [data-bs-open=dd-edit-dialog] { font-size:12px; height:29px; padding:0 10px }
+.dd-task-detail > h3 { margin:14px 0 8px }
+.dd-task-detail > p, .dd-note p { margin:0; color:var(--muted-foreground); line-height:1.6; white-space:pre-wrap }
+.dd-properties { display:grid; grid-template-columns:1fr .85fr 1.1fr; gap:10px }
+#dd-tasks dialog .dd-properties label { color:var(--foreground); font-size:14px; font-weight:500 }
+.dd-task-detail > .dd-properties { margin:22px 0 18px }
+#dd-tasks [data-slot=field] { min-width:0; grid-template-columns:minmax(0,1fr) }
+.dd-picker { position:relative; display:flex; align-items:center }
+.dd-picker > span { position:absolute; left:10px; pointer-events:none }
+.dd-picker [data-slot=avatar] { width:19px; height:19px }
+#dd-tasks select { font-size:13px; padding-inline:8px 2px; min-width:0; cursor:pointer }
+#dd-tasks .dd-picker select { padding-left:34px }
+.dd-notes { margin-top:24px; padding-top:20px; border-top:1px solid var(--border) }
+.dd-notes h4 { margin:0; font-size:14px; font-weight:600 }
+.dd-notes h4 span { margin-left:5px }
+.dd-history { max-height:155px; overflow:auto }
+.dd-note { margin-top:14px; align-items:start; font-size:13px; gap:10px }
+.dd-note strong { font-weight:550 }
+.dd-note p { margin-top:3px }
+.dd-notes form { margin-top:16px; gap:8px }
+#dd-note { font-size:13px; height:34px }
+#dd-tasks dialog { width:min(510px,92vw); max-height:90dvh; overflow:auto }
+#dd-tasks dialog form { display:grid; gap:16px; margin-top:20px; grid-template-columns:minmax(0,1fr) }
+#dd-tasks dialog textarea { resize:vertical }
+#dd-tasks dialog footer { justify-content:flex-end; margin-top:4px }
+@container (max-width:980px) {
+  .dd-results { grid-template-columns:minmax(0, 40fr) minmax(0, 60fr) }
+  #dd-tasks .dd-task-list button { gap:10px; padding:12px 14px; font-size:13px }
+  .dd-task-detail { padding:16px 18px }
+}
+@container (max-width:805px) {
+  .dd-task-detail > .dd-properties { display:grid; grid-template-columns:1fr; gap:6px; margin:16px 0 }
+  #dd-tasks .dd-task-detail > .dd-properties > [data-slot=field] { grid-template-columns:80px 1fr; align-items:center }
+}
+@container (max-width:660px) {
+  .dd-results { grid-template-columns:minmax(0,1fr) }
+  .dd-task-list { max-height:198px; scroll-snap-type:y proximity }
+  .dd-task-list button { scroll-snap-align:start }
+  #dd-tasks .dd-task-list button { height:66px; padding:8px 14px; font-size:14px }
+  .dd-task-detail { border:0; border-top:1px solid var(--border) }
+  .dd-team [data-slot=avatar-group] { display:none }
+}
+@container (max-width:540px) {
+  .dd-task-tools { flex-direction:column; align-items:stretch; gap:10px; margin-top:48px; margin-bottom:12px }
+  .dd-progress { top:-32px }
+  .dd-filters button { flex:1 }
+  .dd-search { width:100% }
+  #dd-tasks h2, .dd-task-detail h3 { font-size:18px }
+  .dd-project-title > span { display:none }
+  #dd-tasks dialog .dd-properties { grid-template-columns:1fr }
+}
+@container (max-width:345px) {
+  #dd-tasks .dd-task-list button { gap:9px; padding:8px 10px; font-size:13px }
+  #dd-tasks [data-bs-open=dd-new-dialog] { padding:0 9px; gap:5px; font-size:13px }
+  #dd-tasks h2 { font-size:16px }
+  .dd-task-detail { padding:14px }
+}

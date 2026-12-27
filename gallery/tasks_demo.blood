@@ -1,0 +1,352 @@
+namespace gallery
+
+@derive(std.Json)
+priv struct Task {
+    title: str = ""
+    owner: str = "Taylor Park"
+    group: str = "Design"
+    details: str = ""
+    priority: str = "Medium"
+    status: str = "To do"
+    notes: Vec<str> = []
+}
+
+priv fn tasks() -> Vec<Task> {
+    [
+        Task { title: "Test the checkout flow", owner: "Sofia Ross", group: "QA", priority: "High", status: "In progress", details: "Try checkout on a narrow screen and with a keyboard. Check focus after submitting the billing form with a missing postal code.", notes: ["The payment screen is ready. Please include the guest checkout path in this round."] },
+        Task { title: "Label the analytics chart", owner: "Mira Chan", details: "Include the currency, the reporting period and a readable summary for screen readers." },
+        Task { title: "Plan the release", group: "Planning", priority: "High", status: "In progress", details: "Set the launch date with the team. Assign one person to monitor incoming reports." },
+        Task { title: "Review the icon set", owner: "Mira Chan", status: "Done", priority: "Low", details: "Verify the stroke width of the navigation icons against the original grid." },
+        Task { title: "Draft a migration guide", owner: "Alex Foster", group: "Writing", details: "List breaking changes and provide a working example of the updated component API." },
+        Task { title: "Verify dark mode", owner: "Sofia Ross", group: "QA", status: "Done", details: "Check form labels and validation messages on both the light and dark backgrounds." },
+    ]
+}
+
+@derive(std.Json)
+priv struct TaskState {
+    items: Vec<Task>
+    selected: u64 = 0
+    query: str = ""
+    filter: str = "All"
+}
+
+priv fn task_members() -> Vec<str> {
+    ["Taylor Park","Sofia Ross","Mira Chan","Alex Foster"]
+}
+
+priv fn task_avatar(name: str) -> html.Html {
+    match name {
+        "Sofia Ross" => bloodshad.avatar(name,"SR","assets/1494790108377-be9c29b29330.jpg"),
+        "Mira Chan" => bloodshad.avatar(name,"MC","assets/1534528741775-53994a69daeb.jpg"),
+        "Alex Foster" => bloodshad.avatar(name,"AF","assets/1500648767791-00dcc994a43e.jpg"),
+        _ => bloodshad.avatar("Taylor Park","TP","assets/1506794778202-cad84cf45f1d.jpg"),
+    }
+}
+
+priv fn task_filters(s: TaskState) -> html.Html {
+    let count = s.items.len()
+    let done: u64 = 0
+    for t in s.items { if t.status == "Done" { done += 1 } }
+    let progress = bloodshad.progress("Project progress",(100 * done / count).to_u32())
+    let buttons: Vec<html.Html> = []
+    for name in ["All","Open","Done"] {
+        let n = if name == "Done" { done } else if name == "Open" { count - done } else { count }
+        let attrs = html.Attrs.new().set("data-click","dd-status").set("data-arg",name).set("aria-pressed","${s.filter == name}")
+        buttons.push(bloodshad.button(html"$name<span>$n</span>", bloodshad.Button { variant: .Ghost, size: .Sm, attrs: attrs }))
+    }
+    html"""
+        <div class="dd-progress">$progress<span>$done of $count complete</span></div>
+        <div class="dd-filters" role="group" aria-label="Filter by status">${html.Html.concat(buttons)}</div>
+        """
+}
+
+priv fn task_indicator(status: str) -> html.Html {
+    let mark = if status == "Done" { bloodshad.icon("check") } else { html.Html.empty() }
+    html"<span class=\"dd-stage\" data-stage=\"$status\" aria-hidden=\"true\">$mark</span>"
+}
+
+priv fn task_priority(value: str) -> html.Html {
+    html"<span class=\"dd-priority\" data-level=\"$value\" aria-hidden=\"true\"><i></i><i></i><i></i></span>"
+}
+
+priv fn task_option(prefix: str, name: str, value: str, values: [str], icon: html.Html) -> html.Html {
+    let items: Vec<bloodshad.Item> = []
+    for v in values { items.push(bloodshad.Item { text: v.clone(), value: v.clone() }) }
+    let id = "$prefix-$name"
+    let attrs = html.Attrs.new()
+    if prefix == "dd" { attrs = attrs.clone().set("data-change","dd-set").set("data-arg",name) }
+    let picker = bloodshad.native_select(id,name,items,value,attrs)
+    let input = if prefix == "dd" { html"<div class=\"dd-picker\">$icon$picker</div>" } else { picker }
+    bloodshad.field(id,name,input)
+}
+
+priv fn task_properties(prefix: str, t: Task) -> html.Html {
+    let status = task_option(prefix,"Status",t.status,["To do","In progress","Done"],task_indicator(t.status))
+    let priority = task_option(prefix,"Priority",t.priority,["High","Medium","Low"],task_priority(t.priority))
+    let owner = task_option(prefix,"Owner",t.owner,task_members(),task_avatar(t.owner))
+    html"<div class=\"dd-properties\">$status$priority$owner</div>"
+}
+
+priv fn task_editor(t: Task, edit: bool) -> html.Html {
+    let prefix = if edit { "dd-edit" } else { "dd-new" }
+    let label = if edit { "Edit task" } else { "New task" }
+    let icon = if edit { html.Html.empty() } else { bloodshad.icon("plus") }
+    let title = bloodshad.input("$prefix-title",bloodshad.Input {
+        value: t.title.clone(), required: true, placeholder: "What needs to be done?",
+        attrs: html.Attrs.new().flag("autofocus").set("maxlength","100").set("pattern",".*\\S.*"),
+    })
+    let name = bloodshad.field("$prefix-title","Task title",title)
+    let details = bloodshad.field("$prefix-body","Description",bloodshad.textarea("$prefix-body","Add context or acceptance criteria…",t.details,html.Attrs.new().set("maxlength","1000")))
+    let group = task_option(prefix,"Team",t.group,["Design","QA","Planning","Writing"],html.Html.empty())
+    let properties = task_properties(prefix,t)
+    let action = if edit { "Save changes" } else { "Create task" }
+    let submit = bloodshad.button(html"$action",bloodshad.Button { submit: true })
+    let cancel = bloodshad.button(html"Cancel",bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().flag("data-bs-close") })
+    let fields = html"""
+        <form method="dialog" data-submit="dd-save" data-arg="$prefix">
+          $name$details$group$properties
+          <footer>$cancel$submit</footer>
+        </form>
+        """
+    bloodshad.dialog(html"$icon$label",bloodshad.Modal { id: "$prefix-dialog", title: label, description: "Storefront launch · Saved in this browser" },fields)
+}
+
+priv fn task_detail(t: Task, i: u64) -> html.Html {
+    let label = if t.status == "Done" { "Reopen task" } else { "Mark as done" }
+    let toggle = bloodshad.button(html"${bloodshad.icon("check")}$label",bloodshad.Button { size: .Sm, attrs: html.Attrs.new().set("data-click","dd-complete") })
+    let notes: Vec<html.Html> = []
+    let avatar = task_avatar("Taylor Park")
+    for text in t.notes {
+        notes.push(html"<div class=\"dd-note\">$avatar<div><strong>Taylor Park</strong><p>$text</p></div></div>")
+    }
+    let add = bloodshad.input("dd-note",bloodshad.Input {
+        placeholder: "Add a project note…", required: true,
+        attrs: html.Attrs.new().set("maxlength","500").set("aria-label","New note").set("pattern",".*\\S.*"),
+    })
+    let submit = bloodshad.button(html"${bloodshad.icon("arrow-right")}",bloodshad.Button {
+        submit: true, size: .IconSm, attrs: html.Attrs.new().set("aria-label","Add note"),
+    })
+    html"""
+        <div class="dd-task-detail">
+          <div class="dd-line"><span>TASK-${i + 101} / ${t.group}</span>${task_editor(t,true)}</div>
+          <h3>${t.title}</h3>
+          <p>${t.details}</p>
+          ${task_properties("dd",t)}
+          $toggle
+          <div class="dd-notes">
+            <h4>Notes <span>${t.notes.len()}</span></h4>
+            <div class="dd-history">${html.Html.concat(notes)}</div>
+            <form data-submit="dd-note">$add$submit</form>
+          </div>
+        </div>
+        """
+}
+
+priv fn task_results(mut s: TaskState) -> html.Html {
+    let found: Vec<u64> = []
+    for i in 0..s.items.len() {
+        let t = s.items[i].clone()
+        let done = t.status == "Done"
+        if (s.filter == "Open" && done) || (s.filter == "Done" && !done) { continue }
+        if bloodshad.includes("TASK-${i + 101} ${t.title} ${t.owner} ${t.group} ${t.priority} ${t.status}",s.query) { found.push(i) }
+    }
+    if found.is_empty() {
+        let reset = bloodshad.button(html"Clear filters", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click","dd-reset") })
+        return bloodshad.empty("No matching tasks","Change your search or filter.",reset)
+    }
+    if !found.contains(s.selected) { s.selected = found[0] }
+    let buttons: Vec<html.Html> = []
+    for i in found {
+        let t = s.items[i].clone()
+        let attrs = html.Attrs.new().set("data-click","dd-task").set("data-arg","$i").set("aria-pressed","${s.selected == i}")
+            .set("aria-label","${t.title}, ${t.group}, ${t.status}, ${t.priority} priority, ${t.owner}, TASK-${i + 101}")
+        let label = html"""
+            ${task_indicator(t.status)}
+            <span class="dd-caption">${t.title}<small>TASK-${i + 101} <span>${t.group}</span></small></span>
+            <span title="${t.priority} priority">${task_priority(t.priority)}</span>
+            ${task_avatar(t.owner)}
+            """
+        buttons.push(bloodshad.button(label, bloodshad.Button { variant: .Ghost, attrs: attrs }))
+    }
+    html"""
+        <div class="dd-task-list" role="group" aria-label="Select a task">${html.Html.concat(buttons)}</div>
+        ${task_detail(s.items[s.selected],s.selected)}
+        """
+}
+
+pub fn tasks_demo() -> html.Html {
+    let s = TaskState { items: tasks() }
+    let results = task_results(mut s)
+    let search = bloodshad.input("dd-search",bloodshad.Input {
+        kind: .Search, placeholder: "Search tasks or people…",
+        attrs: html.Attrs.new().set("data-input","dd-find").set("aria-label","Search tasks"),
+    })
+    let reset = bloodshad.button(html"Restore sample tasks",bloodshad.Button {
+        variant: .Destructive, attrs: html.Attrs.new().set("data-click","dd-reset-sample")
+    })
+    let confirm = bloodshad.alert_dialog(html"Reset demo",bloodshad.Modal {
+        id: "dd-task-reset", title: "Restore sample tasks?",
+        description: "Discard your changes, new tasks and notes in this browser."
+    },reset)
+    let people: Vec<html.Html> = []
+    for name in task_members() { people.push(task_avatar(name)) }
+    html"""
+        <div id="dd-tasks" data-bs-root data-mount="dd-restore" data-state="${std.json.encode(s)}">
+          <div class="dd-project">
+            <div class="dd-project-title"><span>${studio_mark()}</span><div><small>Forma Studio</small><h2>Storefront launch</h2></div></div>
+            <div class="dd-team">${bloodshad.avatar_group(html.Html.concat(people))}${task_editor(Task {},false)}</div>
+          </div>
+          <div class="dd-task-tools">
+            <div class="dd-status-controls">${task_filters(s)}</div>
+            <div class="dd-search">${bloodshad.icon("search")}$search</div>
+          </div>
+          <div class="dd-results">$results</div>
+          <div class="dd-task-foot"><span>Tasks and notes stay in this browser.</span>$confirm</div>
+        </div>
+        """
+}
+
+priv fn task_fill(mut out: bloodshad.Effects, id: str, t: Task) {
+    out.send("value","$id-title",t.title)
+    out.send("value","$id-body",t.details)
+    out.send("value","$id-Team",t.group)
+    out.send("value","$id-Status",t.status)
+    out.send("value","$id-Owner",t.owner)
+    out.send("value","$id-Priority",t.priority)
+}
+
+pub fn task_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    if e.root != "dd-tasks" || (!e.action.starts_with("dd-") && e.action != "open") { return }
+    let key = "bloodshad.demo.tasks.v1"
+    if e.action == "dd-restore" {
+        // Keep the original, server-rendered state before applying local edits.
+        out.attr(">[data-click=dd-reset-sample]","value",e.state)
+        out.send("load","@root",key,"dd-loaded")
+        return
+    }
+    let s = std.json.decode<TaskState>(e.state) ?? TaskState { items: [] }
+    let i = s.selected
+    if i >= s.items.len() { return }
+    let focus = ""
+    let save = false
+    match e.action {
+        "open" => {
+            // A dismissed dialog may still have unsaved values in its controls.
+            if e.arg == "dd-edit-dialog" {
+                task_fill(mut out,"#dd-edit",s.items[i])
+            } else if e.arg == "dd-new-dialog" {
+                task_fill(mut out,"#dd-new",Task {})
+            }
+            return
+        },
+        "dd-loaded" => {
+            if e.value.is_empty() { return }
+            let stored = std.json.decode<TaskState>(e.value) ?? s.clone()
+            if stored.selected >= stored.items.len() { return }
+            s.items = stored.items.clone()
+            s.selected = stored.selected
+        },
+        "dd-status" => {
+            s.filter = e.arg.clone()
+            focus = ">[data-click=dd-status][aria-pressed=true]"
+        },
+        "dd-find" => s.query = e.value.clone(),
+        "dd-task" => {
+            s.selected = std.num.parse_u64(e.arg) ?? 0
+            focus = ">[data-click=dd-task][aria-pressed=true]"
+        },
+        "dd-set" => {
+            match e.arg {
+                "Status" => s.items[i].status = e.value.clone(),
+                "Priority" => s.items[i].priority = e.value.clone(),
+                "Owner" => s.items[i].owner = e.value.clone(),
+                _ => return,
+            }
+            save = true
+            focus = "#dd-${e.arg}"
+        },
+        "dd-note" => {
+            out.send("prevent")
+            if e.fields.is_empty() { return }
+            let note = e.fields[0].value.trim()
+            if note.is_empty() { return }
+            s.items[i].notes.push(note.clone())
+            save = true
+            focus = "#dd-note"
+        },
+        "dd-save" => {
+            out.send("prevent")
+            let t = Task {}
+            for field in e.fields {
+                match field.id {
+                    "dd-new-title" | "dd-edit-title" => t.title = field.value.trim().clone(),
+                    "dd-new-body" | "dd-edit-body" => t.details = field.value.trim().clone(),
+                    "dd-new-Status" | "dd-edit-Status" => t.status = field.value.clone(),
+                    "dd-new-Owner" | "dd-edit-Owner" => t.owner = field.value.clone(),
+                    "dd-new-Priority" | "dd-edit-Priority" => t.priority = field.value.clone(),
+                    "dd-new-Team" | "dd-edit-Team" => t.group = field.value.clone(),
+                    _ => {},
+                }
+            }
+            if t.title.is_empty() { return }
+            out.send("close","@dialog")
+            if e.arg == "dd-edit" {
+                t.notes = s.items[i].notes.clone()
+                s.items[i] = t
+            } else {
+                s.selected = s.items.len()
+                s.items.push(t)
+                s.query = ""
+                s.filter = "All"
+                out.send("value","#dd-search")
+            }
+            save = true
+            focus = ">[data-click=dd-task][aria-pressed=true]"
+        },
+        "dd-complete" => {
+            let done = s.items[i].status == "Done"
+            s.items[i].status = if done { "To do" } else { "Done" }
+            notice(mut out,if done { "Task reopened" } else { "Task completed" })
+            save = true
+            focus = ">[data-click=dd-complete]"
+        },
+        "dd-reset-sample" => {
+            out.send("close","#dd-task-reset")
+            s = std.json.decode<TaskState>(e.value) ?? return
+            out.send("value","#dd-search")
+            out.send("save","@root","",key)
+            focus = "#dd-search"
+            notice(mut out,"Sample tasks restored")
+        },
+        "dd-reset" => {
+            s.filter = "All"
+            s.query = ""
+            out.send("value","#dd-search")
+            focus = "#dd-search"
+        },
+        _ => return,
+    }
+    if save { out.send("save","@root",std.json.encode(s),key) }
+    let results = task_results(mut s)
+    out.render(">.dd-results",results)
+    if e.action != "dd-find" && e.action != "dd-task" {
+        out.render(">.dd-status-controls",task_filters(s))
+    }
+    if save && i != s.selected { focus = ">[data-click=dd-task][aria-pressed=true]" }
+    if save { out.send("focus",">[data-click=dd-reset]") }
+    if e.action == "dd-note" { out.send("scroll-end",">.dd-history") }
+    out.attr("@root","data-state",std.json.encode(s))
+    if !focus.is_empty() { out.send("focus",focus) }
+}
+
+test "task changes stay attached to the filtered record" {
+    let s = TaskState { items: tasks(), query: "migration" }
+    assert task_results(mut s).as_str().contains("Draft a migration guide")
+    assert s.selected == 4
+    let out = bloodshad.Effects {}
+    task_event(bloodshad.Event { action: "dd-complete", root: "dd-tasks", state: std.json.encode(s) },mut out)
+    let after = std.json.decode<TaskState>(out.list[out.list.len() - 2].value)?
+    assert after.items[4].status == "Done"
+    after.filter = "Open"
+    assert task_results(mut after).as_str().contains("No matching tasks")
+}

@@ -1,0 +1,105 @@
+/* The ledger and the dashboard share one DataTable and the same receipt. */
+.iv-head, .iv-foot, .iv-foot a, #iv-detail .bs-row, .iv-receipt div {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px;
+}
+.iv-head h2 { font-size:22px; line-height:1.3; letter-spacing:-.035em; margin:0 }
+.iv-head p { margin:4px 0 0; font-size:13px }
+.iv-title { display:flex; align-items:center; gap:11px }
+.iv-head > .bs-row { flex-wrap:wrap; justify-content:flex-start; gap:8px }
+.iv-head button[data-bs-open=iv-new] {
+  background:var(--primary); color:var(--primary-foreground); border-color:transparent;
+}
+.iv-head button[data-bs-open=iv-new]:hover { opacity:.9 }
+#iv-details > button { display:none }
+#iv-summary {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:24px 0;
+  border:1px solid var(--border); border-radius:calc(var(--radius) + 4px); overflow:hidden;
+}
+#iv-summary button {
+  align-items:start; flex-direction:column; height:auto; padding:18px 22px; gap:8px; border:none;
+  border-radius:0; outline-offset:-3px; color:var(--muted-foreground); font-size:13px;
+}
+#iv-summary button + button { border-left:1px solid var(--border) }
+#iv-summary button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--primary) 4%,var(--background)); box-shadow:inset 0 -2px var(--primary);
+}
+#iv-summary span { display:inline-flex; align-items:center; gap:7px }
+#iv-summary small { font-size:12px; font-weight:400 }
+#iv-summary span::before {
+  content:""; width:7px; height:7px; background:var(--muted-foreground); border-radius:50%;
+}
+#iv-summary [data-arg=Paid] span::before { background:var(--dd-green) }
+#iv-summary [data-arg=Pending] span::before { background:var(--dd-gold) }
+#iv-summary strong { font-size:24px; font-weight:570; letter-spacing:-.04em; color:var(--foreground) }
+.iv-grid .bs-results [data-slot=table] { border-radius:calc(var(--radius) + 4px) }
+.iv-grid .bs-results :is(th,td) { padding-block:10px; text-align:left; font-size:13px }
+.iv-grid .bs-results th { font-size:12px; height:42px }
+.iv-grid .bs-results td { white-space:normal }
+.iv-grid .bs-results td:has(>strong), .iv-grid .bs-results th:has([data-arg="4"]) { text-align:right }
+.iv-grid .bs-results td[colspan] { text-align:center; padding:36px 8px }
+.iv-grid .bs-results time { white-space:nowrap; color:var(--muted-foreground); font-size:13px }
+.iv-grid .bs-results td:nth-child(2) { width:18% }
+.iv-grid .bs-results td strong { font-weight:560 }
+.iv-grid [data-click=iv-open] { font-size:13px; padding-inline:0; gap:8px; border:none }
+.iv-grid [data-click=iv-open]:hover { text-decoration:underline; text-underline-offset:3px }
+.iv-grid [data-click=iv-open] svg { color:var(--muted-foreground) }
+.iv-grid th button { min-height:24px }
+.iv-grid th button:hover { color:var(--foreground) }
+.iv-grid .bs-results .bs-row { gap:8px }
+.iv-customer { display:flex; align-items:center; text-align:left; gap:10px; font-weight:530 }
+.iv-customer small {
+  display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--muted-foreground);
+  overflow-wrap:anywhere; max-width:26ch;
+}
+.iv-status { display:inline-flex; align-items:center; font-weight:500 }
+.iv-status::before { content:""; border-radius:50% }
+.iv-foot { margin-top:24px; font-size:12px; color:var(--muted-foreground) }
+.iv-foot a { font-size:13px; color:var(--foreground); gap:5px }
+.iv-foot a:hover { text-decoration:underline }
+.iv-head dialog p { margin:0 }
+#iv-detail, #iv-new { width:min(420px,92vw); max-height:92dvh }
+#iv-new form { gap:16px }
+#iv-form output:empty { display:none }
+#iv-form output { color:var(--destructive) }
+.iv-receipt { display:grid; gap:16px; font-size:14px }
+.iv-receipt > .iv-customer { padding-block:4px 18px; border-bottom:1px dashed var(--border) }
+.iv-receipt div:last-child { padding-block:16px; border-top:1px dashed var(--border) }
+.iv-receipt strong { font-size:24px; letter-spacing:-.04em }
+#iv-detail .bs-row button { flex-grow:1 }
+@container (max-width:760px) {
+  .iv-grid table { table-layout:auto }
+  .iv-grid .bs-results :is(thead,tbody) { display:block }
+  .iv-grid .bs-results table { display:block }
+  .iv-grid .bs-results thead tr { display:flex; gap:4px 12px; padding:8px 12px; flex-wrap:wrap }
+  .iv-grid .bs-results th { display:inline-flex; height:auto; padding:0; border:0; width:auto; font-size:11px }
+  .iv-grid .bs-results th:first-child { display:none }
+  .iv-grid .bs-results th button { width:auto; white-space:nowrap }
+  .iv-grid .bs-results tbody tr {
+    display:grid; padding:14px 12px; grid-template-columns:20px 1fr auto;
+    align-items:center; gap:8px 6px; border-top:1px solid var(--border);
+  }
+  .iv-grid .bs-results td { padding:0; height:auto; width:auto; border:0 }
+  .iv-grid .bs-results td:first-child { width:auto; grid-column:1 }
+  .iv-grid .bs-results td:nth-child(2) { width:auto; grid-column:2; grid-row:1 }
+  .iv-grid .bs-results td[colspan] { grid-column:1/-1 }
+  .iv-grid td:has(.iv-status) { grid-column:3; grid-row:1; justify-self:end }
+  .iv-grid td:has(.iv-customer) { grid-column:2; grid-row:2 }
+  .iv-grid td:has(strong) { grid-column:3; grid-row:2 }
+  .iv-grid td:has(time) { grid-column:2/-1; grid-row:3 }
+  .iv-grid [data-click=iv-open] { height:26px }
+  .iv-grid .bs-results time { font-size:12px }
+  .iv-grid .bs-results .iv-customer [data-slot=avatar] { display:none }
+  #iv-summary button { padding:14px 12px }
+  #iv-summary strong { font-size:19px }
+}
+@container (max-width:480px) {
+  .iv-title svg { width:32px; height:32px }
+  .iv-title h2 { font-size:19px }
+  .iv-head .bs-row > button { font-size:13px; padding-inline:10px }
+  #iv-summary { margin-block:16px }
+  #iv-summary button { gap:5px; padding:12px 7px; font-size:12px }
+  #iv-summary strong { font-size:clamp(11px,4cqi,18px); white-space:normal; overflow-wrap:anywhere }
+  #iv-summary span { gap:4px }
+  #iv-summary span::before { display:none }
+  #iv-summary small { font-size:11px }
+}

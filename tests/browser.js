@@ -6,6 +6,9 @@ import { themeFlows } from "./theme-flows.js"
 import { chartFlows } from "./chart-flows.js"
 import { contentFlows } from "./content-flows.js"
 import { dataFlows } from "./data-flows.js"
+import { dashboardFlows } from "./dashboard-flows.js"
+import { invoiceFlows } from "./invoice-flows.js"
+import { taskFlows } from "./tasks-flows.js"
 import { formFlows, fieldFlows } from "./form-flows.js"
 import { navigationFlows } from "./navigation-flows.js"
 import { chromium } from "playwright"
@@ -189,7 +192,10 @@ try {
   }
   await click("#theme")
   await navigationFlows(page)
+  await dashboardFlows(page)
   await dataFlows(page)
+  await invoiceFlows(page)
+  await taskFlows(page)
   await formFlows(page)
   await fieldFlows(page)
   await contentFlows(page)

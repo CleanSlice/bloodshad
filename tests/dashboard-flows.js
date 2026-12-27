@@ -1,0 +1,72 @@
+import assert from "node:assert/strict"
+
+export async function dashboardFlows(page) {
+  await page.evaluate(() => { location.hash = "examples/dashboard" })
+  const app = page.locator("#demo-dashboard")
+  await app.waitFor()
+  const period = app.getByRole("group", {name:"Reporting period"})
+  const quick = name => period.getByRole("button", {name,exact:true})
+  const chart = app.getByRole("combobox", {name:"Chart type"})
+  const totals = () => app.locator(".dd-amount").allTextContents()
+  const details = app.getByRole("group", {name:"Monthly invoice details"})
+  const start = app.getByLabel("Start date")
+  const end = app.getByLabel("End date")
+  const custom = async (first,last) => {
+    await start.fill(first)
+    await end.fill(last)
+    await app.getByRole("button", {name:"Apply"}).click()
+    assert.equal(await period.locator("[aria-pressed=true]").count(), 0)
+  }
+
+  assert.equal(await app.locator(".dd-spark polyline").count(), 3)
+  assert.deepEqual(await details.locator("button b").allTextContents(),
+    ["$1,350","$2,470","$1,820","$3,300","$2,890","$4,450"])
+  assert.ok(await app.locator(".dd-customer > button").evaluateAll(buttons =>
+    buttons.every(button => {
+      const icon = button.querySelector("svg").getBoundingClientRect()
+      const name = button.querySelector(".dd-name").getBoundingClientRect()
+      return icon.left > name.right && icon.top < name.bottom
+    })), "Transaction arrows stay beside the customer at narrow widths")
+  const june = details.getByRole("button", {name:/Jun/})
+  await june.press("Enter")
+  const history = app.getByRole("dialog", {name:"June 2026 invoices"})
+  await history.waitFor()
+  assert.match(await history.innerText(), /\$4,450 received · \$1,460 outstanding/)
+  assert.equal(await history.locator("[data-slot=item]").count(), 4)
+  assert.match(await history.innerText(), /Orbit · Paid/)
+  await page.keyboard.press("Escape")
+  await history.waitFor({state:"hidden"})
+  assert.ok(await june.evaluate(button => button === document.activeElement))
+
+  await chart.click()
+  await app.getByRole("option", {name:"Bar",exact:true}).click()
+  await quick("Q1").press("Enter")
+  assert.equal(await quick("Q1").getAttribute("aria-pressed"), "true")
+  assert.equal(await end.inputValue(), "2026-03-31")
+  assert.deepEqual(await totals(), ["$5,640","$0","6 / 6"])
+  assert.equal(await app.locator(".dd-graph svg rect").count(), 3)
+  await quick("Q2").click()
+  assert.equal(await start.inputValue(), "2026-04-01")
+  assert.deepEqual(await totals(), ["$10,640","$2,060","5 / 8"])
+  await quick("June").click()
+  assert.deepEqual(await totals(), ["$4,450","$1,460","2 / 4"])
+  assert.equal(await app.locator(".dd-graph svg rect").count(), 1)
+
+  await custom("2026-06-03","2026-06-03")
+  assert.deepEqual(await totals(), ["$0","$540","0 / 1"])
+  await app.getByText("No payments received", {exact:true}).waitFor()
+  await june.click()
+  assert.match(await history.innerText(), /Fold · Pending/)
+  await page.keyboard.press("Escape")
+  await custom("2026-06-04","2026-06-05")
+  await app.getByText("No matching invoices", {exact:true}).waitFor()
+  assert.equal(await app.locator(".dd-amount").count(), 0)
+  await quick("All months").click()
+  assert.equal(await chart.innerText(), "Bar")
+  assert.equal(await start.inputValue(), "2026-01-01")
+  assert.equal(await end.inputValue(), "2026-06-30")
+  await app.getByRole("button", {name:"Actions"}).click()
+  await app.getByRole("menuitem", {name:"Reset date range"}).click()
+  assert.equal(await chart.innerText(), "Area")
+  assert.deepEqual(await totals(), ["$16,280","$2,060","11 / 14"])
+}

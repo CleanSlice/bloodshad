@@ -1,0 +1,414 @@
+namespace gallery
+
+// All totals, charts and reports use the same local invoices, in posting order.
+@derive(std.Json)
+pub struct Invoice {
+    pub day: str
+    pub client: str
+    pub initials: str
+    pub amount: u32
+    pub paid: bool
+    pub number: u64 = 0
+    pub project: str = ""
+}
+
+priv fn invoice(day: str, client: str, initials: str, amount: u32, paid: bool = true) -> Invoice {
+    Invoice { day: day.clone(), client: client.clone(), initials: initials.clone(), amount: amount, paid: paid }
+}
+
+pub fn invoices(start: str = "", end: str = "") -> Vec<Invoice> {
+    let records = [
+        invoice("2026-01-09", "Mira Chan", "MC", 450),
+        invoice("2026-01-25", "Alex Foster", "AF", 900),
+        invoice("2026-02-02", "Owen Reed", "OR", 1800),
+        invoice("2026-02-22", "Eva Costa", "EC", 670),
+        invoice("2026-03-05", "Sofia Ross", "SR", 980),
+        invoice("2026-03-15", "Mira Chan", "MC", 840),
+        invoice("2026-04-01", "Sam Jordan", "SJ", 2100),
+        invoice("2026-04-22", "Owen Reed", "OR", 1200),
+        invoice("2026-05-03", "Eva Costa", "EC", 600, false),
+        invoice("2026-05-18", "Alex Foster", "AF", 2890),
+        invoice("2026-06-03", "Sofia Ross", "SR", 540, false),
+        invoice("2026-06-08", "Mira Chan", "MC", 1800),
+        invoice("2026-06-16", "Liam Hayes", "LH", 920, false),
+        invoice("2026-06-25", "Nora Park", "NP", 2650),
+    ]
+    for i in 0..records.len() {
+        records[i].number = 1041 + i
+        records[i].project = match records[i].initials {
+            "MC" => "Orbit", "AF" => "Off Grid", "OR" => "Form & Field",
+            "EC" => "Northline", "SR" => "Fold", "SJ" => "Waymark",
+            "LH" => "Frame", _ => "Index",
+        }
+    }
+    dated(records,start,end)
+}
+
+@derive(std.Json)
+pub struct InvoiceView {
+    pub records: str = ""
+    pub filter: str = "All"
+    pub start: str = ""
+    pub end: str = ""
+    pub mode: str = "area"
+}
+
+priv fn dated(records: [Invoice], start: str, end: str) -> Vec<Invoice> {
+    let rows: Vec<Invoice> = []
+    for r in records {
+        if r.day >= start && (end.is_empty() || r.day <= end) { rows.push(r.clone()) }
+    }
+    rows
+}
+
+pub fn ledger_invoices(ledger: str, start: str = "", end: str = "") -> Vec<Invoice> {
+    if ledger.is_empty() { return invoices(start,end) }
+    let records = std.json.decode<Vec<Invoice>>(ledger) ?? return invoices(start,end)
+    if records.len() > 60 { return invoices(start,end) }
+    let seen: Vec<u64> = []
+    for r in records {
+        if r.day < "2026-01-01" || r.day > "2026-06-30" || r.day.len() != 10 ||
+           r.amount == 0 || r.amount > 999999 || r.number < 1041 || r.number > 999999 ||
+           seen.contains(r.number) || r.project.len() > 180 || r.client.len() > 180 ||
+           r.initials.len() > 8 { return invoices(start,end) }
+        let .Ok(_) = try std.time.parse_date(r.day) else { return invoices(start,end) }
+        seen.push(r.number)
+    }
+    dated(records,start,end)
+}
+
+// Group whole-dollar sample amounts for display. Table rows stay numeric for sorting.
+pub fn usd(value: u32) -> str {
+    let digits = "$value"
+    let amount = r"$"
+    for i in 0..digits.len() {
+        if i > 0 && (digits.len() - i) % 3 == 0 { amount.push(",") }
+        amount.push(digits[i..i+1])
+    }
+    amount
+}
+
+priv fn settlement(paid: bool) -> str { if paid { "Paid" } else { "Pending" } }
+
+priv fn invoice_date(day: str) -> str {
+    let date = std.time.parse_date(day) ?? return day.clone()
+    "${std.time.month_long(date.month)[0..3]} ${day[8..10]}, 2026"
+}
+
+priv fn invoice_status(row: Invoice) -> html.Html {
+    html"<span class=\"iv-status\" data-paid=\"${row.paid}\">${settlement(row.paid)}</span>"
+}
+
+priv fn invoice_customer(row: Invoice) -> html.Html {
+    let avatar = bloodshad.avatar(row.client,row.initials)
+    html"""
+        <span class="iv-customer" data-client="${row.initials}">
+          $avatar<span>${row.client}<small>${row.project}</small></span>
+        </span>
+        """
+}
+
+priv fn invoice_rows(id: str, rows: [Invoice], filter: str, previous: str = "") -> html.Html {
+    let data = bloodshad.DataTable {
+        title: "Invoices"
+        headers: ["Invoice", "Customer", "Posted", "Status", "Amount (USD)"]
+        rows: []
+        descending: true
+        sort: 2
+        numeric: [4]
+    }
+    if !previous.is_empty() {
+        let old = std.json.decode<bloodshad.DataTable>(previous) ?? data.clone()
+        data.sort = old.sort
+        data.descending = old.descending
+        data.hidden = old.hidden.clone()
+        data.query = old.query.clone()
+    }
+    for row in rows {
+        let status = settlement(row.paid)
+        if filter == "All" || status == filter {
+            data.rows.push(["INV-${row.number}","${row.client} ${row.project}",row.day.clone(),status,"${row.amount}"])
+        }
+    }
+    html"<div class=\"iv-grid\" data-mount=\"iv-mount\" data-arg=\"$id\">${bloodshad.data_table(id,data)}</div>"
+}
+
+pub fn billing_table(id: str, rows: [Invoice]) -> html.Html { invoice_rows(id,rows,"All") }
+
+// Only enrich mounted rows. Sorting, paging, column visibility and selection stay in DataTable.
+priv fn invoice_cells(e: bloodshad.Event, view: InvoiceView, mut out: bloodshad.Effects) {
+    let d = std.json.decode<bloodshad.DataTable>(e.state) ?? return
+    let i = std.num.parse_u64(e.arg) ?? return
+    if i >= d.rows.len() || d.rows[i].len() != 5 { return }
+    for row in ledger_invoices(view.records) {
+        let id = "INV-${row.number}"
+        if d.rows[i][0] != id { continue }
+        let target = ">tr:has([data-change=row][data-arg='$i']) td"
+        let trigger = bloodshad.button(html"${bloodshad.icon("file-text")}$id",bloodshad.Button {
+            variant: .Ghost, size: .Sm
+            attrs: html.Attrs.new().set("data-click","iv-open").set("data-arg","${row.number}").set("aria-haspopup","dialog")
+        })
+        let cells = [trigger,invoice_customer(row),html"<time datetime=\"${row.day}\">${invoice_date(row.day)}</time>",invoice_status(row),html"<strong>${usd(row.amount)}</strong>"]
+        let pos: u64 = 1
+        for col in 0..cells.len() {
+            if d.hidden.contains(col) { continue }
+            pos += 1
+            out.render("$target:nth-child($pos)",cells[col])
+        }
+        out.attr("@self","aria-label","Select $id")
+        return
+    }
+}
+
+priv fn invoice_summary(rows: [Invoice], filter: str) -> html.Html {
+    let cards: Vec<html.Html> = []
+    for status in ["All","Paid","Pending"] {
+        let total: u32 = 0
+        let count: u64 = 0
+        for row in rows {
+            if status == "All" || status == settlement(row.paid) {
+                total += row.amount
+                count += 1
+            }
+        }
+        let body = html"<span>$status <small>$count</small></span><strong>${usd(total)}</strong>"
+        cards.push(bloodshad.button(body,bloodshad.Button {
+            variant: .Ghost
+            attrs: html.Attrs.new().set("data-click","iv-filter").set("data-arg",status).set("aria-pressed","${filter == status}")
+        }))
+    }
+    html.Html.concat(cards)
+}
+
+priv fn invoice_creator() -> html.Html {
+    let items: Vec<bloodshad.Item> = []
+    let clients: Vec<str> = []
+    for row in invoices() {
+        if clients.contains(row.initials) { continue }
+        clients.push(row.initials.clone())
+        items.push(bloodshad.Item { value: row.initials.clone(), text: row.client.clone() })
+    }
+    let customer = bloodshad.native_select("iv-client","Customer",items,"MC")
+    let project = bloodshad.input("iv-project",bloodshad.Input {
+        placeholder: "Orbit campaign", required: true
+        attrs: html.Attrs.new().set("maxlength","42")
+    })
+    let amount = bloodshad.input("iv-total",bloodshad.Input {
+        kind: .Number, placeholder: "1200", required: true
+        attrs: html.Attrs.new().set("min","1").set("max","999999").set("step","1")
+    })
+    let date = bloodshad.input("iv-day",bloodshad.Input {
+        kind: .Date, value: "2026-06-30", required: true
+        attrs: html.Attrs.new().set("min","2026-01-01").set("max","2026-06-30")
+    })
+    let save = bloodshad.button(html"Create invoice",bloodshad.Button { submit: true })
+    let fields = html"""
+        ${bloodshad.field("iv-client","Customer",customer)}
+        ${bloodshad.field("iv-project","Project",project)}
+        ${bloodshad.field("iv-total","Amount (USD)",amount)}
+        ${bloodshad.field("iv-day","Posting date",date,"January through June 2026")}
+        $save
+        """
+    bloodshad.dialog(html"${bloodshad.icon("plus")} New invoice",bloodshad.Modal {
+        id: "iv-new", title: "New invoice", description: "Save a pending invoice in this browser. No email will be sent."
+    },bloodshad.form("iv-form",fields,"iv-create"))
+}
+
+pub fn table_demo() -> html.Html {
+    let rows = invoices()
+    let restore = bloodshad.button(html"Restore sample data",bloodshad.Button {
+        variant: .Destructive, attrs: html.Attrs.new().set("data-click","iv-reset")
+    })
+    let reset = bloodshad.alert_dialog(html"Reset demo",bloodshad.Modal {
+        id: "iv-confirm", title: "Restore sample invoices?", description: "This discards your local invoice changes in both the table and the dashboard."
+    },restore)
+    html"""
+        <div id="iv-ledger" class="dd-table" data-mount="iv-load">
+          <header class="iv-head">
+            <div class="iv-title">${studio_mark()}<div><h2>Invoices</h2><p>Forma Studio · January – June 2026</p></div></div>
+            <div class="bs-row">$reset${invoice_creator()}</div>
+          </header>
+          <div id="iv-summary" role="group" aria-label="Filter by payment status">${invoice_summary(rows,"All")}</div>
+          <div id="iv-table">${billing_table("invoices",rows)}</div>
+          <div class="iv-foot">Demo data stays in this browser.<a href="#examples/dashboard">View dashboard ${bloodshad.icon("arrow-right")}</a></div>
+        </div>
+        """
+}
+
+priv fn inspect_invoice(row: Invoice, mut out: bloodshad.Effects) {
+    let id = "INV-${row.number}"
+    let label = if row.paid { "Reopen invoice" } else { "Mark as paid" }
+    let action = bloodshad.button(html"$label",bloodshad.Button {
+        attrs: html.Attrs.new().set("data-click","iv-pay").set("data-arg","${row.number}")
+    })
+    let copy = bloodshad.button(html"${bloodshad.icon("copy")} Copy details",bloodshad.Button {
+        variant: .Outline, attrs: html.Attrs.new().set("data-click","copy-code").set("data-arg","iv-text")
+    })
+    let details = html"""
+        <div class="iv-receipt">
+          ${invoice_customer(row)}
+          <div>Posted <time datetime="${row.day}">${invoice_date(row.day)}</time></div>
+          <div>Status ${invoice_status(row)}</div>
+          <div>Total (USD) <strong>${usd(row.amount)}</strong></div>
+        </div>
+        <span id="iv-text" hidden>Forma Studio · $id · ${row.day} · ${row.client} · ${row.project} · ${usd(row.amount)} USD · ${settlement(row.paid)}</span>
+        <div class="bs-row">$copy$action</div>
+        """
+    out.render("#iv-details",bloodshad.dialog(html"$id",bloodshad.Modal {
+        id: "iv-detail", title: id, description: "Forma Studio · Local demo invoice"
+    },details))
+    out.send("modal","","iv-detail")
+}
+
+priv fn draft_invoice(fields: [bloodshad.Node], rows: [Invoice]) -> Result<Invoice,str> {
+    let initials = ""
+    let project = ""
+    let day = ""
+    let total: u64 = 0
+    for field in fields {
+        match field.id {
+            "iv-client" => initials = field.value.clone(),
+            "iv-project" => project = field.value.trim().clone(),
+            "iv-day" => day = field.value.clone(),
+            "iv-total" => total = std.num.parse_u64(field.value) ?? 0,
+            _ => (),
+        }
+    }
+    if project.is_empty() || project.len() > 180 { return .Err("Enter a project name.") }
+    if total == 0 || total > 999999 { return .Err("Enter a whole dollar amount from 1 to 999,999.") }
+    let .Ok(_) = try std.time.parse_date(day) else { return .Err("Enter a valid posting date.") }
+    if day < "2026-01-01" || day > "2026-06-30" { return .Err("Use the first six months of 2026.") }
+    let id: u64 = 1055
+    for row in rows { id = std.num.max(id,row.number + 1) }
+    if rows.len() >= 60 || id > 999999 { return .Err("Remove an invoice or reset the demo to add more.") }
+    for row in invoices() {
+        if row.initials == initials {
+            return .Ok(Invoice { day: day, project: project, amount: total.to_u32(), number: id,
+                paid: false, client: row.client.clone(), initials: initials })
+        }
+    }
+    .Err("Choose a customer.")
+}
+
+priv fn redraw_invoices(view: InvoiceView, mut out: bloodshad.Effects, previous: str = "") {
+    let rows = ledger_invoices(view.records)
+    out.render("#iv-summary",invoice_summary(rows,view.filter))
+    out.render("#iv-table",invoice_rows("invoices",rows,view.filter,previous))
+}
+
+priv fn sync_invoices(view: InvoiceView, mut out: bloodshad.Effects, preserve: bool = false) {
+    if preserve { out.send("forward","#invoices","","iv-refresh") }
+    else { redraw_invoices(view,mut out) }
+    out.render("#dd-report",dashboard_report(ledger_invoices(view.records,view.start,view.end),view.mode))
+}
+
+priv fn save_invoices(mut view: InvoiceView, rows: Vec<Invoice>, mut out: bloodshad.Effects, preserve: bool) {
+    view.records = std.json.encode(rows)
+    out.send("save","",view.records,"bloodshad.examples.invoices")
+    sync_invoices(view,mut out,preserve)
+}
+
+pub fn invoice_event(e: bloodshad.Event, mut out: bloodshad.Effects, mut view: InvoiceView) {
+    let table = e.root == "invoices" || e.root == "dd-invoices"
+    match e.action {
+        "iv-load" => out.send("load","","bloodshad.examples.invoices","iv-restore"),
+        "iv-restore" => {
+            if !e.value.is_empty() {
+                view.records = std.json.encode(ledger_invoices(e.value))
+                sync_invoices(view,mut out)
+            }
+        },
+        "iv-refresh" => redraw_invoices(view,mut out,e.state),
+        "iv-mount" => out.send("forward","#${e.arg} [data-change=row]","","iv-cells"),
+        "iv-cells" => invoice_cells(e,view,mut out),
+        "query" | "sort" | "row" | "column" | "back" | "forward" => {
+            if table { out.send("forward",">[data-change=row]","","iv-cells") }
+        },
+        "iv-filter" => {
+            view.filter = e.arg.clone()
+            out.send("forward","#invoices","","iv-refresh")
+            out.send("focus","#iv-summary [aria-pressed=true]","","still")
+        },
+        "iv-reset" => {
+            out.send("close","#iv-confirm")
+            view.filter = "All"
+            view.records = ""
+            out.send("save","","","bloodshad.examples.invoices")
+            sync_invoices(view,mut out)
+            notice(mut out,"Sample invoices restored")
+        },
+        "iv-open" | "iv-pay" => {
+            let rows = ledger_invoices(view.records)
+            let id = std.num.parse_u64(e.arg) ?? return
+            for i in 0..rows.len() {
+                if rows[i].number != id { continue }
+                if e.action == "iv-open" { inspect_invoice(rows[i],mut out); return }
+                out.send("close","#iv-detail")
+                rows[i].paid = !rows[i].paid
+                save_invoices(mut view,rows,mut out,true)
+                let root = if e.hash == "#examples/data-table" { "invoices" } else { "dd-invoices" }
+                out.send("focus","#$root-search","","still")
+                out.send("focus","#$root [data-click=iv-open][data-arg='$id']","","still")
+                notice(mut out,if rows[i].paid { "INV-$id marked as paid" } else { "INV-$id reopened" })
+                return
+            }
+        },
+        "open" => {
+            if e.arg == "iv-new" {
+                out.send("value","#iv-total,#iv-project")
+                out.send("value","#iv-day","2026-06-30")
+                out.send("value","#iv-client","MC")
+                out.send("text","#iv-form output")
+            }
+        },
+        "iv-create" => {
+            out.send("prevent")
+            let rows = ledger_invoices(view.records)
+            match draft_invoice(e.fields,rows) {
+                .Err(message) => out.send("text","#iv-form output",message),
+                .Ok(draft) => {
+                    let id = draft.number
+                    rows.push(draft)
+                    rows.sort_by { a,b =>
+                        if a.day == b.day { .Equal } else if a.day < b.day { .Less } else { .Greater }
+                    }
+                    view.filter = "All"
+                    out.send("close","#iv-new")
+                    save_invoices(mut view,rows,mut out,false)
+                    notice(mut out,"Created INV-$id")
+                },
+            }
+        },
+        "bulk" => {
+            if !table { return }
+            let d = std.json.decode<bloodshad.DataTable>(e.state) ?? return
+            let kept: Vec<Invoice> = []
+            for row in ledger_invoices(view.records) {
+                let remove = false
+                for i in d.selected {
+                    if i < d.rows.len() && d.rows[i][0] == "INV-${row.number}" { remove = true }
+                }
+                if !remove { kept.push(row.clone()) }
+            }
+            save_invoices(mut view,kept,mut out,true)
+            out.send("focus","#${e.root}-search","","still")
+            notice(mut out,"Removed ${d.selected.len()} from the demo")
+        },
+        _ => (),
+    }
+}
+
+test "ledger slices include both boundaries and reject corrupt samples" {
+    let all = invoices()
+    let json = std.json.encode(all)
+    assert ledger_invoices(json,"2026-06-03","2026-06-08").len() == 2
+    assert ledger_invoices("[]").is_empty()
+    all[0].day = "bad"
+    assert ledger_invoices(std.json.encode(all))[0].day == "2026-01-09"
+}
+test "whole dollar values group thousands without changing numeric rows" {
+    assert usd(0) == r"$0"
+    assert usd(999) == r"$999"
+    assert usd(1000) == r"$1,000"
+    assert usd(1030057) == r"$1,030,057"
+}

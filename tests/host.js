@@ -102,6 +102,22 @@ try {
     await root.locator('#demo-dashboard').waitFor()
     await chartPicker(root.locator("#demo-dashboard"), "Bar")
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
+    if (width === 390 || width === 1280) {
+      await root.getByRole("link",{name:"Manage invoices"}).click()
+      const ledger = root.locator("#iv-ledger")
+      await ledger.getByRole("button",{name:/^Pending/}).click()
+      await ledger.getByRole("button",{name:"INV-1053"}).click()
+      await root.getByRole("dialog",{name:"INV-1053"}).waitFor()
+      await page.keyboard.press("Escape")
+      await ledger.getByRole("button",{name:/^All/}).click()
+      await nav('[data-app=tasks]')
+      await root.locator("#dd-tasks [data-bs-open=dd-new-dialog]").click()
+      await root.locator("#dd-new-dialog[open]").waitFor()
+      await page.keyboard.press("Escape")
+    }
+    await nav(".install-link")
+    await root.locator("#home-agent").waitFor()
+    assert.equal(await root.locator(".content").evaluate(el => el.scrollTop), 0)
   }
   await root.locator("#search").fill("Command Dialog")
   await root.locator("[data-bs-open=find-action]").click()

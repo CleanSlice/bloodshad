@@ -19,6 +19,7 @@ priv struct Model {
     route: str = ""
     focus_search: bool = false
     open_code: bool = false
+    invoices: InvoiceView = InvoiceView {}
 }
 
 priv fn mark(mut out: bloodshad.Effects, group: str, choice: str) {
@@ -80,6 +81,9 @@ priv fn filter(s: Model, mut out: bloodshad.Effects) {
 }
 
 priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
+    if s.route == "#examples/authentication" && hash != s.route {
+        out.send("value", "#auth-password,#auth-repeat,#auth-code")
+    }
     let section = "home"
     let title = "UI components for Blood"
     let detail = ""
@@ -269,7 +273,7 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             if e.value == "copy" { out.send("copy", "", "https://cleanslice.github.io/bloodshad/#component/dropdown-menu") }
             if e.value == "save" { out.send("save", "", "#component/dropdown-menu", "bookmark") }
         },
-        _ => demo_event(e, mut out),
+        _ => demo_event(e, mut out, mut s.invoices),
     }
 }
 

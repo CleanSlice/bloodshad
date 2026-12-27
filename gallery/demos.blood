@@ -1,10 +1,20 @@
 namespace gallery
 
+pub fn studio_mark() -> html.Html {
+    html"""
+        <svg width="36" height="36" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
+          <path d="M0 10A10 10 0 0 1 10 0H30A10 10 0 0 1 20 10ZM0 20A10 10 0 0 1 10 10H20A10 10 0 0 1 10 20ZM0 30A10 10 0 0 1 10 20A10 10 0 0 1 0 30Z"/>
+        </svg>
+        """
+}
+
 pub fn demos() -> Vec<str> { ["dashboard","authentication","settings","data-table","tasks"] }
 
-pub fn demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+pub fn demo_event(e: bloodshad.Event, mut out: bloodshad.Effects, mut view: InvoiceView) {
     form_demo_event(e, mut out)
-    data_demo_event(e, mut out)
+    data_demo_event(e, mut out, mut view)
+    invoice_event(e, mut out, mut view)
+    task_event(e, mut out)
 }
 
 pub fn demo_title(id: str) -> str {
@@ -35,7 +45,7 @@ pub fn examples() -> html.Html {
     html"""
         <section data-view hidden id="view-examples" tabindex="-1">
           <nav class="subnav" aria-label="Applications">${html.Html.concat(links)}</nav>
-          ${html.Html.concat(views)}
+          ${html.Html.concat(views)}<div id="iv-details"></div>
         </section>
         """
 }

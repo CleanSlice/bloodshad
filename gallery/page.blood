@@ -119,6 +119,7 @@ pub fn page(src: Sources) -> html.Html {
         <link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="bloodshad.css"><link rel="stylesheet" href="assets/gallery.css">
         <link rel="stylesheet" href="assets/data-demos.css"><link rel="stylesheet" href="assets/form-demos.css">
+        <link rel="stylesheet" href="assets/tasks-demo.css"><link rel="stylesheet" href="assets/invoices.css">
         <link rel="stylesheet" href="assets/component-index.css"><link rel="stylesheet" href="assets/themes.css">
         <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
         <link rel="stylesheet" href="assets/home.css"><link rel="stylesheet" href="assets/benchmarks.css">
