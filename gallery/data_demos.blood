@@ -81,40 +81,68 @@ priv fn metric(title: str, value: str, icon_name: str) -> html.Html {
     bloodshad.card(title,"",amount)
 }
 
-priv fn report(id: str, rows: Vec<Invoice>) -> html.Html {
-    if rows.is_empty() {
-        return bloodshad.empty("No matching invoices", "Choose dates between January and June 2026.", html.Html.empty())
-    }
+@derive(std.Json)
+priv struct Report {
+    rows: Vec<Invoice>
+    mode: str = "area"
+}
+
+priv fn statistics(rows: [Invoice]) -> html.Html {
     let received: u32 = 0
     let pending: u32 = 0
     let settled: u64 = 0
-    let latest: Vec<html.Html> = []
     for row in rows {
         if row.paid {
             settled += 1
             received += row.amount
         } else { pending += row.amount }
     }
+    html"""
+        ${metric("Revenue","USD $received","arrow-up-right")}
+        ${metric("Outstanding","USD $pending","clock-3")}
+        ${metric("Invoices paid","$settled / ${rows.len()}","circle-check")}
+        """
+}
+
+priv fn period_picker() -> html.Html {
+    let picker = bloodshad.select(bloodshad.Picker {
+        id: "home-period", label: "Reporting period", placeholder: "Period", selected: "all",
+    },[
+        bloodshad.Item { text: "All months", value: "all" },
+        bloodshad.Item { text: "Last 3 months", value: "quarter" },
+    ])
+    html"<div data-emit=\"dd-period\">$picker</div>"
+}
+
+priv fn report(id: str, rows: Vec<Invoice>, mode: str = "area") -> html.Html {
+    if rows.is_empty() {
+        return bloodshad.empty("No matching invoices", "Choose dates between January and June 2026.", html.Html.empty())
+    }
+    let latest: Vec<html.Html> = []
     for i in 0..std.num.min(4,rows.len()) {
         let row = rows[rows.len() - i - 1].clone()
         let face = bloodshad.avatar(row.client,row.initials)
         let info = bloodshad.item(row.client,if row.paid { "Paid" } else { "Pending" },html"<b>USD ${row.amount}</b>")
         latest.push(html"<div class=\"dd-customer\">$face$info</div>")
     }
-    let picker = bloodshad.native_select("$id-chart","Chart type",[
+    let picker = bloodshad.select(bloodshad.Picker {
+        id: "$id-chart", label: "Chart type", placeholder: "Chart", selected: mode.clone(),
+    },[
         bloodshad.Item { text: "Area", value: "area" },
         bloodshad.Item { text: "Bar", value: "bars" },
         bloodshad.Item { text: "Line", value: "line" },
-    ],"area",html.Attrs.new().set("data-change","dd-trend"))
-    let graph = bloodshad.card("Revenue","Payments received in USD",html"$picker<div class=\"dd-graph\">${trend(rows,"area")}</div>")
+    ])
+    let range = if id == "home" { period_picker() } else { html.Html.empty() }
+    let content = html"""
+        <div class="dd-chart-controls">$range<div data-emit="dd-trend">$picker</div></div>
+        <div class="dd-graph">${trend(rows,mode)}</div>
+        """
+    let graph = bloodshad.card("Revenue","Payments received in USD",content)
+    let state = Report { rows: rows.clone(), mode: mode.clone() }
     let transactions = bloodshad.card("Recent transactions","Latest invoice activity",html.Html.concat(latest))
     html"""
-        <div class="dd-overview" data-bs-root data-state="${std.json.encode(rows)}">
-          <div class="dd-stats">
-            ${metric("Revenue","USD $received","arrow-up-right")}
-            ${metric("Outstanding","USD $pending","clock-3")}
-            ${metric("Invoices paid","$settled / ${rows.len()}","circle-check")}
-          </div>
+        <div class="dd-overview" id="$id-overview" data-bs-root data-state="${std.json.encode(state)}">
+          <div class="dd-stats" aria-live="polite">${statistics(rows)}</div>
           <div class="dd-charts">$graph$transactions</div>
         </div>
         """
@@ -162,8 +190,8 @@ pub fn table_demo() -> html.Html {
         """
 }
 
-priv fn dashboard_report(rows: Vec<Invoice>) -> html.Html {
-    let summary = report("report",rows)
+priv fn dashboard_report(rows: Vec<Invoice>, mode: str = "area") -> html.Html {
+    let summary = report("report",rows,mode)
     if rows.is_empty() { return summary }
     html"""
         $summary
@@ -317,10 +345,12 @@ pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
                 if field.id == "billing-end" { end = field.value.clone() }
             }
             if start.is_empty() || end < start { return }
-            out.render("#dd-report",dashboard_report(invoices(start,end)))
+            let mode = if e.state.is_empty() { "area" } else { e.state.clone() }
+            out.render("#dd-report",dashboard_report(invoices(start,end),mode))
         },
         "dd-action" => {
             if e.value == "reset" {
+                out.attr("#dd-date","data-state","area")
                 out.send("value","#billing-start","2026-01-01")
                 out.attr("#billing-end","min","2026-01-01")
                 out.send("value","#billing-end","2026-06-30")
@@ -332,9 +362,27 @@ pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
             out.send("text","#dd-unread","")
             out.send("text","#dd-alerts","No unread notifications")
         },
-        "dd-trend" => {
-            let .Ok(rows) = try std.json.decode<Vec<Invoice>>(e.state) else { return }
-            out.render(">.dd-graph",trend(rows,e.value))
+        // A pointer click on a button in WebKit leaves focus on the document.
+        // Focus the open control so keyboard input and outside dismissal still work.
+        "pick" => {
+            if e.kind == "click" && !e.opened {
+                match e.id {
+                    "home-chart" | "report-chart" | "theme-chart" | "home-period" => out.send("focus","@self","","still"),
+                    _ => (),
+                }
+            }
+        },
+        "dd-trend" | "dd-period" => {
+            let .Ok(state) = try std.json.decode<Report>(e.state) else { return }
+            if e.action == "dd-period" {
+                state.rows = if e.value == "quarter" { invoices("2026-04-01") } else { invoices() }
+                out.render(">.dd-stats",statistics(state.rows))
+            } else {
+                state.mode = e.value.clone()
+                if e.root == "report-overview" { out.attr("#dd-date","data-state",state.mode) }
+            }
+            out.attr("@root","data-state",std.json.encode(state))
+            out.render(">.dd-graph",trend(state.rows,state.mode))
         },
         _ => (),
     }

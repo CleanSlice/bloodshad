@@ -1,4 +1,5 @@
 // Run against the published one-page host after a Pages deployment.
+import { chartPicker } from "./data-flows.js"
 import { chromium } from "playwright"
 import { mkdir } from "node:fs/promises"
 import assert from "node:assert/strict"
@@ -38,7 +39,7 @@ try {
     assert.ok(bounds.y >= 0 && bounds.y+ bounds.height <= height + 1)
     await root.locator('[data-nav=examples]').click()
     await root.locator('#demo-dashboard').waitFor()
-    await root.locator('#demo-dashboard').getByLabel("Chart type").selectOption("bars")
+    await chartPicker(root.locator("#demo-dashboard"), "Bar")
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
   }
   assert.deepEqual(errors, [])

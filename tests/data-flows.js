@@ -1,18 +1,84 @@
 import assert from "node:assert/strict"
 
+// Exercise the same select markup in the gallery, the dashboard and its embedded host.
+export async function chartPicker(scope, choice) {
+  const trigger = scope.getByRole("combobox", {name:"Chart type"})
+  await trigger.evaluate(el => el.scrollIntoView({block:"center"}))
+  const current = await trigger.innerText()
+  await trigger.click()
+  const list = scope.getByRole("listbox", {name:"Chart type"})
+  await list.waitFor()
+  assert.equal(await list.getByRole("option", {selected:true}).innerText(), current)
+  const box = await trigger.boundingBox()
+  const popup = await list.boundingBox()
+  assert.ok(popup.y >= box.y + box.height, "Chart list opens below the trigger")
+  assert.ok(await trigger.evaluate(button => {
+    const label = button.querySelector("span").getBoundingClientRect()
+    const icon = button.querySelector("svg").getBoundingClientRect()
+    const frame = button.getBoundingClientRect()
+    return frame.height >= 34 && label.top >= frame.top && label.bottom <= frame.bottom &&
+      label.left >= frame.left && label.right < icon.left && icon.right <= frame.right
+  }), "Chart label fits beside the chevron")
+  assert.ok(await list.evaluate(el => {
+    const bounds = el.getBoundingClientRect()
+    return bounds.left >= 0 && bounds.right <= innerWidth && el.scrollWidth <= el.clientWidth &&
+      [...el.children].every(option => option.scrollWidth <= option.clientWidth)
+  }), "All chart options and selection marks fit")
+  await list.getByRole("option", {name:choice, exact:true}).click()
+  await list.waitFor({state:"hidden"})
+  assert.equal(await trigger.innerText(), choice)
+  assert.ok(await trigger.evaluate(el => document.activeElement === el))
+}
+
+async function chartControlFlows(page) {
+  for (const [hash,id] of [["home","home"],["themes","theme"],["examples/dashboard","report"]]) {
+    await page.evaluate(hash => { location.hash = hash }, hash)
+    const overview = page.locator("#" + id + "-overview")
+    await overview.waitFor()
+    await chartPicker(overview, "Area")
+    const trigger = overview.getByRole("combobox", {name:"Chart type"})
+    await trigger.press("Enter")
+    await trigger.press("End")
+    await trigger.press("Escape")
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false")
+    assert.equal(await trigger.innerText(), "Area")
+    assert.ok(await trigger.evaluate(el => document.activeElement === el))
+    await trigger.click()
+    await overview.locator(".dd-charts h3").first().click()
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false")
+    await trigger.press("Enter")
+    await trigger.press("ArrowDown")
+    await trigger.press("Enter")
+    assert.equal(await trigger.innerText(), "Bar")
+    assert.equal(await overview.locator(".dd-graph svg rect").count(), 6)
+    if (id === "home") {
+      const period = overview.getByRole("combobox", {name:"Reporting period"})
+      await period.click()
+      await overview.getByRole("option", {name:"Last 3 months"}).click()
+      assert.equal(await overview.locator(".dd-amount").first().innerText(), "USD 10640")
+      assert.equal(await overview.locator(".dd-graph svg rect").count(), 3)
+      await period.click()
+      await overview.getByRole("option", {name:"All months"}).click()
+      assert.equal(await overview.locator(".dd-amount").first().innerText(), "USD 16280")
+      assert.equal(await overview.locator(".dd-graph svg rect").count(), 6)
+    }
+  }
+}
+
 export async function dataFlows(page, expect = assert) {
   const open = async name => {
     await page.evaluate(name => { location.hash = "#examples/" + name }, name)
     await page.locator("#demo-" + name).waitFor()
   }
   const dashboard = page.locator("#demo-dashboard")
-  await open("dashboard")
-  await dashboard.getByLabel("Chart type").selectOption("bars")
-  expect.equal(await dashboard.locator(".dd-graph svg rect").count(), 6)
+  await chartControlFlows(page)
   await dashboard.getByLabel("Start date").fill("2026-06-03")
   await dashboard.getByRole("button", {name:"Apply"}).click()
   expect.equal(await dashboard.locator(".dd-amount").first().innerText(), "USD 4450")
   expect.equal(await dashboard.locator("tbody tr").count(), 4)
+  expect.equal(await dashboard.locator(".dd-graph svg rect").count(), 1)
+  await chartPicker(dashboard, "Line")
+  expect.equal(await dashboard.locator(".dd-graph svg g[tabindex]").count(), 1)
   await dashboard.getByRole("button", {name:"Notifications (1)"}).click()
   await dashboard.getByRole("button", {name:"Mark as read"}).click()
   expect.match(await dashboard.locator("#dd-alerts").innerText(), /No unread/)
