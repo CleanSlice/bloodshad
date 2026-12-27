@@ -1,0 +1,215 @@
+namespace bloodshad
+
+/// A masked numeric input. Keep the leading zeros of a PIN and accept native paste.
+pub fn pin_input(id: str, title: str, length: u32 = 4) -> html.Html {
+    html"<div data-slot=\"pin-input\">${input_otp(id,title,length,true)}</div>"
+}
+
+@derive(std.Json)
+priv struct TagModel {
+    name: str
+    limit: u32
+    tags: Vec<str> = []
+}
+
+priv fn tag_chips(s: TagModel) -> html.Html {
+    let chips: Vec<html.Html> = []
+    for i in 0..s.tags.len() {
+        let tag = s.tags[i].clone()
+        chips.push(html"""
+            <span>$tag<input type="hidden" name="${s.name}" value="$tag">
+            <button type="button" data-click="tag-remove" data-arg="$i" aria-label="Remove $tag">${icon("x")}</button></span>
+            """)
+    }
+    html.Html.concat(chips)
+}
+
+priv fn add_tag(mut s: TagModel, value: str) -> str {
+    let tag = value.trim()
+    if tag.is_empty() { return "Enter a tag." }
+    if s.tags.contains(tag) { return "This tag already exists." }
+    if s.tags.len() >= s.limit.to_u64() { return "Remove a tag before adding another." }
+    s.tags.push(tag.clone())
+    "Added $tag."
+}
+
+/// One successful form entry with the same field name per tag.
+pub fn tags_input(id: str, title: str, values: [str], limit: u32 = 10) -> html.Html {
+    let s = TagModel { name: id.clone(), limit: std.num.max(limit,1) }
+    for tag in values { let _ = add_tag(mut s,tag) }
+    html"""
+        <div data-slot="tags-input" data-bs-root data-state="${std.json.encode(s)}">
+          <div class="bs-tags">${tag_chips(s)}</div>
+          <input type="text" id="$id" aria-label="$title" placeholder="Add tag…" data-keydown="tag-edit" autocomplete="off" aria-describedby="$id-hint">
+          <small id="$id-hint" role="status">Press Enter to add.</small>
+        </div>
+        """
+}
+
+priv fn edit_tags(e: Event, mut out: Effects) {
+    let .Ok(s) = try std.json.decode<TagModel>(e.state) else { return }
+    let n = s.tags.len()
+    let remove = e.action == "tag-remove"
+    let message = ""
+    if remove || (e.key == "Backspace" && n > 0 && e.value.is_empty()) {
+        let pos = if remove { std.num.parse_u64(e.arg) ?? n } else { n - 1 }
+        if pos >= n { return }
+        out.send("prevent")
+        message = "Removed ${s.tags[pos]}."
+        s.tags = s.tags.filter { tag => tag != s.tags[pos] }
+        out.send("focus",">input[type=text]")
+    } else if e.key == "Enter" || e.key == "," {
+        out.send("prevent")
+        message = add_tag(mut s,e.value)
+        if n != s.tags.len() { out.send("value","@self") }
+    } else { return }
+    out.send("text",">[role=status]",message)
+    if n != s.tags.len() {
+        out.attr("@root","data-state",std.json.encode(s))
+        out.render(">.bs-tags",tag_chips(s))
+        out.send("emit","@root",std.json.encode(s.tags),"json")
+    }
+}
+
+/// A sequence of navigable steps. Mounted panels retain unsaved field values.
+pub fn stepper(id: str, title: str, steps: [Tab], selected: u64 = 0) -> html.Html {
+    if steps.is_empty() { return html.Html.empty() }
+    let current = std.num.min(selected,steps.len() - 1)
+    let buttons: Vec<html.Html> = []
+    let panels: Vec<html.Html> = []
+    for i in 0..steps.len() {
+        let active = current == i
+        let index = if active { "0" } else { "-1" }
+        let here = if active { "step" } else { "false" }
+        let hidden = html.Attrs.new().flag("hidden",!active)
+        buttons.push(html"""
+            <button type="button" id="$id-step-$i" data-bs-item data-click="step-to" data-keydown="step-to" tabindex="$index" aria-current="$here" aria-controls="$id-view-$i">
+              <span>${i + 1}</span>${steps[i].label}
+            </button>
+            """)
+        panels.push(html"<div role=\"group\" class=\"bs-step\" id=\"$id-view-$i\" aria-labelledby=\"$id-step-$i\" $hidden>${steps[i].panel}</div>")
+    }
+    let back = html.Attrs.new().flag("disabled",current == 0)
+    let next = html.Attrs.new().flag("disabled",current == steps.len() - 1)
+    html"""
+        <div data-slot="stepper" data-bs-root id="$id" data-state="$current">
+          <div class="bs-steps" role="group" aria-label="$title">${html.Html.concat(buttons)}</div>
+          ${html.Html.concat(panels)}
+          <div class="bs-row">
+            <button type="button" data-click="step-back" $back>Back</button>
+            <button type="button" data-click="step-next" $next>Next</button>
+          </div>
+        </div>
+        """
+}
+
+priv fn change_step(e: Event, mut out: Effects) {
+    let n = e.items.len()
+    if n == 0 { return }
+    let action: u32 = match e.action {
+        "step-back" => 7,
+        "step-next" => 6,
+        _ => if e.kind == "keydown" { movement(e.key) } else { 5 },
+    }
+    if action == 0 { return }
+    if e.kind == "keydown" { out.send("prevent") }
+    let current = (std.num.parse_u64(e.state) ?? 0).to_u32()
+    let next = step(action,current,n.to_u32(),e.index.to_u32()).to_u64()
+    for i in 0..n {
+        let active = i == next
+        out.attr("@$i","aria-current",if active { "step" } else { "false" })
+        out.attr("@$i","tabindex",if active { "0" } else { "-1" })
+        out.hide(">:scope > .bs-step:nth-of-type(${i+2})",!active)
+    }
+    out.attr("@root","data-state","$next")
+    out.send("flag",">[data-click=step-back]","${next == 0}","disabled")
+    out.send("flag",">[data-click=step-next]","${next == n-1}","disabled")
+    out.send("focus","@$next")
+    if next != current.to_u64() { out.send("emit","@root","$next","json") }
+}
+
+@derive(std.Json)
+priv struct DateSpan {
+    start: str
+    end: str
+}
+
+priv fn range_label(s: DateSpan) -> str {
+    if s.end.is_empty() { return "${s.start} · Choose the end" }
+    "${s.start} – ${s.end}"
+}
+
+/// Select an inclusive range. A second click before the first reverses the endpoints.
+pub fn range_calendar(id: str, title: str, start: str, end: str) -> html.Html {
+    let .Ok(first) = try std.time.parse_date(start) else { return html.Html.empty() }
+    let .Ok(last) = try std.time.parse_date(end) else { return html.Html.empty() }
+    if first.year < 1 || last.year > 9999 || start > end { return html.Html.empty() }
+    let s = DateSpan { start: start.clone(), end: end.clone() }
+    html"""
+        <div id="$id" data-slot="range-calendar" role="group" aria-label="$title" data-bs-root data-state="${std.json.encode(s)}">
+          <input type="hidden" name="$id-start" class="bs-start" value="$start">
+          <input type="hidden" name="$id-end" class="bs-end" value="$end">
+          <div data-slot="calendar">
+            <div class="bs-month">${month_body(first,start,end)}</div>
+            <output role="status">${range_label(s)}</output>
+          </div>
+        </div>
+        """
+}
+
+priv fn change_range(e: Event, mut out: Effects) {
+    let .Ok(s) = try std.json.decode<DateSpan>(e.state) else { return }
+    let .Ok(date) = try std.time.parse_date(e.value) else { return }
+    if e.action == "month" {
+        let next = std.time.add_months(date,if e.arg == "prev" { -1 } else { 1 })
+        if next.year < 1 || next.year > 9999 { return }
+        out.render(">.bs-month",month_body(next,s.start,s.end))
+        out.send("focus",">[data-arg='${e.arg}']")
+    } else if e.action == "day" {
+        if !s.end.is_empty() {
+            s.start = e.value.clone()
+            s.end = ""
+        } else if e.value < s.start {
+            s.end = s.start.clone()
+            s.start = e.value.clone()
+        } else { s.end = e.value.clone() }
+        out.attr("@root","data-state",std.json.encode(s))
+        out.send("value",">.bs-start",s.start)
+        out.send("value",">.bs-end",s.end)
+        out.render(">.bs-month",month_body(date,s.start,s.end))
+        out.send("focus",">[data-click=day][value='${e.value}']")
+        out.send("text",">output",range_label(s))
+        out.send("emit","@root",std.json.encode(s),"json")
+    }
+}
+
+pub fn fields_event(e: Event, mut out: Effects) {
+    match e.action {
+        "tag-edit" | "tag-remove" => edit_tags(e,mut out),
+        "step-to" | "step-next" | "step-back" => change_step(e,mut out),
+        "month" | "day" => if e.slot == "range-calendar" { change_range(e,mut out) },
+        _ => (),
+    }
+}
+
+test "masked PIN and deduplicated successful tag fields" {
+    assert pin_input("pin","PIN").as_str().contains("type=\"password\"")
+    let tags = tags_input("tags","Labels",["one", "one", " two ", "three"], 2)
+    let markup = html.Html.into_str(tags.clone())
+    assert markup.split("name=\"tags\"").len() == 3
+    assert tags.as_str().contains("value=\"two\"")
+}
+
+test "stepper has one selected step and preserves form panels" {
+    let steps = stepper("flow","Flow",[Tab { label: "Start", panel: html"Hello" },Tab { label: "End", panel: html"Done" }],7)
+    let markup = html.Html.into_str(steps.clone())
+    assert markup.split("aria-current=\"step\"").len() == 2
+    assert steps.as_str().contains("Done")
+}
+
+test "range calendar crosses February and rejects an inverted initial range" {
+    let span = range_calendar("days","Dates","2024-02-28","2024-03-02")
+    let markup = html.Html.into_str(span.clone())
+    assert markup.split("aria-pressed=\"true\"").len() == 3
+    assert range_calendar("days","Dates","2024-03-01","2024-02-29").is_empty()
+}

@@ -1,6 +1,6 @@
 namespace bloodshad
 
-priv fn month_body(date: std.time.Date, selected: str) -> html.Html {
+priv fn month_body(date: std.time.Date, selected: str, end: str = "") -> html.Html {
     let iso = std.time.format_date(date)
     let month = iso[0..7].clone()
     let first = std.time.parse_date("$month-01") ?? date
@@ -12,7 +12,7 @@ priv fn month_body(date: std.time.Date, selected: str) -> html.Html {
     for _ in 0..offset { days.push(html"<span></span>") }
     for i in 0..std.time.days_in_month(date.year,date.month).to_u64() {
         let value = std.time.format_date(std.time.add_days(first,i.to_i64()))
-        let on = value == selected
+        let on = value == selected || (!end.is_empty() && value > selected && value <= end)
         days.push(html"<button type=\"button\" aria-label=\"$value\" aria-pressed=\"$on\" data-click=\"day\" value=\"$value\">${i+1}</button>")
     }
     let prev = html.Attrs.new().flag("disabled",month == "0001-01")
