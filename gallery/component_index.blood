@@ -1,0 +1,158 @@
+namespace gallery
+
+priv fn index_entries() -> Vec<Example> {
+    let entries = catalogue(false)
+    entries.sort_by { a, b =>
+        let left = "${a.category} ${a.slug}"
+        let right = "${b.category} ${b.slug}"
+        if left == right { .Equal } else if left < right { .Less } else { .Greater }
+    }
+    entries
+}
+
+pub fn component_index() -> html.Html {
+    let entries = index_entries()
+    let categories: Vec<str> = []
+    for entry in entries {
+        if !categories.contains(entry.category) { categories.push(entry.category.clone()) }
+    }
+    let groups: Vec<html.Html> = []
+    for category in categories {
+        let links: Vec<html.Html> = []
+        for entry in entries {
+            if entry.category != category { continue }
+            let slug = entry.slug.clone()
+            links.push(html"<a href=\"#component/$slug\" id=\"index-link-$slug\" data-click=\"index-link\" data-arg=\"$slug\">${entry.name}</a>")
+        }
+        groups.push(html"""
+            <details id="index-group-$category">
+              <summary>$category<small>${links.len()}</small></summary>
+              ${html.Html.concat(links)}
+            </details>
+            """)
+    }
+    let input = bloodshad.input("index-search", bloodshad.Input {
+        kind: .Search, placeholder: "Filter components…"
+        attrs: html.Attrs.new().set("aria-label", "Filter component index")
+            .set("autocomplete", "off").set("data-input", "index-search")
+            .set("data-keydown", "index-search-key").set("aria-controls", "index-groups")
+    })
+    html"""
+        <nav id="component-index" aria-label="Component index" data-bs-root data-keydown="index-key">
+          <details id="index-toggle" data-toggle="index-toggle">
+            <summary aria-controls="index-panel">${bloodshad.icon("list")} Components <span id="index-title"></span></summary>
+          </details>
+          <div id="index-panel">
+            <div class="index-heading">Components <small>${entries.len()}</small></div>
+            <label class="index-search">${bloodshad.icon("search")}$input</label>
+            <div id="index-groups">${html.Html.concat(groups)}</div>
+            <div id="index-status" role="status"></div>
+          </div>
+        </nav>
+        """
+}
+
+priv fn clear_index(mut out: bloodshad.Effects) {
+    out.send("value", "#index-search")
+    out.send("text", "#index-status")
+    out.hide("#index-groups [hidden]", false)
+    out.send("remove", "#index-groups details", "", "open")
+    out.attr("#index-groups details:has([aria-current=page])", "open", "")
+    out.send("reveal", "#index-groups [aria-current=page]")
+}
+
+pub fn index_route(slug: str, mut out: bloodshad.Effects) {
+    for entry in catalogue(false) {
+        if entry.slug != slug { continue }
+        out.send("remove", "#index-toggle", "", "open")
+        out.send("text", "#index-title", entry.name)
+        out.send("remove", "#index-groups [aria-current]", "", "aria-current")
+        out.attr("id:index-link-$slug", "aria-current", "page")
+        clear_index(mut out)
+        return
+    }
+}
+
+priv fn index_matches(entry: Example, query: str) -> bool {
+    bloodshad.includes("${entry.name} ${entry.category} ${entry.slug}", query)
+}
+
+priv fn filter_index(query: str, mut out: bloodshad.Effects) {
+    if query.trim().is_empty() {
+        clear_index(mut out)
+        return
+    }
+    let count: u64 = 0
+    out.hide("#index-groups details", true)
+    let seen: Vec<str> = []
+    for entry in catalogue(false) {
+        let matched = index_matches(entry, query)
+        out.hide("id:index-link-${entry.slug}", !matched)
+        if !matched { continue }
+        count += 1
+        if !seen.contains(entry.category) {
+            let group = "id:index-group-${entry.category}"
+            out.hide(group, false)
+            out.attr(group, "open", "")
+            seen.push(entry.category.clone())
+        }
+    }
+    let message = if count == 0 { "No matching components" } else if count == 1 { "1 result" } else { "$count results" }
+    out.send("text", "#index-status", message)
+}
+
+pub fn index_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    if e.action == "index-link" && !e.modified && e.hash == "#component/${e.arg}" {
+        index_route(e.arg, mut out)
+        out.send("focus", "#view-components")
+        return
+    }
+    if e.action == "index-toggle" {
+        if e.opened { out.send("reveal", "#index-groups [aria-current=page]") }
+        return
+    }
+    if e.action == "index-search" {
+        filter_index(e.value, mut out)
+        return
+    }
+    if e.action != "index-search-key" && e.action != "index-key" { return }
+    if e.key == "Escape" {
+        if e.action == "index-search-key" && !e.value.is_empty() {
+            out.send("prevent")
+            clear_index(mut out)
+        } else {
+            out.send("prevent", "#index-toggle[open]")
+            out.send("focus", "#index-toggle[open] summary")
+            out.send("remove", "#index-toggle", "", "open")
+        }
+        return
+    }
+    if e.action != "index-search-key" || e.modified { return }
+    if e.key != "ArrowDown" && e.key != "Enter" { return }
+    out.send("prevent")
+    for entry in index_entries() {
+        if !index_matches(entry, e.value) { continue }
+        let link = "id:index-link-${entry.slug}"
+        if e.key == "ArrowDown" {
+            out.attr("id:index-group-${entry.category}", "open", "")
+            out.send("focus", link)
+        } else if e.hash == "#component/${entry.slug}" {
+            index_route(entry.slug, mut out)
+            out.send("focus", "#view-components")
+        } else { out.send("hash", "", "component/${entry.slug}") }
+        return
+    }
+}
+
+test "the component index follows the catalog and searches across names and categories" {
+    let markup = html.Html.into_str(component_index())
+    let list = catalogue(false)
+    assert markup.split("href=\"#component/").len() == list.len() + 1
+    for entry in list {
+        assert markup.contains("id=\"index-link-${entry.slug}\"")
+        assert markup.contains("id=\"index-group-${entry.category}\"")
+    }
+    let out = bloodshad.Effects {}
+    index_event(bloodshad.Event { action: "index-search-key", key: "Enter", value: "NAVIGATION nested drop" }, mut out)
+    assert out.list[1].value == "component/nested-dropdown-menu"
+}
