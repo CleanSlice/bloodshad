@@ -50,9 +50,12 @@ export async function homeFlows(page) {
       const visible = await home.evaluate((view,id) => {
         const rect = selector => view.querySelector(selector).getBoundingClientRect()
         const pane = view.closest(".content").getBoundingClientRect()
+        const active = view.querySelector("#"+id).closest(".home-start")
+        const speed = active.querySelector(".home-speed").getBoundingClientRect()
         const command = rect("#"+id)
         const benefits = rect(".home-comparison")
-        return command.top > pane.top && command.bottom < rect("#why-title").top &&
+        return speed.width > 0 && speed.left >= pane.left && speed.right <= pane.right &&
+          speed.top > pane.top && speed.bottom < command.top && command.top > pane.top && command.bottom < rect("#why-title").top &&
           command.right < rect("[data-arg="+id+"]").left &&
           benefits.top < pane.bottom - 16 && benefits.bottom > pane.bottom
       },id)
@@ -93,6 +96,11 @@ export async function homeFlows(page) {
       ["Bloodshad","Core","shadcn/ui","shadcn-vue","React only","Vue only"])
     assert.equal(await result.locator("[data-engine]").count(),6)
   }
+  await sizes.getByRole("tab",{selected:true}).press("Home")
+  assert.equal(await comparison.locator(".bench-results:visible").getAttribute("data-toggles"),"1")
+  await home.locator(".home-speed:visible").press("Enter")
+  await home.locator("#benchmarks:focus").waitFor()
+  assert.equal(await comparison.locator(".bench-results:visible").getAttribute("data-toggles"),"1000")
   await comparison.locator('a[href="#docs/webassembly"]:visible').click()
   await page.locator("#guide-webassembly #core-module").waitFor()
   await page.locator('#guide-webassembly a[href="#benchmarks"]').click()

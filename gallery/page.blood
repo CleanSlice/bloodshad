@@ -76,7 +76,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
 }
 
 pub struct Sources {
-    pub benchmarks: html.Html
+    pub benchmarks: Benchmarks
     pub examples: str
     pub api: str
     pub blocks: str

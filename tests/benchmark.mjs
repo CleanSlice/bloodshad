@@ -55,6 +55,16 @@ test("startup claims use library toggles and keep bare framework controls separa
       const percent = Math.round(100 * (1 - ready("bloodshad")/ready(key)))
       const description = percent ? Math.abs(percent)+"% "+(percent > 0 ? "less" : "more")+" time than" : "about the same time as"
       assert.ok(panel.includes(description+" "+name))
+      if (count === 1000) {
+        const sign = percent > 0 ? "−" : percent < 0 ? "+" : ""
+        const summaries = page.split('class="home-speed"').slice(1)
+        assert.equal(summaries.length,3)
+        for (const html of summaries) {
+          const link = html.split("</a>")[0]
+          assert.ok(link.includes("Local startup · 1,000 toggles"))
+          assert.ok(link.includes("<strong>"+sign+Math.abs(percent)+"%</strong> vs "+name))
+        }
+      }
     }
     assert.deepEqual([...panel.matchAll(/data-engine="([^"]+)"/g)].map(m=>m[1]),
       ["bloodshad","core","shadcn","shadcn-vue","react","vue"])

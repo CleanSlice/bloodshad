@@ -198,6 +198,12 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             out.send("load", "", "bloodshad.preferences", "preferences")
         },
         "route" => route(mut s, e.hash, mut out),
+        "startup-results" => {
+            if !e.modified {
+                out.send("forward", "id:bench-tab-2", "", "tabs")
+                out.send("focus", "#benchmarks", "", "still")
+            }
+        },
         "site-link" => {
             if !e.modified { out.send("close", "#site-sheet[open]") }
         },

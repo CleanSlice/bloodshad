@@ -33,8 +33,22 @@ priv fn decimal(value: f64) -> str {
     "${tenths / 10}.${tenths % 10}"
 }
 
-priv fn difference(value: f64, reference: f64) -> str {
-    let percent = std.f64.round(100.0 * (1.0 - value / reference)).to_i64()
+pub struct Benchmarks {
+    pub summary: html.Html
+    pub details: html.Html
+}
+
+priv fn savings(value: f64, reference: f64) -> i64 {
+    std.f64.round(100.0 * (1.0 - value / reference)).to_i64()
+}
+
+priv fn change_label(percent: i64) -> str {
+    if percent > 0 { "−$percent%" }
+    else if percent < 0 { "+${-percent}%" }
+    else { "0%" }
+}
+
+priv fn difference(percent: i64) -> str {
     if percent == 0 { "about the same time as" }
     else if percent > 0 { "$percent% less time than" }
     else { "${-percent}% more time than" }
@@ -44,7 +58,13 @@ priv fn duration(ms: f64) -> str {
     if ms >= 1.0 { "${decimal(ms)} ms" } else { "${decimal(ms * 1000.0)} µs" }
 }
 
-priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
+priv struct BenchmarkPanel {
+    chart: html.Html
+    react_savings: i64
+    vue_savings: i64
+}
+
+priv fn measurement_panel(data: Measurements, count: u64) -> BenchmarkPanel {
     let rows: Vec<Vec<str>> = []
     let bars: Vec<html.Html> = []
     let slowest = 0.0
@@ -85,28 +105,42 @@ priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
     assert rows.len() == 6 && blood > 0.0 && shadcn > 0.0 && shadcn_vue > 0.0
     assert full_bytes > 0 && core_bytes > 0
     let table = bloodshad.table("Isolated startup, HTML rendering, click to DOM update and compressed bytes", ["UI","Isolated","Render","Click","Gzip"],rows)
-    html"""
+    let react_savings = savings(blood, shadcn)
+    let vue_savings = savings(blood, shadcn_vue)
+    let chart = html"""
         <div class="bench-results" data-toggles="$count">
           <div class="bench-chart">
-            <h4>Browser startup <span>Lower is better</span></h4>
+            <h4>Startup on localhost <span>Lower is better</span></h4>
             ${html.Html.concat(bars)}
           </div>
           $table
         </div>
-        <p class="bench-result">Bloodshad took ${difference(blood,shadcn)} shadcn/ui and ${difference(blood,shadcn_vue)} shadcn-vue to become interactive in this test.</p>
+        <p class="bench-result">Bloodshad took ${difference(react_savings)} shadcn/ui and ${difference(vue_savings)} shadcn-vue to become interactive in this test.</p>
         <p class="bench-key">Bloodshad Core saves ${decimal((full_bytes.to_f64() - core_bytes.to_f64()) / 1000.0)} kB on this page by loading only common controls. <a href="#docs/webassembly">Choose a build ${bloodshad.icon("arrow-right")}</a></p>
         """
+    BenchmarkPanel { chart: chart, react_savings: react_savings, vue_savings: vue_savings }
 }
 
-pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
+pub fn comparison(json: str) -> Benchmarks fails { std.json.Bad } {
     let data = std.json.decode<Measurements>(json)?
+    let large = measurement_panel(data,1000)
+    let summary = html"""
+        <a class="home-speed" href="#benchmarks" data-click="startup-results">
+          <span class="speed-test">Local startup · 1,000 toggles</span>
+          <span class="speed-values">
+            <span><strong>${change_label(large.react_savings)}</strong> vs shadcn/ui</span>
+            <span><strong>${change_label(large.vue_savings)}</strong> vs shadcn-vue</span>
+          </span>
+          <span class="speed-link">Benchmarks ${bloodshad.icon("arrow-right")}</span>
+        </a>
+        """
     let sizes = bloodshad.tabs("bench","Number of toggles",[
-        bloodshad.Tab { label: "1", panel: measurement_panel(data,1) },
-        bloodshad.Tab { label: "100", panel: measurement_panel(data,100) },
-        bloodshad.Tab { label: "1,000", panel: measurement_panel(data,1000) },
+        bloodshad.Tab { label: "1", panel: measurement_panel(data,1).chart },
+        bloodshad.Tab { label: "100", panel: measurement_panel(data,100).chart },
+        bloodshad.Tab { label: "1,000", panel: large.chart },
     ],2)
     let machine = data.environment
-    html"""
+    let details = html"""
         <section id="benchmarks" class="home-comparison" aria-labelledby="bench-title" tabindex="-1">
           <div class="bench-title">
             <h3 id="bench-title">0 JavaScript frameworks</h3>
@@ -114,6 +148,7 @@ pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
           </div>
           <span class="bench-label" aria-hidden="true">Toggles</span>
           $sizes
+          <p class="bench-key">Transfer time can change the ranking. <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench#network-test" target="_blank" rel="noopener">See the 10 Mbps test ${bloodshad.icon("arrow-up-right")}</a></p>
           <p class="bench-key">The last two rows use custom buttons with local state. All pages share two CSS rules and omit library stylesheets.</p>
           <p class="bench-key">Startup measures navigation to ready. Isolated repeats it with cross-origin isolation. Render measures HTML generation. Click ends at the DOM update, before paint. Gzip includes HTML, JS and Wasm.</p>
           <div class="bench-foot">
@@ -122,12 +157,16 @@ pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
           </div>
         </section>
         """
+    Benchmarks { summary: summary, details: details }
 }
 
 test "compare readiness medians in both directions" {
     assert duration(0.045) == "45.0 µs"
     assert duration(2.34) == "2.3 ms"
+    assert change_label(savings(8.0,10.0)) == "−20%"
+    assert change_label(savings(12.0,10.0)) == "+20%"
+    assert change_label(savings(10.0,10.0)) == "0%"
     assert decimal(39.109) == "39.1"
-    assert difference(8.0,10.0) == "20% less time than"
-    assert difference(12.0,10.0) == "20% more time than"
+    assert difference(savings(8.0,10.0)) == "20% less time than"
+    assert difference(savings(12.0,10.0)) == "20% more time than"
 }
