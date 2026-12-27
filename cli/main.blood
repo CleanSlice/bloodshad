@@ -1,0 +1,99 @@
+namespace installer
+
+/// Keep each source family intact, including its private helpers and tests.
+/// The application can use the packaged runtime even with a subset of sources.
+priv fn modules(family: str) -> Vec<str> {
+    match family {
+        "actions" => ["actions", "display"],
+        "picker" => ["picker", "form", "icons"],
+        "controls" => ["controls", "form", "actions", "display", "protocol"],
+        "calendar" => ["calendar", "protocol"],
+        "data" => ["data", "form", "protocol", "overlay", "actions", "icons", "display"],
+        "overlay" => ["overlay", "actions", "display", "icons", "form"],
+        "layout" => ["layout", "navigation", "protocol", "state", "actions", "display", "icons", "form", "overlay", "picker"],
+        "display" | "form" | "charts" | "navigation" | "icons" => [family.clone()],
+        _ => [],
+    }
+}
+
+priv fn lookup(index: str, name: str) -> str {
+    for line in index.split("\n") {
+        let parts = line.split(" ")
+        if parts.len() == 2 && parts[0] == name { return parts[1].clone() }
+    }
+    if name == "icon" { return "icons" }
+    ""
+}
+
+priv fn copy(from: str, to: str) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if !std.sys.Fs.exists(to)? {
+        std.sys.Fs.copy_file(from, to)?
+        std.sys.Stdio.write_out("Added $to\n")?
+    }
+}
+
+priv fn reject(message: str) needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_err_bytes("$message\n")?
+    std.sys.Process.exit(1)
+}
+
+priv fn dependency(spec: str) needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    let result = std.sys.Process.run_status(std.sys.argv_command(["blood", "pkg", "add", spec.clone()]))?
+    std.sys.Stdio.write_out(result.stdout)?
+    if !(result.status is .Code { code: 0 }) { reject(result.stderr)? }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.NotFound } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let init = args.len() == 1 && args[0] == "init"
+        if !init && (args.len() != 2 || args[0] != "add") {
+            reject("Usage: bloodshad init | bloodshad add <component> | bloodshad add --all")?
+            return
+        }
+        let bin = std.path.parent(std.sys.Process.self_path()?)?
+        let root = std.path.parent(bin)?
+        let target = "vendor/bloodshad"
+        let config = "workspace.blood"
+        let setup = "Workspace { members: [\".\", \"vendor/bloodshad\"], toolchain: \"0.0.25\" }\n"
+        if !std.sys.Fs.exists("package.blood")? { reject("Run in the package created by blood new.")? }
+        if init {
+            let manifest = std.sys.Fs.read_text("package.blood")?
+            if std.sys.Fs.exists(config)? && std.sys.Fs.read_text(config)? != setup {
+                reject("Existing workspace. Register vendor/bloodshad manually as described in docs/CLI.md.")?
+            }
+            if manifest.contains("\"bloodshad\"") && !manifest.contains("\"./vendor/bloodshad\"") {
+                reject("An existing Bloodshad dependency was found. Keep one source per package.")?
+            }
+            std.sys.Fs.make_dir_all(target)?
+            std.sys.Fs.make_dir_all("public")?
+            copy("$root/ui/package.blood","$target/package.blood")?
+            copy("$root/ui/icons.blood","$target/icons.blood")?
+            copy("$root/LICENSE","$target/LICENSE")?
+            for ext in ["css", "js", "wasm"] {
+                copy("$root/dist/bloodshad.$ext", "public/bloodshad.$ext")?
+            }
+            if !std.sys.Fs.exists(config)? { std.sys.write_text(config, setup)? }
+            if !manifest.contains("\"html\"") { dependency("html")? }
+            if !manifest.contains("\"./vendor/bloodshad\"") { dependency("./vendor/bloodshad")? }
+            return
+        }
+        if !std.sys.Fs.exists("$target/package.blood")? { reject("Run bloodshad init first.")? }
+        if args[1] == "--all" {
+            for file in std.sys.Fs.list("$root/ui")? {
+                if file.name.ends_with(".blood") { copy("$root/ui/${file.name}", "$target/${file.name}")? }
+            }
+            return
+        }
+        let group = lookup(std.sys.Fs.read_text("$bin/components.txt")?, args[1])
+        let deps = modules(group)
+        if deps.is_empty() { reject("Unknown component. Use a slug from the Components catalogue.")? }
+        for name in deps { copy("$root/ui/$name.blood", "$target/$name.blood")? }
+    }
+}
+
+test "only catalogue names select source modules" {
+    assert lookup("button actions\n", "button") == "actions"
+    assert modules("actions").contains("display")
+    assert modules(lookup("button actions\n", "../button")).is_empty()
+}

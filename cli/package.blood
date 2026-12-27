@@ -1,0 +1,6 @@
+Package {
+    name: "installer"
+    version: "0.2.0"
+    entry: "installer.main"
+    caps: [.Fs, .Process, .Env, .Stdio]
+}
