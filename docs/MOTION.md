@@ -4,6 +4,12 @@
 
 This is a backlog of 155 documentation entries from the [English catalogue at cc384ec](https://github.com/unovue/inspira-ui/tree/cc384ec/content/en/2.components). None of these names implies a shipped port. Recheck the reference, licensing and reduced-motion behavior before beginning each item. The proposed rendering paths are engineering estimates.
 
+## Home page animation
+
+The installation panel uses an original [Blood SVG generator](../gallery/drips.blood). The native build writes one scalable image for all three tabs. Four streams follow different timelines for growth, neck separation and accelerated fall. Small beads stay attached between them. The browser plays the SVG directly, with no JavaScript animation loop. [Home styles](../gallery/assets/home.css) shorten the fall on small screens and keep the decoration clear of the links.
+
+The droplet button toggles the effect using the gallery’s Blood preferences. It works with Space and Enter. The red outline stays visible when motion is off. With reduced motion, the browser omits the animation and its control. This site decoration is independent of the port inventory below.
+
 ## Order of work
 
 1. **Controls and type.** Start with Shimmer Button, Ripple Button, Interactive Hover Button, Number Ticker and Blur Reveal. Preserve button semantics and accessible names. Use CSS for transitions and keyframes, and Blood for triggers, durations, sequences and interruption.

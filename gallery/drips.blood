@@ -1,0 +1,93 @@
+namespace gallery
+
+// Positions are fractions of the outline. Each stream has its own clock and size.
+@derive(Copy)
+priv struct Stream {
+    x: u64
+    size: u64
+    cycle_ms: u64
+    phase_ms: u64
+}
+
+// Two mirrored cubic curves let the neck thin independently of the falling bead.
+priv fn neck(width: str, depth: u64) -> str {
+    let shoulder = std.num.min(depth, 5)
+    "M-20 0C-7 0 -$width $shoulder -$width $depth H$width C$width $shoulder 7 0 20 0Z"
+}
+
+priv fn stream(s: Stream) -> str {
+    let clock = "begin=\"-${s.phase_ms}ms\" dur=\"${s.cycle_ms}ms\" repeatCount=\"indefinite\""
+    let rest = neck("1", 1)
+    let shapes = std.text.join([
+        rest.clone(), neck("4", 5), neck("3.1", 16), neck("2.3", 21), neck("1.5", 25),
+        neck("0.6", 25), neck("1.4", 9), neck("2", 3), rest.clone()
+    ], ";")
+    // The bulb grows on the rim, stretches at separation and rounds out in flight.
+    // Ease-in on the free fall approximates constant downward acceleration.
+    let times = "0;.22;.45;.56;.60;.62;.66;.76;1"
+    let linear = "0 0 1 1"
+    let curves = "$linear;$linear;$linear;$linear;$linear;.33 .10 .66 .44;.33 .14 .66 .48;$linear"
+    """
+        <svg x="${s.x}%" width="1" height="1" overflow="visible">
+          <g transform="scale(0.${s.size})">
+            <path fill="#db1938" d="$rest">
+              <animate attributeName="d" values="$shapes" keyTimes="0;.22;.45;.56;.60;.62;.645;.69;1" $clock/>
+            </path>
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 16;0 21;0 25;0 31;0 51;0 202;0 202" keyTimes="$times" calcMode="spline" keySplines="$curves" $clock/>
+              <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.71;.76;1" $clock/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values=".2 .12;.58 .48;.87 .91;1 1.1;.97 1.25;.9 1.38;1.02 .98;.87 1.14;.87 1.14" keyTimes="$times" $clock/>
+                <circle r="5.4" fill="url(#ruby)"/>
+                <path d="M-3.4 .4Q-3.5 2 -2.1 2.9" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+              </g>
+            </g>
+            <circle r="1.6" fill="#db1938">
+              <animate attributeName="cy" values="0;0;16;21;27;70;158" keyTimes="0;.62;.63;.65;.68;.74;1" $clock/>
+              <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.63;.68;.74;1" $clock/>
+            </circle>
+          </g>
+        </svg>
+        """
+}
+
+// Smaller beads between streams stay attached, clear of the navigation links.
+priv fn bead(x: u64, depth: u64) -> str {
+    let period = 2800 + x * 31
+    let phase = x * 119
+    let class_name = if x == 13 || x == 88 || x == 74 { "extra" } else { "bead" }
+    """
+        <svg class="$class_name" x="$x%" width="1" height="1" overflow="visible">
+          <path d="M-20 0C-6 0 -4 2 -3 $depth C-3 ${depth + 4} 3 ${depth + 4} 3 $depth C3 1 8 0 15 0Z" fill="url(#rim)">
+            <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="${period}ms" begin="-${phase}ms" repeatCount="indefinite"/>
+          </path>
+        </svg>
+        """
+}
+
+pub fn drips_svg() -> str {
+    let parts: Vec<str> = []
+    for s in [
+        Stream { x: 8, size: 98, cycle_ms: 4630, phase_ms: 2110 },
+        Stream { x: 19, size: 72, cycle_ms: 3790, phase_ms: 810 },
+        Stream { x: 82, size: 88, cycle_ms: 5120, phase_ms: 3420 },
+        Stream { x: 92, size: 72, cycle_ms: 4120, phase_ms: 1200 },
+    ] { parts.push(stream(s)) }
+    for x in [13u64, 29, 35, 56, 68, 74, 88] {
+        parts.push(bead(x, 2 + (x * 7) % 12))
+    }
+    """
+        <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+          <style>@media (max-width:520px) { .extra { display:none } }</style>
+          <defs>
+            <linearGradient id="rim" x2="0" y2="1">
+              <stop stop-color="#db1938"/><stop offset="1" stop-color="#b60b2c"/>
+            </linearGradient>
+            <radialGradient id="ruby" cx=".35" cy=".32" r=".7">
+              <stop stop-color="#ed2241"/><stop offset=".55" stop-color="#db1938"/><stop offset="1" stop-color="#ad0827"/>
+            </radialGradient>
+          </defs>
+          ${std.text.join(parts, "\n")}
+        </svg>
+        """
+}

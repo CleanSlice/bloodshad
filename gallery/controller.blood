@@ -8,6 +8,7 @@ priv struct Preferences {
     radius: str = "8"
     accent: str = "#19191c"
     compact: bool = false
+    drips: bool = true
 }
 
 @derive(std.Json)
@@ -44,6 +45,8 @@ test "choose a legible button foreground from relative luminance" {
 
 priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
     out.send("class", "html", "${p.dark}", "dark")
+    out.attr("[data-click=drips]", "aria-pressed", "${p.drips}")
+    out.attr("[data-click=drips]", "title", if p.drips { "Hide animated drops" } else { "Show animated drops" })
     out.attr("#theme", "aria-pressed", "${p.dark}")
     out.attr("html", "data-scheme", p.scheme)
     out.send("class", "#gallery", "${p.layout == "list"}", "list")
@@ -202,8 +205,9 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             if e.arg == "install" { out.send("close", "#site-sheet[open]") }
         },
         "open-code" => s.open_code = !e.modified,
-        "preferences" | "sidebar-toggle" | "theme" | "layout" | "scheme" | "radius" | "accent" | "defaults" => {
+        "preferences" | "drips" | "sidebar-toggle" | "theme" | "layout" | "scheme" | "radius" | "accent" | "defaults" => {
             match action {
+                "drips" => s.theme.drips = !s.theme.drips,
                 "sidebar-toggle" => s.theme.compact = !s.theme.compact,
                 "theme" => s.theme.dark = !s.theme.dark,
                 "layout" => s.theme.layout = e.arg.clone(),

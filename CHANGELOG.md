@@ -2,7 +2,8 @@
 
 ## 0.3.0 · 2026-12-27
 
-- Optimize both WebAssembly targets for size with full link-time optimization. The default client keeps all component handlers and low-level exports.
+- Frame the install prompt with animated red drops generated in Blood. The control remembers the motion preference and respects reduced motion.
+- Optimize all WebAssembly targets for size with full link-time optimization. The default client keeps all component handlers and low-level exports.
 - Add an optional Core client that shares its event logic with the default client. See [client selection](README.md#choose-the-smallest-client-for-your-page) for coverage and setup.
 - Include the Core binary in CLI installations and compare both clients in the [browser benchmark](bench/).
 
