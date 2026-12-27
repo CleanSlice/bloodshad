@@ -11,7 +11,7 @@ priv fn command_line(command: str) -> html.Html {
     html.Html.concat(runs)
 }
 
-priv fn install_panel(id: str, content: html.Html, note: html.Html, facts: html.Html) -> html.Html {
+priv fn install_panel(id: str, content: html.Html, note: html.Html, count: u64, summary: html.Html) -> html.Html {
     let agent = id == "home-agent"
     let label = if agent { "Copy agent prompt" } else { "Copy install command" }
     let drop = html"""
@@ -32,42 +32,31 @@ priv fn install_panel(id: str, content: html.Html, note: html.Html, facts: html.
     })
     html"""
         <div class="home-start">
-          <h2>Build your UI in Blood</h2>
-          $facts
+          <h2>Build ridiculously fast UIs in Blood</h2>
+          <div class="home-facts">$count components. No React or Vue required.</div>
           <div class="home-command">
             $motion
             <code id="$id">$content</code>
             $copy
           </div>
-          <nav aria-label="Get started">
-            <a href="#docs/quick-start">Quick start</a>
-            <a href="#components">Components</a>
-            <a href="#playground">Playground</a>
-            <a href="#examples">Examples</a>
-          </nav>
+          $summary
           <p>$note</p>
         </div>
         """
 }
 
 priv fn installer(count: u64, summary: html.Html) -> html.Html {
-    let facts = html"""
-        <div class="home-facts">
-          <span>$count components. No React or Vue required.</span>
-          $summary
-        </div>
-        """
-    let guide = command_line("raw.githubusercontent.com/CleanSlice/bloodshad/v0.3.0/README.md")
-    let prompt = html"Install Bloodshad v0.3.0 in this project. Load the matching CSS, JS module and Wasm, then run blood check. Follow https://$guide"
+    let guide = command_line("raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md")
+    let prompt = html"Install Bloodshad v0.4.0 in this project. Use bloodshad.client_assets to select the client. Run blood check. Follow https://$guide"
     let agent_note = html"Paste this prompt into your coding agent."
     let package_note = html"Run inside a Blood project. <a href=\"#installation\">Installation guide ${bloodshad.icon("arrow-right")}</a>"
     let source_note = html"""
-        Edit the source in your project. <a href="https://github.com/CleanSlice/bloodshad/blob/v0.3.0/docs/CLI.md" target="_blank" rel="noopener">Set up the CLI first ${bloodshad.icon("arrow-up-right")}</a>
+        Edit the source in your project. <a href="https://github.com/CleanSlice/bloodshad/blob/v0.4.0/docs/CLI.md" target="_blank" rel="noopener">Set up the CLI first ${bloodshad.icon("arrow-up-right")}</a>
         """
     bloodshad.tabs("get-started", "Installation method", [
-        bloodshad.Tab { label: "Agent", panel: install_panel("home-agent", prompt, agent_note, facts) },
-        bloodshad.Tab { label: "Package", panel: install_panel("home-package", command_line(install().replace("\n"," && ")), package_note, facts) },
-        bloodshad.Tab { label: "CLI", panel: install_panel("home-cli", command_line("bloodshad init && bloodshad add --all"), source_note, facts) },
+        bloodshad.Tab { label: "Agent", panel: install_panel("home-agent", prompt, agent_note, count, summary) },
+        bloodshad.Tab { label: "Package", panel: install_panel("home-package", command_line(install().replace("\n"," && ")), package_note, count, summary) },
+        bloodshad.Tab { label: "CLI", panel: install_panel("home-cli", command_line("bloodshad init && bloodshad add --all"), source_note, count, summary) },
     ])
 }
 
@@ -81,10 +70,10 @@ priv struct Benefit {
 priv fn benefits(benchmarks: html.Html) -> html.Html {
     let links: Vec<html.Html> = []
     for item in [
-        Benefit { symbol: "code-xml", title: "Typed components", href: "#component/button",
-            body: "Compose a page with Blood functions. The compiler checks options like button size and variant before you open a browser." },
+        Benefit { symbol: "code-xml", title: "Component playground", href: "#playground",
+            body: "Change a variant or size and copy the Blood expression that produces the preview." },
         Benefit { symbol: "panels-top-left", title: "Blood in the browser", href: "#docs/webassembly",
-            body: "Render HTML in Blood and compile event handlers to WebAssembly. That’s how search and navigation work on this site." },
+            body: "Compile just the handlers your page uses. Static pages and native controls can skip WebAssembly entirely." },
         Benefit { symbol: "package", title: "Static deployment", href: "#docs/deployment",
             body: "Serve your UI from a static host. A small JavaScript module connects Blood to the DOM without a frontend framework." },
         Benefit { symbol: "command", title: "Keyboard navigation", href: "#component/dialog",

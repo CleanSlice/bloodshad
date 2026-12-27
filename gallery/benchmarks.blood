@@ -74,17 +74,19 @@ priv fn measurement_panel(data: Measurements, count: u64) -> BenchmarkPanel {
     let blood = 0.0
     let full_bytes = 0u64
     let core_bytes = 0u64
+    let custom_bytes = 0u64
     let shadcn = 0.0
     let shadcn_vue = 0.0
-    // Keep framework-only controls after the four library builds, regardless
+    // Keep framework-only controls after the five library builds, regardless
     // of the order in which the runner measured them.
-    for id in ["bloodshad", "core", "shadcn", "shadcn-vue", "react", "vue"] {
+    for id in ["core", "custom", "bloodshad", "shadcn", "shadcn-vue", "react", "vue"] {
         for m in data.rows {
             if m.count != count || m.engine != id { continue }
             let bytes = m.htmlBytes + m.jsBytes + m.wasmBytes
             let name = match id {
-                "bloodshad" => { blood = m.readyMs; full_bytes = bytes; "Bloodshad" },
-                "core" => { core_bytes = bytes; "Core" },
+                "core" => { blood = m.readyMs; core_bytes = bytes; "Bloodshad" },
+                "custom" => { custom_bytes = bytes; "Toggle only" },
+                "bloodshad" => { full_bytes = bytes; "Full" },
                 "shadcn" => { shadcn = m.readyMs; "shadcn/ui" },
                 "shadcn-vue" => { shadcn_vue = m.readyMs; "shadcn-vue" },
                 "react" => "React only",
@@ -102,8 +104,8 @@ priv fn measurement_panel(data: Measurements, count: u64) -> BenchmarkPanel {
             rows.push([name.clone(), "${decimal(m.isolatedMs)} ms", duration(m.renderMs), duration(m.updateMs), "${decimal(size)} kB"])
         }
     }
-    assert rows.len() == 6 && blood > 0.0 && shadcn > 0.0 && shadcn_vue > 0.0
-    assert full_bytes > 0 && core_bytes > 0
+    assert rows.len() == 7 && blood > 0.0 && shadcn > 0.0 && shadcn_vue > 0.0
+    assert full_bytes > core_bytes && core_bytes > custom_bytes && custom_bytes > 0
     let table = bloodshad.table("Isolated startup, HTML rendering, click to DOM update and compressed bytes", ["UI","Isolated","Render","Click","Gzip"],rows)
     let react_savings = savings(blood, shadcn)
     let vue_savings = savings(blood, shadcn_vue)
@@ -116,12 +118,66 @@ priv fn measurement_panel(data: Measurements, count: u64) -> BenchmarkPanel {
           $table
         </div>
         <p class="bench-result">Bloodshad took ${difference(react_savings)} shadcn/ui and ${difference(vue_savings)} shadcn-vue to become interactive in this test.</p>
-        <p class="bench-key">Bloodshad Core saves ${decimal((full_bytes.to_f64() - core_bytes.to_f64()) / 1000.0)} kB on this page by loading only common controls. <a href="#docs/webassembly">Choose a build ${bloodshad.icon("arrow-right")}</a></p>
+        <p class="bench-key">Bloodshad uses Core by default. Compiling just Toggle with the CLI saves ${decimal((core_bytes - custom_bytes).to_f64() / 1000.0)} kB over Core and ${decimal((full_bytes - custom_bytes).to_f64() / 1000.0)} kB over Full. <a href="#docs/webassembly">Choose a build ${bloodshad.icon("arrow-right")}</a></p>
         """
     BenchmarkPanel { chart: chart, react_savings: react_savings, vue_savings: vue_savings }
 }
 
-pub fn comparison(json: str) -> Benchmarks fails { std.json.Bad } {
+@derive(std.Json)
+priv struct ScreenRow {
+    engine: str
+    screen: str
+    client: str
+    fcpMs: f64
+    readyMs: f64
+    domMs: f64
+    eventMs: f64
+    htmlBytes: u64
+    jsBytes: u64
+    wasmBytes: u64
+}
+
+@derive(std.Json)
+priv struct Screens {
+    samples: u64
+    rows: Vec<ScreenRow>
+}
+
+priv fn screen_results(data: Screens) -> html.Html {
+    let tables: Vec<html.Html> = []
+    for screen in ["dashboard", "authentication", "data-table"] {
+        let name = match screen {
+            "dashboard" => "Dashboard · Change month",
+            "authentication" => "Authentication · Reveal password",
+            _ => "Data Table · Sort 100 invoices",
+        }
+        let rows: Vec<Vec<str>> = []
+        for row in data.rows {
+            if row.screen != screen { continue }
+            let label = match row.engine {
+                "bloodshad" => if row.client == "core" { "Bloodshad Core" } else { "Bloodshad Full" },
+                "shadcn" => "shadcn/ui",
+                _ => "shadcn-vue",
+            }
+            let size = (row.htmlBytes + row.jsBytes + row.wasmBytes).to_f64() / 1000.0
+            rows.push([label, "${decimal(row.fcpMs)} ms", "${decimal(row.readyMs)} ms", duration(row.domMs), "${decimal(row.eventMs)} ms", "${decimal(size)} kB"])
+        }
+        assert rows.len() == 3
+        let table = bloodshad.table(name, ["UI","First paint","Ready","DOM","First input","Gzip"], rows)
+        tables.push(html"<h4>$name</h4>$table")
+    }
+    let body = html"""
+        <div class="bench-screens">
+          <p class="bench-key">Medians from ${data.samples} fresh visits per screen on localhost. First paint is the first visible content. DOM measures the first Enter press to the observed change. First input includes the next paint and is rounded to 8 ms.</p>
+          ${html.Html.concat(tables)}
+          <p class="bench-key">These fixtures use shared styles and local data. <a href="https://github.com/CleanSlice/bloodshad/blob/main/bench/SCREENS.md" target="_blank" rel="noopener">Screen tests and limitations ${bloodshad.icon("arrow-up-right")}</a></p>
+        </div>
+        """
+    bloodshad.collapsible("Compare three application screens",body)
+}
+
+pub fn comparison(json: str, screens: str) -> Benchmarks fails { std.json.Bad } {
+    let applications = screen_results(std.json.decode<Screens>(screens)?)
     let data = std.json.decode<Measurements>(json)?
     let large = measurement_panel(data,1000)
     let summary = html"""
@@ -151,6 +207,7 @@ pub fn comparison(json: str) -> Benchmarks fails { std.json.Bad } {
           <p class="bench-key">Transfer time can change the ranking. <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench#network-test" target="_blank" rel="noopener">See the 10 Mbps test ${bloodshad.icon("arrow-up-right")}</a></p>
           <p class="bench-key">The last two rows use custom buttons with local state. All pages share two CSS rules and omit library stylesheets.</p>
           <p class="bench-key">Startup measures navigation to ready. Isolated repeats it with cross-origin isolation. Render measures HTML generation. Click ends at the DOM update, before paint. Gzip includes HTML, JS and Wasm.</p>
+          $applications
           <div class="bench-foot">
             <p>Medians from ${data.samples} runs on localhost · Chromium ${machine.chromium.split(".")[0]} · ${machine.cpu} · ${machine.date}</p>
             <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench" target="_blank" rel="noopener">Method and raw data ${bloodshad.icon("arrow-up-right")}</a>

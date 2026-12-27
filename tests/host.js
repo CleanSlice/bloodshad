@@ -71,7 +71,7 @@ try {
       const panel = root.locator('.bench-results[data-toggles="100"]')
       await panel.waitFor()
       assert.deepEqual(await panel.locator("tbody tr td:first-child").allTextContents(),
-        ["Bloodshad","Core","shadcn/ui","shadcn-vue","React only","Vue only"])
+        ["Bloodshad","Toggle only","Full","shadcn/ui","shadcn-vue","React only","Vue only"])
       await root.locator('#bench-tab-1').press("End")
       await root.locator('.bench-results[data-toggles="1000"]').waitFor()
     }

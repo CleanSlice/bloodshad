@@ -3,8 +3,10 @@
 .speed-link,.bench-foot a,.bench-key a { color:var(--foreground); display:inline-flex; align-items:center; gap:5px; font-weight:500 }
 .home-speed {
   display:flex; align-items:center; justify-content:center; gap:16px;
-  width:fit-content; margin:12px auto 0; line-height:22px;
-  font-size:13px; color:inherit; border-radius:var(--radius);
+  position:relative; width:fit-content; max-width:100%; margin:16px auto 0;
+  padding:7px 17px; line-height:22px; border:1px solid var(--border);
+  background:var(--background);
+  font-size:13px; color:var(--muted-foreground); border-radius:999px;
 }
 .speed-values { display:inline-flex; align-items:center; color:var(--foreground); white-space:nowrap }
 .speed-values span { display:inline-flex; align-items:baseline; gap:5px }
@@ -14,6 +16,7 @@
 }
 .speed-values strong { font-weight:630; font-size:17px; color:#c71432; letter-spacing:-.035em }
 :root.dark .speed-values strong { color:#ff7084 }
+.home-speed:hover { background:var(--muted); color:var(--foreground) }
 .home-speed:hover .speed-link,.bench-foot a:hover,.bench-key a:hover { text-decoration:underline; text-underline-offset:3px }
 .home-comparison {
   position:relative; border:1px solid var(--border); border-radius:calc(var(--radius) + 6px);
@@ -35,9 +38,9 @@
 .bench-chart strong { font-weight:500; font-variant-numeric:tabular-nums; text-align:right }
 .time-track { display:block; height:10px; border-radius:3px; background:var(--muted); overflow:hidden }
 .time-track::after { content:""; display:block; width:var(--time); height:100%; background:var(--muted-foreground); border-radius:inherit }
-[data-engine=bloodshad] .time-track::after { background:var(--primary) }
-[data-engine=core] .time-track::after { background:var(--primary); opacity:.7 }
-.bench-chart [data-engine=bloodshad],.bench-chart [data-engine=bloodshad] strong { font-weight:600 }
+[data-engine=core] .time-track::after { background:var(--primary) }
+[data-engine=custom] .time-track::after { background:var(--primary); opacity:.7 }
+.bench-chart [data-engine=core],.bench-chart [data-engine=core] strong { font-weight:600 }
 .bench-results table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
 .bench-results :is(th,td) { text-align:right; padding:0 4px; white-space:nowrap; height:34px }
 .bench-results td { height:40px; font-size:13px }
@@ -45,10 +48,17 @@
 .bench-results :is(th,td):last-child { padding-right:0 }
 .bench-results tbody tr:first-child td { font-weight:600 }
 .bench-results tbody tr:last-child td { border-bottom:0 }
-.bench-chart [data-engine=react],.bench-results tbody tr:nth-child(5) td { border-top:1px solid var(--border) }
+.bench-chart [data-engine=react],.bench-results tbody tr:nth-child(6) td { border-top:1px solid var(--border) }
 .bench-chart :is([data-engine=react],[data-engine=vue]) .time-track::after { opacity:.55 }
 .bench-result { margin:16px 0 0; font-size:14px; line-height:1.5; font-weight:500 }
 .bench-key { text-wrap:pretty }
+.home-comparison details { border-top:1px solid var(--border); margin:18px 0 -14px; font-size:14px }
+.bench-screens { padding-bottom:14px }
+.bench-screens h4 { margin:20px 0 4px; font-size:14px; font-weight:560 }
+.bench-screens :is(th,td) { width:15%; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums }
+.bench-screens :is(th,td):first-child { width:25%; text-align:left; padding-left:0 }
+.bench-screens tbody tr:last-child td { border:0 }
+.bench-screens .bench-key:last-child { margin-top:12px }
 .bench-foot {
   margin-top:18px; padding-top:14px; border-top:1px solid var(--border);
   display:flex; gap:8px 16px; flex-wrap:wrap; align-items:center; justify-content:space-between;
@@ -67,8 +77,8 @@
   .home-comparison [data-slot=tabs] { display:contents }
   .home-comparison [role=tabpanel] { margin-top:14px }
 }
-@container content (max-width:679px) {
-  .home-speed { display:grid; grid-template-columns:auto auto; gap:5px 14px; margin-top:10px }
+@container content (max-width:719px) {
+  .home-speed { display:grid; grid-template-columns:auto auto; gap:3px 12px; padding:7px 16px }
   .speed-values { grid-row:1; grid-column:1/-1; justify-self:center }
   .speed-test { justify-self:end }
   .speed-link { justify-self:start }
@@ -83,8 +93,8 @@
   .bench-key { font-size:12px }
 }
 @container content (max-width:379px) {
-  .home-speed { font-size:12px; column-gap:8px }
-  .speed-values span + span { margin-left:9px; padding-left:9px }
+  .home-speed { font-size:12px; column-gap:6px; padding-inline:8px }
+  .speed-values span + span { margin-left:7px; padding-left:7px }
   .bench-results thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
   .bench-results table { min-width:0 }
   .bench-results tbody tr { display:grid; grid-template-columns:1fr 1fr; padding:8px 0; border-top:1px solid var(--border) }
@@ -97,11 +107,27 @@
   .bench-results td:nth-child(5)::before { content:"Gzip " }
 }
 @container content (max-height:560px) {
-  .home-facts { margin-bottom:10px }
-  .home-facts > span { display:none }
-  .home-speed { margin-top:0; line-height:18px; row-gap:1px }
+  .home-facts { display:none }
+  .home-speed { line-height:18px; row-gap:1px; padding-block:5px }
   .speed-values strong { font-size:15px }
   .home-install [role=tabpanel] { padding-block:6px }
-  .home-start h2 { margin-bottom:6px }
+  .home-start h2 { margin-bottom:10px; font-size:clamp(20px,4cqw,26px) }
   .home-benefits .section-heading { margin-bottom:10px }
+}
+@container content (max-width:659px) {
+  .bench-screens thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .bench-screens tbody tr {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px 6px; border-top:1px solid var(--border); padding:12px 0;
+  }
+  .bench-screens tbody td,.bench-screens tbody td:first-child {
+    width:auto; padding:0; border:0; text-align:left; font-size:12px;
+  }
+  .bench-screens tbody td:first-child { grid-column:1/-1; font-weight:550; font-size:13px }
+  .bench-screens td::before { display:block; color:var(--muted-foreground); font-size:11px }
+  .bench-screens td:nth-child(2)::before { content:"First paint" }
+  .bench-screens td:nth-child(3)::before { content:"Ready" }
+  .bench-screens td:nth-child(4)::before { content:"DOM" }
+  .bench-screens td:nth-child(5)::before { content:"First input" }
+  .bench-screens td:nth-child(6)::before { content:"Gzip" }
 }

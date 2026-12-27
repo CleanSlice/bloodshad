@@ -17,7 +17,7 @@ export async function homeFlows(page) {
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(),["Agent","Package","CLI"])
   assert.equal(await agentTab.getAttribute("aria-selected"),"true")
   const prompt = home.locator("#home-agent")
-  assert.match(await prompt.textContent(),/CSS, JS module and Wasm.*blood check/)
+  assert.match(await prompt.textContent(),/client_assets.*blood check/)
   assert.doesNotMatch(await home.locator(".home-command:visible").textContent(),/\$/)
   await page.setViewportSize({width:1440,height:900})
   await page.emulateMedia({reducedMotion:"no-preference"})
@@ -55,7 +55,8 @@ export async function homeFlows(page) {
         const command = rect("#"+id)
         const benefits = rect(".home-comparison")
         return speed.width > 0 && speed.left >= pane.left && speed.right <= pane.right &&
-          speed.top > pane.top && speed.bottom < command.top && command.top > pane.top && command.bottom < rect("#why-title").top &&
+          speed.top > command.bottom && speed.bottom < rect("#why-title").top && command.top > pane.top &&
+          !active.querySelector("nav") && active.querySelector(".home-speed").scrollWidth <= Math.ceil(speed.width) &&
           command.right < rect("[data-arg="+id+"]").left &&
           benefits.top < pane.bottom - 16 && benefits.bottom > pane.bottom
       },id)
@@ -93,14 +94,23 @@ export async function homeFlows(page) {
     const result = comparison.locator(".bench-results:visible")
     assert.equal(await result.getAttribute("data-toggles"),String(count))
     assert.deepEqual(await result.locator("tbody tr td:first-child").allTextContents(),
-      ["Bloodshad","Core","shadcn/ui","shadcn-vue","React only","Vue only"])
-    assert.equal(await result.locator("[data-engine]").count(),6)
+      ["Bloodshad","Toggle only","Full","shadcn/ui","shadcn-vue","React only","Vue only"])
+    assert.equal(await result.locator("[data-engine]").count(),7)
   }
   await sizes.getByRole("tab",{selected:true}).press("Home")
   assert.equal(await comparison.locator(".bench-results:visible").getAttribute("data-toggles"),"1")
   await home.locator(".home-speed:visible").press("Enter")
   await home.locator("#benchmarks:focus").waitFor()
   assert.equal(await comparison.locator(".bench-results:visible").getAttribute("data-toggles"),"1000")
+  const screens = comparison.locator("summary")
+  await screens.press("Enter")
+  assert.equal(await comparison.locator(".bench-screens table:visible").count(),3)
+  for (const width of [320,390,768,1024,1280,1440,1920]) {
+    await page.setViewportSize({width,height:844})
+    assert.ok(await comparison.locator(".bench-screens [data-slot=table]").evaluateAll(
+      tables => tables.every(t=>t.scrollWidth <= t.clientWidth+1)), "Screen comparison at "+width)
+  }
+  await screens.press("Space")
   await comparison.locator('a[href="#docs/webassembly"]:visible').click()
   await page.locator("#guide-webassembly #core-module").waitFor()
   await page.locator('#guide-webassembly a[href="#benchmarks"]').click()
@@ -117,7 +127,7 @@ export async function homeFlows(page) {
     return box.top >= pane.top && box.bottom <= pane.bottom
   }))
   await goHome()
-  const targets = ["#tile-button","#guide-webassembly","#guide-deployment","#tile-dialog","#view-themes","#demo-data-table"]
+  const targets = ["#playground","#guide-webassembly","#guide-deployment","#tile-dialog","#view-themes","#demo-data-table"]
   const links = home.locator(".benefit-grid a")
   assert.equal(await links.count(),targets.length)
   for (const [index,target] of targets.entries()) {

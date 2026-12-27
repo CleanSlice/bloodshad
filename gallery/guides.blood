@@ -3,8 +3,8 @@ pub struct Guide { pub slug: str, pub name: str, pub body: str }
 pub fn guides() -> Vec<Guide> {
     [
         Guide { slug: "introduction", name: "Introduction", body: "Compose a page from Blood functions. Each component returns html.Html so you can nest a button in a card, pass a field into a dialog or return a whole screen from one function. Browse Components to try each example and switch to Code for its compiled source." },
-        Guide { slug: "installation", name: "Installation", body: "Use Blood 0.0.25 and Clang 16 or newer. Run these commands in the directory containing package.blood. The CSS, module and Wasm file must belong to the same release. Load the module once at the root of the page. The Quick Start includes both asset URLs." },
-        Guide { slug: "quick-start", name: "Quick Start", body: "Create a project with blood new demo and enter it. Install both packages from Installation. Replace main.blood with the program below. Run blood check and blood run > index.html. Serve it with python3 -m http.server 4050 and open http://127.0.0.1:4050. Toggle the switch with Space." },
+        Guide { slug: "installation", name: "Installation", body: "Use Blood 0.0.25 and Clang 16 or newer. Run these commands in the directory containing package.blood. Use client_assets once for the whole page. Keep the stylesheet, adapter and Wasm files on the same release as the Blood package." },
+        Guide { slug: "quick-start", name: "Quick Start", body: "Create a project with blood new demo and enter it. Install both packages from Installation. Replace main.blood with the program below. Run blood check and blood run > index.html. Serve it with python3 -m http.server 4050 and open http://127.0.0.1:4050. Toggle the native switch and the Favorite button with Space." },
         Guide { slug: "project-structure", name: "Project Structure", body: "Keep view functions beside the feature that uses them. Use a native main entry to write HTML and a capability-free event function to update state. In this repository ui holds shared components, runtime exports their event loop and gallery builds this site." },
         Guide { slug: "components", name: "Components", body: "Open the catalogue, filter by category and choose a component name. Copy the example body into a function returning html.Html. Supply distinct IDs when rendering multiple instances. Load any images from your own assets directory." },
         Guide { slug: "theming", name: "Theming", body: "Set data-scheme on the root element. Load overrides after bloodshad.css. Use the Themes editor to select a palette and copy the resulting primary color and radius. Apply the matching scheme attribute as shown in the selector." },
@@ -13,29 +13,23 @@ pub fn guides() -> Vec<Guide> {
         Guide { slug: "forms", name: "Forms", body: "Pair each input with field or label using the same id. Pass required and type constraints on Input, and use attrs for autocomplete and aria-describedby. Native controls retain browser submission and validation. Treat client validation as feedback and validate again on the server." },
         Guide { slug: "state-management", name: "State Management", body: "For uncontrolled fields pass the initial value and let the browser track edits. For controlled screens decode the previous model in a Blood event handler, apply one action and return render effects for changed regions. See the table and Tasks examples for scoped state." },
         Guide { slug: "events", name: "Events", body: "Native controls emit input and change. Composite controls bubble bloodshad:change with detail.value. Bind a named action with data-click or data-input and handle it in Blood when building your own Wasm entry. The standard library module handles built-in actions only." },
-        Guide { slug: "webassembly", name: "WebAssembly", body: "Quick Start loads the full client. Choose Core for forms, tabs, menus, dialogs, trees and layout controls. This version of Quick Start selects and preloads the smaller module. The stylesheet and JS adapter stay the same." },
+        Guide { slug: "webassembly", name: "WebAssembly", body: "Quick Start inspects the rendered body in Blood. Static pages load CSS alone. Tabs, dialogs and forms use Core. A data table or calendar selects Full. All three options work with the package manager." },
         Guide { slug: "accessibility", name: "Accessibility", body: "Keep source order logical, name controls and link error messages to fields. Test the interface with only a keyboard. Check focus after removing a row or closing a modal. Keep essential content visible without hover. Automated checks complement screen-reader testing." },
         Guide { slug: "deployment", name: "Deployment", body: "Run make verify in the repository. Serve dist over HTTPS, preserving relative paths. Set application/wasm for Wasm files and a JavaScript MIME type for modules. Hash routes work on static hosts. Keep the version directories from all previous releases intact." },
     ]
 }
 
 priv fn client_guide(starter: str) -> html.Html {
-    let tag = "<meta name=\"bloodshad-module\" content=\"bloodshad-core.wasm\">"
-    for line in starter.split("\n") {
-        if line.contains("bloodshad.wasm") {
-            let preload = line.replace("bloodshad.wasm","bloodshad-core.wasm")
-            let meta = line.replace(line.trim(),tag)
-            let snippet = codebox("core-module", "Core · main.blood", starter.replace(line,"$meta\n$preload"))
-            return html"""
-                $snippet
-                <p>Use the full client for Calendar, Range Calendar, Data Table, Tags Input, Stepper, Code Block, Questionnaire, Sonner, Rich Notifications, Virtual Scroll and Message Scroller. Core never downloads the full client automatically.</p>
-                <p>For static markup and native controls, the stylesheet alone can be enough. Leave out the JS module and both preloads if the page needs no Blood event handlers.</p>
-                <p>For custom behavior, build a wasm32 cdylib. The site uses gallery.dispatch to decode events, run bloodshad.update and write DOM effects.</p>
-                <a href="#benchmarks">Compare the downloads →</a>
-                """
-        }
-    }
-    html.Html.empty()
+    let custom = starter.replace("bloodshad.client_assets(body, \"https://cleanslice.github.io/bloodshad/v0.4.0\")", "bloodshad.client_build_assets(body, \"public\")")
+    let snippet = codebox("core-module", "CLI · main.blood", custom)
+    html"""
+        <p>For a smaller client, use the <a href="https://github.com/CleanSlice/bloodshad/blob/v0.4.0/docs/CLI.md">Bloodshad CLI</a>. Render the page with local assets, then compile only the handler groups it uses.</p>
+        $snippet
+        ${codebox("client-build", "Terminal", "blood run > index.html\nbloodshad build index.html")}
+        <p>Pass all pages sharing a client to one build. Include components created after load by name, for example <code>bloodshad build index.html calendar</code>. Use <code>client_default_assets("public")</code> to load the client on a page that starts with static content.</p>
+        <p>The gallery links its own Blood application. Its custom event loop runs search, routing and examples alongside the library controls.</p>
+        <a href="#benchmarks">Compare the downloads →</a>
+        """
 }
 
 pub fn documentation(starter: str) -> html.Html {

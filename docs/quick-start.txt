@@ -2,20 +2,19 @@ namespace demo
 
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
-        let save = bloodshad.button(html"Save changes", bloodshad.Button {})
+        let favorite = bloodshad.toggle("Favorite", html"Favorite")
         let alerts = bloodshad.switch("alerts", "Email alerts", bloodshad.Choice { checked: true })
+        let body = html"<main class=\"bs-stack\">$alerts$favorite</main>"
+        let assets = bloodshad.client_assets(body, "https://cleanslice.github.io/bloodshad/v0.4.0")
         let page = html"""
             <!doctype html>
             <html lang="en">
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.wasm" crossorigin>
-              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js">
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js"></script>
+              $assets
             </head>
-            <body><main class="bs-stack">$alerts$save</main></body>
+            <body>$body</body>
             </html>
             """
         std.sys.Stdio.write_out(page.as_str())?

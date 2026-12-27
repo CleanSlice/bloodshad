@@ -27,7 +27,7 @@ pub fn codebox(id: str, label: str, value: str) -> html.Html {
 }
 
 pub fn install() -> str {
-    "blood pkg add html\nblood pkg add github:CleanSlice/bloodshad@v0.3.0 --path ui --name bloodshad"
+    "blood pkg add html\nblood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad"
 }
 
 priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Html {
@@ -36,7 +36,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
     let arrow = icon("arrow-up-right")
     let brackets = icon("code-xml")
     let emit = if slug == "command" { "command-example" } else if slug == "dropdown-menu" { "menu-example" } else { "example" }
-    let url = "https://github.com/CleanSlice/bloodshad/blob/v0.3.0/ui/${entry.source}.blood"
+    let url = "https://github.com/CleanSlice/bloodshad/blob/v0.4.0/ui/${entry.source}.blood"
     let info = notes(slug)
     html"""
         <article class="tile" data-slug="$slug" data-category="${entry.category}" data-file="${entry.source}" id="tile-$slug">
@@ -144,7 +144,7 @@ pub fn page(src: Sources) -> html.Html {
           ${examples()}
           ${blocks(src.blocks)}
           ${themes()}
-          <footer class="bottom"><span>Bloodshad · v0.3.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
+          <footer class="bottom"><span>Bloodshad · v0.4.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
         </div></main>
         </div>
         <div id="notice" role="status"></div>
