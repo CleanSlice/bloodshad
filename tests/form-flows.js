@@ -78,7 +78,14 @@ export async function formFlows(page) {
   await page.locator("#prefs-verified").waitFor()
   await fill("pref-name", "Draft profile")
   await fill("pref-bio", "Art direction")
-  await page.locator("#pref-status").selectOption("In focus")
+  const status = page.locator("#pref-status")
+  assert.ok(await status.evaluate(el => {
+    const style = getComputedStyle(el)
+    return style.appearance === "none" && style.backgroundImage !== "none" &&
+      style.backgroundPositionY === "50%" && style.backgroundPositionX !== "100%" &&
+      parseFloat(style.paddingInlineEnd) >= parseFloat(style.backgroundSize) + 12
+  }), "The status chevron is inset, centered and has room beside the label")
+  await status.selectOption("In focus")
   assert.equal(await page.locator("#prefs-availability").innerText(), "In focus")
   assert.equal(await page.locator("#prefs-preview-name").innerText(), "Draft profile")
   assert.equal(await page.locator("#prefs-preview-bio").innerText(), "Art direction")

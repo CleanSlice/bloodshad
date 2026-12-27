@@ -221,6 +221,18 @@ body:has(dialog[data-slot][open]){overflow:hidden}
 [data-slot=file-upload] ::file-selector-button{padding:7px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
 [data-slot=color-picker]{width:100%;height:38px;border:1px solid var(--input);background:var(--background);border-radius:var(--radius)}
 [data-slot=native-select][multiple]{height:auto}
+/* Keep system controls for list boxes and forced colors. */
+@media not (forced-colors: active) {
+  [data-slot=native-select]:not([multiple]):where(:not([size]),[size="1"],[size="0"]) {
+    appearance:none;
+    padding-inline-end:36px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75 8 10.25l4.5-4.5' fill='none' stroke='%23777780' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position:right 10px center;
+    background-size:16px 16px;
+    background-repeat:no-repeat;
+  }
+  [data-slot=native-select]:dir(rtl) { background-position:left 10px center }
+}
 [data-slot=date-range-picker],[data-slot=carousel],[data-slot=menubar],[data-slot=item],[data-slot=navigation-menu]{display:flex;gap:8px;align-items:center;max-width:100%}
 [data-slot=date-range-picker] input{min-width:0;flex:1;padding:5px;font-size:12px}
 [data-slot=sidebar]{padding:14px;background:var(--sidebar);color:var(--sidebar-foreground);border:1px solid var(--sidebar-border);border-radius:var(--radius)}

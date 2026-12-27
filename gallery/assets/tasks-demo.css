@@ -59,10 +59,10 @@
 .dd-task-detail > .dd-properties { margin:22px 0 18px }
 #dd-tasks [data-slot=field] { min-width:0; grid-template-columns:minmax(0,1fr) }
 .dd-picker { position:relative; display:flex; align-items:center }
-.dd-picker > span { position:absolute; left:10px; pointer-events:none }
+.dd-picker > span { position:absolute; inset-inline-start:10px; pointer-events:none }
 .dd-picker [data-slot=avatar] { width:19px; height:19px }
-#dd-tasks select { font-size:13px; padding-inline:8px 2px; min-width:0; cursor:pointer }
-#dd-tasks .dd-picker select { padding-left:34px }
+#dd-tasks select { font-size:13px; padding-inline-start:8px; min-width:0; cursor:pointer }
+#dd-tasks .dd-picker select { padding-inline-start:34px }
 .dd-notes { margin-top:24px; padding-top:20px; border-top:1px solid var(--border) }
 .dd-notes h4 { margin:0; font-size:14px; font-weight:600 }
 .dd-notes h4 span { margin-left:5px }
