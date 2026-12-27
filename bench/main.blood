@@ -10,7 +10,7 @@ priv fn render(count: u64) -> html.Html {
 }
 
 // Time complete HTML strings in memory. Compilation, startup and I/O stay outside the loop.
-pub fn main() fails { std.sys.IoError, std.Malformed } {
+pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
         let args = std.os.args()
         let count = std.num.parse_u64(args[0]) ?? 0

@@ -2,7 +2,9 @@
 const moduleURL = new URL(document.querySelector('meta[name="bloodshad-module"]')?.content || "bloodshad.wasm", import.meta.url)
 const binary = await fetch(moduleURL)
 if (!binary.ok) throw Error("Bloodshad WebAssembly failed to load")
-const { instance } = await WebAssembly.instantiate(await binary.arrayBuffer())
+// Start compiling while the response arrives. Static hosts may serve Wasm as generic bytes.
+const stream = WebAssembly.instantiateStreaming && binary.headers.get("content-type")?.split(";")[0].trim() === "application/wasm"
+const { instance } = stream ? await WebAssembly.instantiateStreaming(binary) : await WebAssembly.instantiate(await binary.arrayBuffer())
 const wasm = instance.exports
 wasm.__wasm_call_ctors?.()
 const encoder = new TextEncoder(), decoder = new TextDecoder()

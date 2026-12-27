@@ -1,4 +1,4 @@
-// Standalone measurements. Nothing from this directory is bundled into the site.
+// Only the resulting measurements are used by the site builder.
 import { execFileSync } from "node:child_process"
 import { createServer } from "node:http"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -81,14 +81,23 @@ function add(path, type, body) {
 }
 
 const results = []
+const baseline = {engine:"previous",count:1000,ready:[],isolated:[]}
+// A diagnostic, never an interactive result. It has the same DOM but no event handlers.
+const control = {engine:"control",count:1000,ready:[],isolated:[],firstScript:[],isolatedFirstScript:[]}
+const marker = add("/control.js","text/javascript",'document.documentElement.dataset.bloodshad="ready"')
+const original = execFileSync("git",["show","v0.2.0:runtime/bloodshad.js"])
+const previousJs = add("/previous.js","text/javascript",original)
 for (const engine of engines) {
   const js = add("/"+engine+".js","text/javascript",await client(engine))
   const wasm = engine === "bloodshad" ? add("/bloodshad.wasm","application/wasm",readFileSync("dist/bloodshad.wasm")) : 0
   for (const count of sizes) {
     const {html,times} = await ssr(engine,count)
-    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,">
+    const preload = '<link rel="modulepreload" href="/'+engine+'.js">' +
+      (wasm ? '<link rel="preload" href="/bloodshad.wasm" as="fetch" crossorigin>' : '')
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8">${preload}<link rel="icon" href="data:,">
       <style>button{width:80px;height:36px}button[aria-pressed=true]{background:black;color:white}</style>
       <script>
+        window.firstScript = performance.now()
         const watcher = new MutationObserver(() => {
           if (document.documentElement.dataset.bloodshad === "ready") {
             window.readyTime = performance.now()
@@ -100,25 +109,35 @@ for (const engine of engines) {
       <main data-count="${count}">${html}</main><script type="module" src="/${engine}.js"></script></html>`
     const documentBytes = add("/"+engine+"/"+count,"text/html",page)
     console.log(engine,count,"HTML ms",median(times).toFixed(6),"gzip JS/Wasm",js,wasm)
-    results.push({engine,count,render:times,ready:[],update:[],gzip:{html:documentBytes,js,wasm}})
+    results.push({engine,count,render:times,ready:[],isolated:[],update:[],gzip:{html:documentBytes,js,wasm}})
+    if (engine === "bloodshad" && count === baseline.count) {
+      const before = page.replace(preload,"").replace("/bloodshad.js","/previous.js")
+      baseline.gzip = {html:add("/previous/"+count,"text/html",before),js:previousJs,wasm}
+      const passive = before.replace("/previous.js","/control.js")
+      control.gzip = {html:add("/control/"+count,"text/html",passive),js:marker,wasm:0}
+    }
   }
 }
 
 // Keep the HTTP path, compression and cache policy the same for all three fixtures.
 const server = createServer((request,response) => {
-  const file = files.get(request.url)
+  const url = new URL(request.url,"http://localhost")
+  const file = files.get(url.pathname)
   if (!file) return response.writeHead(404).end()
+  if (url.searchParams.has("isolated")) {
+    response.setHeader("Cross-Origin-Opener-Policy","same-origin")
+    response.setHeader("Cross-Origin-Embedder-Policy","require-corp")
+  }
   response.writeHead(200,{
     "Content-Type":file.type, "Content-Encoding":"gzip","Content-Length":file.data.length,
-    "Cache-Control":"no-store", "Cross-Origin-Opener-Policy":"same-origin",
-    "Cross-Origin-Embedder-Policy":"require-corp"
+    "Cache-Control":"no-store"
   })
   response.end(file.data)
 })
 const browser = await chromium.launch()
 await new Promise(resolve => server.listen(0,"127.0.0.1",resolve))
 const origin = "http://127.0.0.1:"+server.address().port
-async function visit({engine,count,gzip}) {
+async function visit({engine,count,gzip}, isolated) {
   const context = await browser.newContext({viewport:{width:1280,height:800}})
   try {
     const page = await context.newPage()
@@ -128,10 +147,10 @@ async function visit({engine,count,gzip}) {
     page.on("console", message => {
       if (["warning","error"].includes(message.type())) errors.push(message.text())
     })
-    await page.goto(origin+"/"+engine+"/"+count)
+    await page.goto(origin+"/"+engine+"/"+count+(isolated ? "?isolated" : ""))
     await page.waitForFunction(() => window.readyTime > 0)
-    const sample = await page.evaluate(async ({count,clicks}) => {
-      if (!crossOriginIsolated) throw new Error("High resolution timers unavailable")
+    const sample = await page.evaluate(async ({count,clicks,isolated,passive}) => {
+      if (crossOriginIsolated !== isolated) throw new Error("Isolation mismatch")
       const buttons = document.querySelectorAll("main button")
       if (buttons.length !== count) throw new Error("Button count mismatch")
       for (const [i,button] of buttons.entries()) {
@@ -141,7 +160,7 @@ async function visit({engine,count,gzip}) {
       }
       const times = []
       // One warm-up pair, then independent on/off pairs across the list.
-      for (let i=0; i<clicks+2; i++) {
+      for (let i=0; !passive && i<clicks+2; i++) {
         const button = buttons[Math.floor(i/2) * 47 % count]
         const next = i%2 === 0 ? "true" : "false"
         const time = await new Promise((resolve,reject) => requestAnimationFrame(() => {
@@ -161,11 +180,11 @@ async function visit({engine,count,gzip}) {
       }
       const bytes = [...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")]
         .reduce((sum,entry) => sum + entry.encodedBodySize,0)
-      return {ready:window.readyTime,times,bytes}
-    },{count,clicks})
+      return {ready:window.readyTime,firstScript:window.firstScript,times,bytes}
+    },{count,clicks:isolated && engine!=="previous" ? clicks : 0,isolated,passive:engine==="control"})
     assert.deepEqual(errors,[])
     assert.equal(sample.bytes,gzip.html+gzip.js+gzip.wasm)
-    return {ready:sample.ready,update:median(sample.times)}
+    return {ready:sample.ready,firstScript:sample.firstScript,update:sample.times.length ? median(sample.times) : null}
   } finally {
     await context.close()
   }
@@ -174,12 +193,17 @@ async function visit({engine,count,gzip}) {
 try {
   // Rotate engine order within each size. Use a fresh context for every navigation.
   for (let round = -1; round < samples; round++) {
-    for (const count of sizes) {
-      const group = results.filter(row => row.count === count)
-      for (let i=0; i<group.length; i++) {
-        const row = group[(i+round+group.length)%group.length]
-        const {ready,update} = await visit(row)
-        if (round >= 0) { row.ready.push(ready); row.update.push(update) }
+    for (const isolated of round%2===0 ? [false,true] : [true,false]) {
+      for (const count of sizes) {
+        const group = [...results,baseline,control].filter(row => row.count === count)
+        for (let i=0; i<group.length; i++) {
+          const row = group[(i+round+group.length)%group.length]
+          const {ready,firstScript,update} = await visit(row,isolated)
+          if (round < 0) continue
+          row[isolated ? "isolated" : "ready"].push(ready)
+          if (row === control) row[isolated ? "isolatedFirstScript" : "firstScript"].push(firstScript)
+          if (update !== null) row.update.push(update)
+        }
       }
     }
     if (round>=0 && (round+1)%5===0) console.log("Finished round",round+1)
@@ -191,10 +215,12 @@ try {
 const versions = JSON.parse(read("bench/package.json")).devDependencies
 const environment = {date:new Date().toISOString().slice(0,10),cpu:cpus()[0].model,os:[platform(),arch(),release()].join(" "),
   blood:run("--version").trim(),node:process.version,chromium:browser.version(),...versions}
-const rows = results.map(({engine,count,render,ready,update,gzip}) => ({
-  engine,count,renderMs:median(render),readyMs:median(ready),updateMs:median(update),
+const rows = results.map(({engine,count,render,ready,isolated,update,gzip}) => ({
+  engine,count,renderMs:median(render),readyMs:median(ready),isolatedMs:median(isolated),updateMs:median(update),
   readyQ1:percentile(ready,0.25),readyQ3:percentile(ready,0.75),
   jsBytes:gzip.js,wasmBytes:gzip.wasm,htmlBytes:gzip.html
 }))
 console.table(rows)
-writeFileSync(".build/bench/report.json", JSON.stringify({environment,samples,warmup,clicks,rows,results},null,2)+"\n")
+console.log("Previous adapter without preloads, 1,000 toggles (ms)",median(baseline.ready),median(baseline.isolated))
+console.log("Non-interactive control, 1,000 buttons (ms)",median(control.ready),median(control.isolated))
+writeFileSync(".build/bench/report.json", JSON.stringify({environment,samples,warmup,clicks,rows,results,baseline,control},null,2)+"\n")
