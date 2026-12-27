@@ -90,3 +90,24 @@ test('Core emits the same patches as the full client for common actions',async (
   assert.ok(dispatch(instance,calendar).some(p=>p.op==="html"))
   assert.deepEqual(dispatch(core,calendar),[])
 })
+
+test("the generated SVG can interpolate each outline and playback curve",async () => {
+  const svg = await readFile("dist/assets/drips.svg","utf8")
+  const outlines = new Set()
+  for (const [element] of svg.matchAll(/<animate(?:Transform)?\s[^>]+>/g)) {
+    const attrs = Object.fromEntries([...element.matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v])=>[k,v]))
+    const times = attrs.keyTimes.split(";").map(Number)
+    const values = attrs.values.split(";")
+    assert.equal(times.length,values.length,element)
+    assert.equal(times[0],0)
+    assert.equal(times.at(-1),1)
+    assert.ok(times.slice(1).every((time,i) => time > times[i]))
+    if (attrs.calcMode === "spline") assert.equal(attrs.keySplines.split(";").length,times.length-1)
+    if (attrs.attributeName !== "d") continue
+    const commands = d => d.match(/[A-Za-z]/g)
+    for (const d of values) assert.deepEqual(commands(d),commands(values[0]))
+    assert.equal(values[0],values.at(-1))
+    outlines.add(values[0])
+  }
+  assert.ok(outlines.size >= 3)
+})

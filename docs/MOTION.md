@@ -6,7 +6,13 @@ This is a backlog of 155 documentation entries from the [English catalogue at cc
 
 ## Home page animation
 
-The installation panel uses an original [Blood SVG generator](../gallery/drips.blood). The native build writes one scalable image for all three tabs. Four streams follow different timelines for growth, neck separation and accelerated fall. Small beads stay attached between them. The browser plays the SVG directly, with no JavaScript animation loop. [Home styles](../gallery/assets/home.css) shorten the fall on small screens and keep the decoration clear of the links.
+The installation panel uses an original [Blood SVG generator](../gallery/drips.blood). The native build writes one scalable image for all three tabs. Blood defines the contours, timing, color and highlights. The browser interpolates the paths and transforms in SVG without a JavaScript animation loop.
+
+- A heavy drop draws out a thread. The thread recoils as the drop accelerates, rounds out and leaves two smaller beads behind.
+- A finer stream drains independently beside it. A shallow pool on the right spills twice from different points.
+- The liquid between them stays attached above the links. [Home styles](../gallery/assets/home.css) reserve the fall area and fade its lower edge. The SVG scales the streams to fit that area on narrow or short screens.
+
+To adjust a stream, change its `Flow` period and phase together with the keyframes. Keep the same sequence of path commands across each contour and align the last attached frame with the falling drop.
 
 The droplet button toggles the effect using the gallery’s Blood preferences. It works with Space and Enter. The red outline stays visible when motion is off. With reduced motion, the browser omits the animation and its control. This site decoration is independent of the port inventory below.
 

@@ -52,7 +52,7 @@
   .home-command [data-click=drips] { display:inline-flex }
   html[data-bloodshad=ready] .home-command:has([data-click=drips][aria-pressed=true])::after {
     content:""; position:absolute; pointer-events:none; inset:calc(100% + 1px) 0 auto;
-    height:168px; background:url(drips.svg) no-repeat top center / 100% 168px;
+    height:200px; background:url(drips.svg) no-repeat top center / 100% 100%;
     mask-image:linear-gradient(#000 72%, transparent);
   }
   .home-install .home-start nav { margin-top:32px }
