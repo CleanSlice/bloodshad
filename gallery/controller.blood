@@ -205,7 +205,10 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             }
         },
         "site-link" => {
-            if !e.modified { out.send("close", "#site-sheet[open]") }
+            if !e.modified {
+                out.send("close", "#site-sheet[open]")
+                if e.arg == "install-home" && e.hash == "#home" { route(mut s, e.hash, mut out) }
+            }
         },
         "copy-code" => {
             if e.arg == "install" { out.send("close", "#site-sheet[open]") }

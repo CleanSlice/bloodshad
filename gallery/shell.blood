@@ -29,7 +29,7 @@ priv fn navigation(count: u64) -> html.Html {
           <span>Bloodshad</span><small>v0.4.0</small>
         </a>
         <div class="site-quick">
-          <a class="install-link" href="#installation" data-click="site-link" title="Install Bloodshad" aria-label="Install Bloodshad">
+          <a class="install-link" href="#home" data-click="site-link" data-arg="install-home" title="Install Bloodshad" aria-label="Install Bloodshad">
             ${bloodshad.icon("download")}<span>Install Bloodshad</span>
           </a>
           $copy
