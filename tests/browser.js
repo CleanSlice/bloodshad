@@ -1,3 +1,4 @@
+import { shellFlows } from "./shell-flows.js"
 import { playgroundFlows } from "./playground-flows.js"
 import { indexFlows } from "./index-flows.js"
 import { themeFlows } from "./theme-flows.js"
@@ -40,7 +41,7 @@ try {
     for (const width of [1920, 1440, 1280, 1024, 768, 390, 320]) {
       await page.setViewportSize({width, height: 900})
       const overflow = await page.evaluate(() => {
-        const result = [...document.querySelectorAll('.preview,.tile,body')].filter(el => el.scrollWidth > el.clientWidth + 1)
+        const result = [...document.querySelectorAll('.preview,.tile,.content,.top,.top h1,body')].filter(el => el.scrollWidth > el.clientWidth + 1)
         return result.map(el => el.closest('.tile')?.dataset.slug || el.tagName)
       })
       if (overflow.length) errors.push({width,dark,overflow})
@@ -144,7 +145,9 @@ try {
   await page.reload()
   await wait(".detail #profile-tab-0")
   await audit("component")
-  await click('[data-nav="themes"]')
+  await click('[data-bs-open=site-sheet]')
+  await click('#site-sheet [data-nav="themes"]')
+  await wait("#view-themes")
   await themeFlows(page)
   await click('[data-theme-scheme="slate"]')
   await click('[data-theme-radius="12"]')
@@ -170,7 +173,10 @@ try {
       if (await get("html.dark").count() !== Number(dark)) await click("#theme")
       for (const width of [320,390,768,1024,1280,1440,1920]) {
         await page.setViewportSize({width, height:900})
-        const size = await page.evaluate(() => document.documentElement.scrollWidth)
+        const size = await page.evaluate(() => {
+          const content = document.querySelector(".content")
+          return Math.max(document.documentElement.scrollWidth,innerWidth + content.scrollWidth - content.clientWidth)
+        })
         if (size > width + 1) errors.push({section, width, dark, size})
       }
       await page.setViewportSize({width:1280,height:860})
@@ -186,6 +192,12 @@ try {
   await chartFlows(page)
   await indexFlows(page)
   await playgroundFlows(page)
+  await shellFlows(page)
+  await page.setViewportSize({width:390,height:844})
+  await click("[data-bs-open=site-sheet]")
+  await wait("#site-sheet[open]")
+  await audit("mobile navigation")
+  await key("Escape")
   assert.deepEqual(errors, [])
   console.log('OK – ' + count + ' previews and code pages, 7 viewport widths, both themes, keyboard, focus, clipboard, WASM, navigation and axe-core checks at ' + url)
 } finally {

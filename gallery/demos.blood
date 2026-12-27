@@ -7,17 +7,21 @@ pub fn demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
     data_demo_event(e, mut out)
 }
 
+pub fn demo_title(id: str) -> str {
+    match id {
+        "authentication" => "Authentication",
+        "settings" => "Settings",
+        "data-table" => "Data table",
+        "tasks" => "Tasks",
+        _ => "Dashboard",
+    }
+}
+
 pub fn examples() -> html.Html {
     let links: Vec<html.Html> = []
     let views: Vec<html.Html> = []
     for id in demos() {
-        let name = match id {
-            "authentication" => "Authentication",
-            "settings" => "Settings",
-            "data-table" => "Data table",
-            "tasks" => "Tasks",
-            _ => "Dashboard",
-        }
+        let name = demo_title(id)
         let app = match id {
             "authentication" => authentication(),
             "settings" => settings(),
@@ -30,7 +34,6 @@ pub fn examples() -> html.Html {
     }
     html"""
         <section data-view hidden id="view-examples" tabindex="-1">
-          <h1>Examples</h1>
           <nav class="subnav" aria-label="Applications">${html.Html.concat(links)}</nav>
           ${html.Html.concat(views)}
         </section>

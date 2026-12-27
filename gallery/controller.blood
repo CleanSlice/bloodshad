@@ -4,9 +4,10 @@ namespace gallery
 priv struct Preferences {
     dark: bool = false
     layout: str = "grid"
-    scheme: str = "blood"
+    scheme: str = "neutral"
     radius: str = "8"
-    accent: str = "#ce1834"
+    accent: str = "#19191c"
+    compact: bool = false
 }
 
 @derive(std.Json)
@@ -47,14 +48,18 @@ priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
     out.attr("html", "data-scheme", p.scheme)
     out.send("class", "#gallery", "${p.layout == "list"}", "list")
     out.send("style", "html", "${p.radius}px", "--radius")
-    out.send("style", "html", p.accent, "--primary")
-    out.send("style", "html", ink(p.accent), "--primary-foreground")
-    out.send("value", "#accent", p.accent)
+    // The Ink preset follows the surface. Explicit custom colors stay unchanged.
+    let accent = if p.dark && p.accent == "#19191c" { "#f5f5f5" } else { p.accent.clone() }
+    out.send("class", ".workspace", "${p.compact}", "compact")
+    out.attr("#site-toggle", "aria-expanded", "${!p.compact}")
+    out.send("style", "html", accent, "--primary")
+    out.send("style", "html", ink(accent), "--primary-foreground")
+    out.send("value", "#accent", accent)
     mark(mut out, "theme-scheme", p.scheme)
     mark(mut out, "theme-radius", p.radius)
     mark(mut out, "theme-accent", p.accent)
-    out.send("text", "#accent-value", p.accent)
-    out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${p.accent};\n  --primary-foreground: ${ink(p.accent)};\n  --radius: ${p.radius}px;\n}")
+    out.send("text", "#accent-value", accent)
+    out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${accent};\n  --primary-foreground: ${ink(accent)};\n  --radius: ${p.radius}px;\n}")
     mark(mut out, "layout", p.layout)
 }
 
@@ -112,7 +117,22 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
     out.hide("[data-view]", true)
     out.hide("#view-$section", false)
     out.send("remove", "[data-nav]", "", "aria-current")
-    out.attr("[data-nav=$section]", "aria-current", "page")
+    let heading = match section {
+        "docs" => "Documentation",
+        "home" => "Home",
+        "components" => "Components",
+        "examples" => demo_title(demo),
+        _ => title.clone(),
+    }
+    out.send("text", ".section-name", heading)
+    out.attr(".top", "data-section", section)
+    if section == "examples" {
+        out.attr("[data-app=$demo]", "aria-current", "page")
+        title = demo_title(demo)
+    } else {
+        out.attr("[data-nav=$section]", "aria-current", "page")
+    }
+    out.send("close", "#site-sheet[open]")
     out.hide("[data-guide]", true)
     out.hide("#guide-$guide", false)
     out.send("remove", ".subnav a", "", "aria-current")
@@ -133,7 +153,8 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
     out.send("focus", if s.focus_search { "#search" } else { "#view-$section" }, "", "still")
     s.focus_search = false
     s.open_code = false
-    out.send("scroll")
+    out.send("reveal", "[data-view]:not([hidden]) .subnav [aria-current=page]")
+    out.send("reveal", "#page-start")
 }
 
 priv fn display_mode(mut out: bloodshad.Effects, mode: str) {
@@ -172,10 +193,16 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             out.send("load", "", "bloodshad.preferences", "preferences")
         },
         "route" => route(mut s, e.hash, mut out),
-        "go" => out.send("hash", "", e.arg),
+        "site-link" => {
+            if !e.modified { out.send("close", "#site-sheet[open]") }
+        },
+        "copy-code" => {
+            if e.arg == "install" { out.send("close", "#site-sheet[open]") }
+        },
         "open-code" => s.open_code = !e.modified,
-        "preferences" | "theme" | "layout" | "scheme" | "radius" | "accent" | "defaults" => {
+        "preferences" | "sidebar-toggle" | "theme" | "layout" | "scheme" | "radius" | "accent" | "defaults" => {
             match action {
+                "sidebar-toggle" => s.theme.compact = !s.theme.compact,
                 "theme" => s.theme.dark = !s.theme.dark,
                 "layout" => s.theme.layout = e.arg.clone(),
                 "scheme" => {
@@ -185,13 +212,13 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
                         "zinc" => "#52525b",
                         "gray" => "#374151",
                         "stone" => "#57534e",
-                        "neutral" => "#262626",
+                        "neutral" => "#19191c",
                         _ => "#ce1834",
                     }
                 },
                 "radius" => s.theme.radius = e.value.clone(),
                 "accent" => s.theme.accent = e.value.clone(),
-                "defaults" => s.theme = Preferences {},
+                "defaults" => s.theme = Preferences { compact: s.theme.compact },
                 _ => s.theme = std.json.decode<Preferences>(e.value) ?? Preferences {},
             }
             paint(s.theme, mut out)
@@ -211,12 +238,16 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
                 out.send("value", "#search")
             }
             filter(s, mut out)
+            if action == "search" { out.send("reveal", "#page-start") }
         },
         "code" | "preview" | "split" => display_mode(mut out, action),
         "example" => { if !e.value.is_empty() { notice(mut out,e.value) } },
         "permalink" => out.send("copy", "@self", "https://cleanslice.github.io/bloodshad/#component/${e.arg}"),
         "copied" => notice(mut out, "Copied to clipboard"),
-        "denied" => notice(mut out, "Clipboard unavailable. Copy the selected text."),
+        "denied" => {
+            if e.id == "install" { out.send("hash","","installation") }
+            notice(mut out, "Clipboard unavailable. Copy the selected text.")
+        },
         "storage-error" => notice(mut out, "Browser storage unavailable"),
         "clear" => out.send("text", "#notice"),
         "menu-example" => {

@@ -21,7 +21,7 @@ export async function themeFlows(page) {
     assert.equal(await current("radius"), radius)
     assert.ok((await css.textContent()).includes("--radius: " + radius + "px"))
   }
-  for (const color of ["#ce1834", "#f59e0b", "#059669", "#2563eb", "#7c3aed", "#db2777"]) {
+  for (const color of ["#19191c", "#ce1834", "#f59e0b", "#059669", "#2563eb", "#7c3aed", "#db2777"]) {
     await choose("accent", color)
     assert.equal(await current("accent"), color)
     assert.equal(await picker.inputValue(), color)
@@ -45,7 +45,13 @@ export async function themeFlows(page) {
   assert.match(await css.textContent(), /--primary-foreground: #000000/)
   await reset()
   assert.equal(await page.locator("html.dark").count(), 0)
-  assert.equal(await current("scheme"), "blood")
+  assert.equal(await current("scheme"), "neutral")
   assert.equal(await current("radius"), "8")
-  assert.equal(await current("accent"), "#ce1834")
+  assert.equal(await current("accent"), "#19191c")
+  const toggle = editor.getByRole("button", {name:"Switch theme"})
+  await toggle.click()
+  assert.equal(await picker.inputValue(), "#f5f5f5")
+  assert.match(await css.textContent(), /--primary-foreground: #000000/)
+  await toggle.click()
+  assert.equal(await picker.inputValue(), "#19191c")
 }

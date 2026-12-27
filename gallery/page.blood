@@ -2,36 +2,6 @@ namespace gallery
 
 priv fn icon(name: str) -> html.Html { bloodshad.icon(name) }
 
-/// A family of dotted cubic curves creates the header graphic at any resolution.
-pub fn wave() -> str {
-    let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 200\" fill=\"none\" stroke=\"#f22540\" stroke-width=\"2.15\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 6.2\">"
-    for k in 0..39u64 {
-        let i = k.to_i64()
-        let curve = "M-10 ${98 + i} C100 ${106 + i}, 140 ${210 - i * 4}, 233 ${140 - i * 2} S${355 + i},${-35 + i * 5} ${445 + i},${69 + i * 3} S589 ${179 - i * 4},690 ${84 - i}"
-        svg.push("<path d=\"$curve\"/>")
-    }
-    svg.push("</svg>")
-    svg
-}
-
-priv fn header() -> html.Html {
-    let find = icon("search")
-    let moon = icon("moon")
-    let sun = icon("sun")
-    html"""
-        <header class="top"><div class="wrap top-inner">
-          <a class="brand" href="#home"><img src="assets/light.svg" width="136" height="30" alt="Bloodshad"><img src="assets/dark.svg" width="136" height="30" alt="Bloodshad"></a>
-          <span class="version">v0.2.0</span>
-          <nav class="main-nav" aria-label="Main"><a href="#docs" data-nav="docs">Docs</a><a href="#components" data-nav="components">Components</a><a href="#examples" data-nav="examples">Examples</a><a href="#blocks" data-nav="blocks">Blocks</a><a href="#themes" data-nav="themes">Themes</a></nav>
-          <div class="tools">
-            <label class="search">$find<input type="search" placeholder="Search components..." aria-label="Search components" id="search" data-input="search" autocomplete="off"><kbd>⌘ K</kbd></label>
-            <a class="tool github" href="https://github.com/CleanSlice/bloodshad" target="_blank" rel="noopener" aria-label="GitHub repository"><img src="assets/github.svg" alt="" width="20" height="20"></a>
-            <button class="tool" id="theme" data-click="theme" aria-label="Toggle dark mode" title="Toggle dark mode">$moon$sun</button>
-          </div>
-        </div></header>
-        """
-}
-
 priv fn toolbar() -> html.Html {
     let grid = icon("layout-grid")
     let list = icon("list")
@@ -72,7 +42,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
         <article class="tile" data-slug="$slug" data-category="${entry.category}" data-file="${entry.source}" id="tile-$slug">
           <div class="doc-only">
             <a href="#components" class="back">← Components / ${entry.category}</a>
-            <h1>$name</h1><p class="summary">${entry.description}</p>
+            <h2 class="component-name">$name</h2><p class="summary">${entry.description}</p>
             <div class="bs-row modes">
               <button data-mode="preview" data-click="preview">Preview</button>
               <button data-mode="code" data-click="code">Code</button>
@@ -106,19 +76,12 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
 }
 
 priv fn home(count: u64, demo: html.Html) -> html.Html {
-    let start = bloodshad.button(html"Get started ${icon("arrow-right")}", bloodshad.Button { attrs: html.Attrs.new().set("data-click", "go").set("data-arg", "installation") })
-    let browse = bloodshad.button(html"Browse components", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click", "go").set("data-arg", "components") })
     html"""
         <section data-view id="view-home" tabindex="-1">
-          <div class="hero">
-            <img src="assets/wave.svg" class="wave" alt="">
-            <div class="hero-copy"><a class="eyebrow" href="#components">${icon("package")} $count components</a>
-            <h1>Build interfaces<br>in <em>Blood.</em></h1>
-            <p>Accessible HTML, typed components and interactive examples powered by WebAssembly.</p>
-            <div class="bs-row">$start$browse</div></div>
-            $demo
-          </div>
-          <div class="section-heading"><h2>Workspace overview</h2><a href="#examples/dashboard">Explore dashboard ${icon("arrow-up-right")}</a></div>
+          <p class="summary">Build interfaces in Blood with $count typed components. Try a component and copy its code.</p>
+          <div class="section-heading"><h2>Component playground</h2><a href="#components">All components ${icon("arrow-up-right")}</a></div>
+          $demo
+          <div class="section-heading"><h2>Workspace overview</h2><a href="#examples/dashboard">Open dashboard ${icon("arrow-up-right")}</a></div>
           ${overview("home")}
         </section>
         """
@@ -162,21 +125,22 @@ pub fn page(src: Sources) -> html.Html {
         <meta name="twitter:card" content="summary_large_image">
         <title>UI components for Blood · Bloodshad</title>
         <link rel="icon" href="assets/favicon.svg">
-        <link rel="preload" as="font" href="assets/geist.woff2" type="font/woff2" crossorigin>
+        <link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="bloodshad.css"><link rel="stylesheet" href="assets/gallery.css">
         <link rel="stylesheet" href="assets/data-demos.css"><link rel="stylesheet" href="assets/form-demos.css">
         <link rel="stylesheet" href="assets/component-index.css"><link rel="stylesheet" href="assets/themes.css">
-        <link rel="stylesheet" href="assets/playground.css">
+        <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
         <script type="module" src="bloodshad.js"></script>
         </head>
         <body data-mount="start">
-        ${header()}
-        <main class="wrap">
+        <div class="workspace">
+        ${shell(count)}
+        <main class="content" aria-labelledby="page-title" tabindex="0">
+        <div class="wrap">
+          <div id="page-start" aria-hidden="true"></div>
           ${home(count, playground(src.playground))}
           <section data-view id="view-components" hidden tabindex="-1">
-            <div class="intro"><div><h1>Components <span id="count">$count</span></h1>
-            <p>Interactive shadcn/ui components written in <a href="https://blood-lang.org/" target="_blank" rel="noopener">Blood$arrow</a></p></div>
-            <img class="wave" src="assets/wave.svg" alt=""></div>
+            <p class="intro summary"><span id="count">$count</span> components. Open a preview to see the API, examples and source.</p>
             ${toolbar()}
             <div class="component-layout">
               ${component_index()}
@@ -189,7 +153,8 @@ pub fn page(src: Sources) -> html.Html {
           ${blocks(src.blocks)}
           ${themes()}
           <footer class="bottom"><span>Bloodshad · v0.2.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
-        </main>
+        </div></main>
+        </div>
         <div id="notice" role="status"></div>
         </body></html>
         """

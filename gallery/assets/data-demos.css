@@ -137,10 +137,14 @@
 .dd-table p { margin-bottom:20px }
 .dd-table [data-slot=data-table] { padding:0; border:none; border-radius:0 }
 .dd-table [data-slot=data-table] > .bs-row { justify-content:space-between; flex-wrap:nowrap }
+.dd-table [data-slot=table] { border:1px solid var(--border); border-radius:var(--radius) }
+.dd-table thead { background:var(--muted) }
+.dd-table tbody tr:last-child td { border-bottom:0 }
 .dd-table :is(td,th) { padding:14px 10px; white-space:nowrap; font-size:14px; font-variant-numeric:tabular-nums }
-.dd-table th { padding-block:8px; font-size:12px; font-weight:400 }
-.dd-table :is(td,th):first-child { padding-inline-start:0; width:56px }
-.dd-table :is(td,th):last-child { padding-inline-end:0; text-align:right }
+.dd-table td { height:64px }
+.dd-table th { height:40px; padding-block:8px; font-size:12px; font-weight:400 }
+.dd-table :is(td,th):first-child { padding-inline-start:14px; width:56px }
+.dd-table :is(td,th):last-child { padding-inline-end:14px; text-align:right }
 .dd-table td[colspan] { text-align:center; color:var(--muted-foreground); padding:32px 0 }
 .dd-table tbody tr:has(input:checked), .dd-table tbody tr:hover { background:var(--muted) }
 .dd-table input[type=checkbox] { accent-color:var(--primary); margin-inline-start:0; width:16px; height:16px }
@@ -169,7 +173,7 @@
 }
 @container (max-width:610px) {
   .dd-results { grid-template-columns:minmax(0,1fr) }
-  .dd-task-list { max-height:225px; overflow:auto }
+  .dd-task-list { max-height:203px; overflow:auto }
   .dd-task-detail { border:0; border-top:1px solid var(--border); padding:20px 0 }
   #dd-search { width:100% }
 }
@@ -179,7 +183,8 @@
 @container (max-width:500px) {
   .dd-table table { table-layout:fixed }
   .dd-table :is(td,th) { padding-inline:3px; font-size:12px; white-space:normal; overflow-wrap:anywhere }
-  .dd-table :is(td,th):first-child { width:32px }
+  .dd-table :is(td,th):first-child { width:38px; padding-inline-start:6px }
+  .dd-table :is(td,th):last-child { padding-inline-end:6px }
   .dd-table .bs-results th button { width:100%; text-align:inherit; white-space:normal }
 }
 @container (max-width:400px) {

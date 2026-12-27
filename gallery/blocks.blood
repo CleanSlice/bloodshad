@@ -29,5 +29,5 @@ pub fn blocks(source: str) -> html.Html {
         }
         rows.push(html"<article><div class=\"preview\">$sample</div>${codebox("block-$name","Blood",snippet(source,name))}</article>")
     }
-    html"<section data-view hidden id=\"view-blocks\" tabindex=\"-1\"><h1>Blocks</h1><p class=\"summary\">Copy a complete composition into a view.</p><div class=\"blocks\">${html.Html.concat(rows)}</div></section>"
+    html"<section data-view hidden id=\"view-blocks\" tabindex=\"-1\"><p class=\"summary\">Copy a complete composition into a view.</p><div class=\"blocks\">${html.Html.concat(rows)}</div></section>"
 }

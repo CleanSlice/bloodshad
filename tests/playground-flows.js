@@ -9,7 +9,10 @@ export async function playgroundFlows(page) {
   await page.goto(new URL("#home", page.url()).href)
   await play.waitFor()
   await page.setViewportSize({width:1920,height:950})
+  assert.equal((await home.boundingBox()).width,1576)
+  await page.locator("#site-toggle").click()
   assert.equal((await home.boundingBox()).width,1680)
+  await page.locator("#site-toggle").click()
   await play.locator("#live-outline").press("Space")
   await play.locator("label:has(#live-large)").click()
   assert.equal(await button.getAttribute("data-variant"), "outline")
@@ -68,6 +71,6 @@ export async function playgroundFlows(page) {
   assert.ok(await preview.isHidden())
   assert.ok(await source.isVisible())
   await page.setViewportSize(original)
-  await page.locator('[data-nav=components]').click()
+  await page.locator('#site-sidebar [data-nav=components]').click()
   await page.locator(".toolbar").waitFor()
 }

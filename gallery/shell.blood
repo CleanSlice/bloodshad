@@ -1,0 +1,89 @@
+namespace gallery
+
+// Both the desktop sidebar and the mobile sheet use the same destinations.
+priv fn navigation(count: u64) -> html.Html {
+    let copy = bloodshad.button(bloodshad.icon("copy"), bloodshad.Button {
+        variant: .Outline, size: .Icon
+        attrs: html.Attrs.new().set("data-click","copy-code").set("data-arg","install")
+            .set("title","Copy install commands").set("aria-label","Copy install commands")
+    })
+    let links: Vec<html.Html> = []
+    for id in demos() {
+        let symbol = match id {
+            "authentication" => "lock",
+            "settings" => "settings",
+            "data-table" => "list",
+            "tasks" => "circle-check",
+            _ => "panels-top-left",
+        }
+        let name = demo_title(id)
+        links.push(html"""
+            <a href="#examples/$id" data-click="site-link" data-nav="examples" data-app="$id" aria-label="$name" title="$name">
+              ${bloodshad.icon(symbol)}<span>$name</span>
+            </a>
+            """)
+    }
+    let side = html"""
+        <a class="brand" data-click="site-link" href="#home" aria-label="Bloodshad home">
+          <img src="assets/mark.svg" width="24" height="24" alt="">
+          <span>Bloodshad</span><small>v0.2.0</small>
+        </a>
+        <div class="site-quick">
+          <a class="install-link" href="#installation" data-click="site-link" title="Install Bloodshad" aria-label="Install Bloodshad">
+            ${bloodshad.icon("download")}<span>Install Bloodshad</span>
+          </a>
+          $copy
+        </div>
+        <nav class="site-nav" aria-label="Main">
+          <section aria-label="Library">
+            <div class="nav-heading">Library</div>
+            <a href="#home" data-click="site-link" data-nav="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M3 10L12 2.5L21 10V21H15V13H9V21H3Z"/></svg><span>Home</span></a>
+            <a href="#components" data-click="site-link" data-nav="components" title="Components" aria-label="Components">${bloodshad.icon("layout-grid")}<span>Components</span><small>$count</small></a>
+            <a href="#blocks" data-click="site-link" data-nav="blocks" title="Blocks" aria-label="Blocks">${bloodshad.icon("package")}<span>Blocks</span></a>
+            <a href="#themes" data-click="site-link" data-nav="themes" title="Themes" aria-label="Themes">${bloodshad.icon("palette")}<span>Themes</span></a>
+          </section>
+          <section aria-label="Examples">
+            <div class="nav-heading">Examples</div>
+            ${html.Html.concat(links)}
+          </section>
+          <section aria-label="Resources" class="site-resources">
+            <a href="#docs" data-click="site-link" data-nav="docs" title="Documentation" aria-label="Documentation">${bloodshad.icon("book-open")}<span>Documentation</span></a>
+            <a class="mobile-github" href="https://github.com/CleanSlice/bloodshad" target="_blank" rel="noopener"><img src="assets/github.svg" width="16" height="16" alt="">GitHub ${bloodshad.icon("arrow-up-right")}</a>
+            <a href="https://blood-lang.org/" title="Blood language" aria-label="Blood language" target="_blank" rel="noopener">${bloodshad.icon("code-xml")}<span>Blood language</span>${bloodshad.icon("arrow-up-right")}</a>
+          </section>
+        </nav>
+        """
+    html"<div class=\"site-links\">$side</div>"
+}
+
+pub fn shell(count: u64) -> html.Html {
+    let links = navigation(count)
+    let open = html"${bloodshad.icon("menu")}<span class=\"sr-only\">Open navigation</span>"
+    let sheet = bloodshad.sheet(open, bloodshad.Modal {
+        id: "site-sheet", title: "Navigation", description: "Browse the library and application examples."
+    },links)
+    let collapse = bloodshad.button(bloodshad.icon("panel-right"),bloodshad.Button {
+        variant: .Ghost, size: .Icon
+        attrs: html.Attrs.new().set("id","site-toggle").set("data-click","sidebar-toggle")
+            .set("aria-controls","site-sidebar").set("aria-expanded","true")
+            .set("aria-label","Toggle navigation").set("title","Toggle navigation")
+    })
+    let query = bloodshad.input("search",bloodshad.Input {
+        kind: .Search, placeholder: "Search components…",
+        attrs: html.Attrs.new().set("data-input","search").set("autocomplete","off")
+            .set("aria-label","Search components").set("aria-keyshortcuts","Control+K Meta+K")
+    })
+    html"""
+        <aside id="site-sidebar" aria-label="Library navigation">$links</aside>
+        <header class="top">
+          $collapse$sheet
+          <span class="top-rule" aria-hidden="true"></span>
+          <h1 id="page-title"><span class="section-name">Home</span><span class="mobile-logo"><img src="assets/mark.svg" width="21" height="21" alt="">Bloodshad</span></h1>
+          <div class="tools">
+            <label class="search">${bloodshad.icon("search")}$query<kbd>⌘ K</kbd></label>
+            <a class="tool github" href="https://github.com/CleanSlice/bloodshad" target="_blank" rel="noopener" aria-label="GitHub repository" title="GitHub repository"><img src="assets/github.svg" alt="" width="18" height="18"></a>
+            <button class="tool" id="theme" data-click="theme" aria-label="Toggle dark mode" title="Toggle dark mode">${bloodshad.icon("moon")}${bloodshad.icon("sun")}</button>
+          </div>
+        </header>
+        """
+}

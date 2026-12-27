@@ -22,10 +22,15 @@ try {
   for (const width of [1280,390,320,768,1024,1440,1920]) {
     const height = width < 500 ? 844 : 900
     await page.setViewportSize({width,height})
-    await root.locator(".brand").click()
+    const nav = async selector => {
+      if (width < 768) await root.locator("[data-bs-open=site-sheet]").click()
+      await root.locator((width < 768 ? "#site-sheet " : "#site-sidebar ") + selector).click()
+    }
+    await nav(".brand")
     await root.locator("#view-home").waitFor()
     const inner = await root.locator("body").evaluate(() => [innerWidth, innerHeight,document.documentElement.scrollWidth])
     assert.deepEqual(inner, [width,height,width])
+    assert.ok(await root.locator(".content").evaluate(el => el.scrollWidth <= el.clientWidth + 1))
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
     if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
     await root.locator("#play-tab-2").click()
@@ -49,7 +54,7 @@ try {
     await footer.scrollIntoViewIfNeeded()
     const bounds = await footer.boundingBox()
     assert.ok(bounds.y >= 0 && bounds.y+ bounds.height <= height + 1)
-    await root.locator('[data-nav=examples]').click()
+    await nav('[data-app=dashboard]')
     await root.locator('#demo-dashboard').waitFor()
     await chartPicker(root.locator("#demo-dashboard"), "Bar")
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
