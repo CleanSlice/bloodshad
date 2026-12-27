@@ -1,126 +1,103 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-  <style>@media (max-width:520px) { .extra { display:none } }</style>
+  <style>
+    @media (max-height:60px) { .flow { transform:scale(.65,.5) } }
+    @media (max-height:25px) { .flow { transform:scale(.44,.26) } }
+  </style>
   <defs>
-    <linearGradient id="rim" x2="0" y2="1">
-      <stop stop-color="#db1938"/><stop offset="1" stop-color="#b60b2c"/>
+    <linearGradient id="film" x2="0" y2="1">
+      <stop stop-color="#db1938"/><stop offset=".28" stop-color="#c7092a"/>
+      <stop offset=".82" stop-color="#92001d"/><stop offset="1" stop-color="#c90728"/>
     </linearGradient>
-    <radialGradient id="ruby" cx=".35" cy=".32" r=".7">
-      <stop stop-color="#ed2241"/><stop offset=".55" stop-color="#db1938"/><stop offset="1" stop-color="#ad0827"/>
+    <radialGradient id="ruby" cx=".36" cy=".66" r=".63">
+      <stop stop-color="#ff3548"/><stop offset=".47" stop-color="#cf0425"/>
+      <stop offset=".81" stop-color="#900019"/><stop offset="1" stop-color="#b80624"/>
     </radialGradient>
   </defs>
-  <svg x="8%" width="1" height="1" overflow="visible">
-  <g transform="scale(0.98)">
-    <path fill="#db1938" d="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z">
-      <animate attributeName="d" values="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z;M-20 0C-7 0 -4 5 -4 5 H4 C4 5 7 0 20 0Z;M-20 0C-7 0 -3.1 5 -3.1 16 H3.1 C3.1 5 7 0 20 0Z;M-20 0C-7 0 -2.3 5 -2.3 21 H2.3 C2.3 5 7 0 20 0Z;M-20 0C-7 0 -1.5 5 -1.5 25 H1.5 C1.5 5 7 0 20 0Z;M-20 0C-7 0 -0.6 5 -0.6 25 H0.6 C0.6 5 7 0 20 0Z;M-20 0C-7 0 -1.4 5 -1.4 9 H1.4 C1.4 5 7 0 20 0Z;M-20 0C-7 0 -2 3 -2 3 H2 C2 3 7 0 20 0Z;M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z" keyTimes="0;.22;.45;.56;.60;.62;.645;.69;1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
+  <svg x="16%" width="1" height="1" overflow="visible">
+  <g class="flow">
+    <path fill="url(#film)" d="M-51 0C-29 2 -21 1 -16 2C-5 3 -5 3 -1 3C4 3 4 0 31 0Z">
+  <animate attributeName="d" keyTimes="0;.24;.37;.51;.553;.59;.7;1" values="M-51 0C-29 2 -21 1 -16 2C-5 3 -5 3 -1 3C4 3 4 0 31 0Z;M-51 0C-28 3 -22 4 -16 3C-5 2 -4 8 0 8C4 8 1 0 31 0Z;M-51 0C-25 1 -25 2 -15 2C5 2 -7 26 0 26C5 26 -5 0 31 0Z;M-51 0C-27 2 -25 4 -15 3C4 1 -3 33 0 33C3 33 -5 0 31 0Z;M-51 0C-27 3 -23 4 -15 3C6 1 -2 45 0 45C2 45 -5 0 31 0Z;M-51 0C-26 3 -22 3 -15 3C-2 3 -4 16 -1 16C4 16 -3 0 31 0Z;M-51 0C-28 2 -21 4 -16 3C-4 1 -4 6 -1 6C4 6 4 0 31 0Z;M-51 0C-29 2 -21 1 -16 2C-5 3 -5 3 -1 3C4 3 4 0 31 0Z" begin="-1630ms" dur="8670ms" repeatCount="indefinite"/>
+</path>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 23;0 32;0 46;2 210;2 210" keyTimes="0;.37;.51;.553;.645;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;.33 .15 .66 .47;.33 .08 .66 .51;0 0 1 1" begin="-1630ms" dur="8670ms" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.37;.43;.6;.645;1" begin="-1630ms" dur="8670ms" repeatCount="indefinite"/>
+      <path fill="url(#ruby)" d="M0 -5C-1 -2 -3 -1 -3 1A3 3.6 0 0 0 3 1C3 -1 1 -3 0 -5"/>
+      <ellipse fill="#ffd5bd" cx="-1.65" cy="1" rx=".4" ry="1"/>
+    </g>
+  </g>
+</svg>
+  <svg x="11%" width="1" height="1" overflow="visible">
+  <g class="flow">
+    <path fill="url(#film)" d="M-58 0C-26 0 -29 4 -18 4C-13 4 -9 6 -7 6C-2 6 3 2 14 2C25 2 30 0 48 0Z">
+  <animate attributeName="d" keyTimes="0;.19;.39;.56;.65;.68;.702;.75;1" values="M-58 0C-26 0 -29 4 -18 4C-13 4 -9 6 -7 6C-2 6 3 2 14 2C25 2 30 0 48 0Z;M-58 0C-27 0 -28 8 -16 8C-10 8 -11 11 -6 11C2 11 -2 3 13 3C25 3 30 0 48 0Z;M-58 0C-27 0 -33 5 -17 6C-7 7 -10 23 -3 23C3 23 -2 5 11 4C25 3 30 0 48 0Z;M-58 0C-28 0 -30 3 -15 5C-2 7 -9 36 -1 36C6 36 -4 7 12 4C28 1 30 0 48 0Z;M-58 0C-30 0 -25 2 -13 4C3 7 -6 43 0 43C5 43 -3 7 11 4C24 1 30 0 48 0Z;M-58 0C-29 0 -24 2 -13 4C4 7 -1 48 1 48C3 48 -2 6 11 4C23 2 30 0 48 0Z;M-58 0C-28 0 -23 3 -13 4C-2 5 -5 23 0 23C4 23 -1 7 11 4C24 1 30 0 48 0Z;M-58 0C-32 0 -20 2 -12 3C-5 4 -6 9 -1 9C5 9 2 4 11 3C24 2 30 0 48 0Z;M-58 0C-26 0 -29 4 -18 4C-13 4 -9 6 -7 6C-2 6 3 2 14 2C25 2 30 0 48 0Z" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+</path>
+    <path d="M-26 .8Q-19 1 -12 2.6Q-19 2 -26 .8" fill="#ff99a4" opacity=".6">
+      <animateTransform attributeName="transform" type="translate" values="0 0;5 2;7 .8;3 .1;0 0" keyTimes="0;.19;.55;.68;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+    </path>
+    <path d="M-6 7Q-4 9 -4 11Q-4.5 9 -6 7" fill="#ffafa2">
+      <animate attributeName="opacity" values="0;0;.55;.28;0;0" keyTimes="0;.25;.46;.6;.67;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+      <animate attributeName="d" values="M-6 7Q-4 9 -4 11Q-4.5 9 -6 7;M-9 9Q-6 12 -6.5 19Q-7 12 -9 9;M-5 11Q-3 16 -3.5 28Q-4 17 -5 11;M-2 12Q0 17 0 32Q-.7 17 -2 12;M-6 7Q-4 9 -4 11Q-4.5 9 -6 7" keyTimes="0;.39;.56;.67;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
     </path>
     <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 16;0 21;0 25;0 31;0 51;0 202;0 202" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.33 .10 .66 .44;.33 .14 .66 .48;0 0 1 1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.71;.76;1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" keyTimes="0;.19;.39;.56;.65;.68;.708;.74;.82;1" values="-7 4;-6 9;-3 21;-1 34;0 42;1 53;2 68;3 99;6 251;6 251" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.33 .21 .67 .55;.33 .24 .67 .57;.33 .19 .67 .52;0 0 1 1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.16;.8;.82;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
       <g>
-        <animateTransform attributeName="transform" type="scale" values=".2 .12;.58 .48;.87 .91;1 1.1;.97 1.25;.9 1.38;1.02 .98;.87 1.14;.87 1.14" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
-        <circle r="5.4" fill="url(#ruby)"/>
-        <path d="M-3.4 .4Q-3.5 2 -2.1 2.9" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+        <animateTransform attributeName="transform" type="scale" keyTimes="0;.19;.39;.56;.65;.68;.708;.74;.82;1" values=".3 .2;.68 .4;.8 .72;1 .94;.98 1.14;.88 1.46;1.04 .95;.99 1;.95 1.07;.95 1.07" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+        <path fill="url(#ruby)" d="M0 -9C-.8 -5 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 1.6 -4 0 -9Z">
+          <animate attributeName="d" values="M0 -9C-.8 -5 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 1.6 -4 0 -9Z;M0 -9C-.8 -5 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 1.6 -4 0 -9Z;M0 -6C-4 -6 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 4 -6 0 -6Z;M0 -6C-4 -6 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 4 -6 0 -6Z;M0 -9C-.8 -5 -6.6 -2 -6.1 2C-5.2 9.4 4.7 9.1 5.9 2.7C6.9 -2 1.6 -4 0 -9Z" keyTimes="0;.684;.725;.83;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+        </path>
+        <path fill="#fff1dc" d="M-4.8 2.2Q-5.6 -.7 -2.4 -3.4Q-4 -.9 -3.8 1.6Q-4 3 -4.8 2.2" opacity=".83"/>
+        <path fill="#ff7c72" d="M-1 6Q3 5.4 4 2.4Q4 6 -1 6"/>
       </g>
     </g>
-    <circle r="1.6" fill="#db1938">
-      <animate attributeName="cy" values="0;0;16;21;27;70;158" keyTimes="0;.62;.63;.65;.68;.74;1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.63;.68;.74;1" begin="-2110ms" dur="4630ms" repeatCount="indefinite"/>
+    <ellipse rx="1.45" ry="2.1" fill="url(#ruby)">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.681;.69;.78;.84;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;1 43;1 46;-1 66;-4 117;-8 223;-8 223" keyTimes="0;.681;.71;.75;.79;.84;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+    </ellipse>
+    <circle r=".85" fill="#cb0f33">
+      <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.698;.708;.795;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 27;2 36;7 103;7 103" keyTimes="0;.698;.734;.795;1" begin="-3920ms" dur="7230ms" repeatCount="indefinite"/>
     </circle>
   </g>
 </svg>
-<svg x="19%" width="1" height="1" overflow="visible">
-  <g transform="scale(0.72)">
-    <path fill="#db1938" d="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z">
-      <animate attributeName="d" values="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z;M-20 0C-7 0 -4 5 -4 5 H4 C4 5 7 0 20 0Z;M-20 0C-7 0 -3.1 5 -3.1 16 H3.1 C3.1 5 7 0 20 0Z;M-20 0C-7 0 -2.3 5 -2.3 21 H2.3 C2.3 5 7 0 20 0Z;M-20 0C-7 0 -1.5 5 -1.5 25 H1.5 C1.5 5 7 0 20 0Z;M-20 0C-7 0 -0.6 5 -0.6 25 H0.6 C0.6 5 7 0 20 0Z;M-20 0C-7 0 -1.4 5 -1.4 9 H1.4 C1.4 5 7 0 20 0Z;M-20 0C-7 0 -2 3 -2 3 H2 C2 3 7 0 20 0Z;M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z" keyTimes="0;.22;.45;.56;.60;.62;.645;.69;1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
-    </path>
+  <svg x="87%" width="1" height="1" overflow="visible">
+  <g class="flow">
+    <path fill="url(#film)" d="M-72 0C-19 0 -11 4 2 4C10 4 13 3 22 3C28 3 29 4 33 4C38 4 40 0 69 0Z">
+  <animate attributeName="d" keyTimes="0;.26;.53;.58;.62;.72;.76;.79;1" values="M-72 0C-19 0 -11 4 2 4C10 4 13 3 22 3C28 3 29 4 33 4C38 4 40 0 69 0Z;M-72 0C-8 0 -3 13 3 13C9 13 6 3 21 3C29 3 31 2 35 2C42 2 42 0 69 0Z;M-72 0C14 0 -9 24 -1 24C4 24 -1 4 20 4C30 4 29 6 34 6C38 6 38 0 69 0Z;M-72 0C16 0 -4 32 -2 32C0 32 -5 5 20 5C30 5 30 8 34 8C39 8 40 0 69 0Z;M-72 0C-13 0 -6 7 1 7C9 7 8 4 21 4C31 4 30 10 34 10C39 10 37 0 69 0Z;M-72 0C-11 0 -8 4 1 4C10 4 9 3 22 3C33 3 30 16 34 16C39 16 34 0 69 0Z;M-72 0C-11 0 -6 3 1 3C8 3 10 2 22 2C36 2 34 22 35 22C36 22 33 0 69 0Z;M-72 0C-13 0 -7 3 1 3C8 3 10 2 22 2C31 2 31 6 35 6C39 6 39 0 69 0Z;M-72 0C-19 0 -11 4 2 4C10 4 13 3 22 3C28 3 29 4 33 4C38 4 40 0 69 0Z" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+</path>
     <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 16;0 21;0 25;0 31;0 51;0 202;0 202" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.33 .10 .66 .44;.33 .14 .66 .48;0 0 1 1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.71;.76;1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="2 3;3 12;-1 22;-2 35;-4 66;-9 228;-9 228" keyTimes="0;.26;.53;.58;.64;.76;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;.33 .13 .66 .45;.33 .21 .66 .54;.33 .17 .66 .51;0 0 1 1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.18;.74;.76;1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
       <g>
-        <animateTransform attributeName="transform" type="scale" values=".2 .12;.58 .48;.87 .91;1 1.1;.97 1.25;.9 1.38;1.02 .98;.87 1.14;.87 1.14" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
-        <circle r="5.4" fill="url(#ruby)"/>
-        <path d="M-3.4 .4Q-3.5 2 -2.1 2.9" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+        <animateTransform attributeName="transform" type="scale" values=".4 .15;.86 .75;1 1;.7 1.55;1.09 .85;.97 1.02;1 1" keyTimes="0;.26;.53;.58;.616;.658;1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+        <path fill="url(#ruby)" d="M1 -7C1 -4 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 1 -4 1 -7Z">
+          <animate attributeName="d" values="M1 -7C1 -4 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 1 -4 1 -7Z;M1 -7C1 -4 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 1 -4 1 -7Z;M0 -4.6C-2.7 -4.6 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 3 -4.6 0 -4.6Z;M0 -4.6C-2.7 -4.6 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 3 -4.6 0 -4.6Z;M1 -7C1 -4 -4.9 -3 -4.8 1C-4.6 8 5.4 7 4.6 .2C4.4 -2 1 -4 1 -7Z" keyTimes="0;.58;.625;.78;1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+        </path>
+        <path fill="#ffdfcb" d="M-3.6 2Q-4.3 -.5 -1.7 -2Q-2.9 0 -3.6 2"/>
       </g>
     </g>
-    <circle r="1.6" fill="#db1938">
-      <animate attributeName="cy" values="0;0;16;21;27;70;158" keyTimes="0;.62;.63;.65;.68;.74;1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.63;.68;.74;1" begin="-810ms" dur="3790ms" repeatCount="indefinite"/>
-    </circle>
+    <ellipse rx="2.85" ry="3.6" fill="url(#ruby)">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.65;.715;.85;.898;1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="33 3;34 10;34 15;35 23;40 225;40 225" keyTimes="0;.65;.72;.76;.915;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;.33 .15 .66 .47;.33 .04 .66 .46;0 0 1 1" begin="-2900ms" dur="4910ms" repeatCount="indefinite"/>
+    </ellipse>
   </g>
 </svg>
-<svg x="82%" width="1" height="1" overflow="visible">
-  <g transform="scale(0.88)">
-    <path fill="#db1938" d="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z">
-      <animate attributeName="d" values="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z;M-20 0C-7 0 -4 5 -4 5 H4 C4 5 7 0 20 0Z;M-20 0C-7 0 -3.1 5 -3.1 16 H3.1 C3.1 5 7 0 20 0Z;M-20 0C-7 0 -2.3 5 -2.3 21 H2.3 C2.3 5 7 0 20 0Z;M-20 0C-7 0 -1.5 5 -1.5 25 H1.5 C1.5 5 7 0 20 0Z;M-20 0C-7 0 -0.6 5 -0.6 25 H0.6 C0.6 5 7 0 20 0Z;M-20 0C-7 0 -1.4 5 -1.4 9 H1.4 C1.4 5 7 0 20 0Z;M-20 0C-7 0 -2 3 -2 3 H2 C2 3 7 0 20 0Z;M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z" keyTimes="0;.22;.45;.56;.60;.62;.645;.69;1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
+  <svg x="27%" width="1" height="1" overflow="visible">
+  <g class="flow"><path fill="url(#film)" d="M-92 0C-51 0 -46 3 -23 3C-9 3 -7 14 -3 14C3 14 -5 2 18 2C25 2 29 5 33 5C40 5 36 0 62 0Z">
+  <animate attributeName="d" keyTimes="0;.31;.45;.68;.86;1" values="M-92 0C-51 0 -46 3 -23 3C-9 3 -7 14 -3 14C3 14 -5 2 18 2C25 2 29 5 33 5C40 5 36 0 62 0Z;M-92 0C-59 0 -46 2 -23 2C-4 2 -6 7 -2 7C5 7 2 3 16 3C28 3 26 12 32 12C39 12 31 0 62 0Z;M-92 0C-61 0 -46 1 -23 1C-5 1 0 5 8 5C11 5 12 4 16 4C21 4 21 15 25 15C32 15 25 0 62 0Z;M-92 0C-62 0 -47 4 -23 4C-7 4 -1 10 7 10C14 10 9 3 27 3C34 3 36 3 39 3C47 3 46 0 62 0Z;M-92 0C-53 0 -48 3 -22 3C0 3 -7 20 0 20C6 20 -1 1 21 1C30 1 35 2 38 2C46 2 47 0 62 0Z;M-92 0C-51 0 -46 3 -23 3C-9 3 -7 14 -3 14C3 14 -5 2 18 2C25 2 29 5 33 5C40 5 36 0 62 0Z" begin="-940ms" dur="11320ms" repeatCount="indefinite"/>
+</path></g>
+</svg>
+<svg x="60%" width="1" height="1" overflow="visible">
+  <g class="flow">
+    <path fill="url(#film)" d="M-147 0C-100 0 -94 4 -91 5C-86 6 -85 2 -81 3C-74 4 -76 9 -72 9C-66 9 -72 0 -12 0Z">
+      <animateTransform attributeName="transform" type="scale" values="1 1;1 .18;1 .12;1 1" keyTimes="0;.1;.66;1" dur="13.5s" repeatCount="indefinite"/>
     </path>
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 16;0 21;0 25;0 31;0 51;0 202;0 202" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.33 .10 .66 .44;.33 .14 .66 .48;0 0 1 1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.71;.76;1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
-      <g>
-        <animateTransform attributeName="transform" type="scale" values=".2 .12;.58 .48;.87 .91;1 1.1;.97 1.25;.9 1.38;1.02 .98;.87 1.14;.87 1.14" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
-        <circle r="5.4" fill="url(#ruby)"/>
-        <path d="M-3.4 .4Q-3.5 2 -2.1 2.9" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".55"/>
-      </g>
-    </g>
-    <circle r="1.6" fill="#db1938">
-      <animate attributeName="cy" values="0;0;16;21;27;70;158" keyTimes="0;.62;.63;.65;.68;.74;1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.63;.68;.74;1" begin="-3420ms" dur="5120ms" repeatCount="indefinite"/>
-    </circle>
-  </g>
-</svg>
-<svg x="92%" width="1" height="1" overflow="visible">
-  <g transform="scale(0.72)">
-    <path fill="#db1938" d="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z">
-      <animate attributeName="d" values="M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z;M-20 0C-7 0 -4 5 -4 5 H4 C4 5 7 0 20 0Z;M-20 0C-7 0 -3.1 5 -3.1 16 H3.1 C3.1 5 7 0 20 0Z;M-20 0C-7 0 -2.3 5 -2.3 21 H2.3 C2.3 5 7 0 20 0Z;M-20 0C-7 0 -1.5 5 -1.5 25 H1.5 C1.5 5 7 0 20 0Z;M-20 0C-7 0 -0.6 5 -0.6 25 H0.6 C0.6 5 7 0 20 0Z;M-20 0C-7 0 -1.4 5 -1.4 9 H1.4 C1.4 5 7 0 20 0Z;M-20 0C-7 0 -2 3 -2 3 H2 C2 3 7 0 20 0Z;M-20 0C-7 0 -1 1 -1 1 H1 C1 1 7 0 20 0Z" keyTimes="0;.22;.45;.56;.60;.62;.645;.69;1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
+    <path fill="url(#film)" d="M-19 0C-3 0 -7 6 0 6C9 6 3 0 54 0Z">
+      <animateTransform attributeName="transform" type="translate" values="14 0;9 0;-10 0;14 0" keyTimes="0;.42;.63;1" dur="8.9s" repeatCount="indefinite"/>
     </path>
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 16;0 21;0 25;0 31;0 51;0 202;0 202" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.33 .10 .66 .44;.33 .14 .66 .48;0 0 1 1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.71;.76;1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
-      <g>
-        <animateTransform attributeName="transform" type="scale" values=".2 .12;.58 .48;.87 .91;1 1.1;.97 1.25;.9 1.38;1.02 .98;.87 1.14;.87 1.14" keyTimes="0;.22;.45;.56;.60;.62;.66;.76;1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
-        <circle r="5.4" fill="url(#ruby)"/>
-        <path d="M-3.4 .4Q-3.5 2 -2.1 2.9" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".55"/>
-      </g>
-    </g>
-    <circle r="1.6" fill="#db1938">
-      <animate attributeName="cy" values="0;0;16;21;27;70;158" keyTimes="0;.62;.63;.65;.68;.74;1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.62;.63;.68;.74;1" begin="-1200ms" dur="4120ms" repeatCount="indefinite"/>
-    </circle>
+    <path fill="url(#film)" d="M-61 0C-12 0 -17 2 -11 3C-4 4 -8 17 -3 17C3 17 -5 0 21 0Z">
+      <animateTransform attributeName="transform" type="scale" values="1 .24;1 .37;1 .84;1 1;1 .24" keyTimes="0;.42;.63;.78;1" dur="8.9s" repeatCount="indefinite"/>
+    </path>
   </g>
-</svg>
-<svg class="extra" x="13%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 9 C-3 13 3 13 3 9 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="3203ms" begin="-1547ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="bead" x="29%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 13 C-3 17 3 17 3 13 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="3699ms" begin="-3451ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="bead" x="35%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 7 C-3 11 3 11 3 7 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="3885ms" begin="-4165ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="bead" x="56%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 10 C-3 14 3 14 3 10 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="4536ms" begin="-6664ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="bead" x="68%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 10 C-3 14 3 14 3 10 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="4908ms" begin="-8092ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="extra" x="74%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 4 C-3 8 3 8 3 4 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="5094ms" begin="-8806ms" repeatCount="indefinite"/>
-  </path>
-</svg>
-<svg class="extra" x="88%" width="1" height="1" overflow="visible">
-  <path d="M-20 0C-6 0 -4 2 -3 6 C-3 10 3 10 3 6 C3 1 8 0 15 0Z" fill="url(#rim)">
-    <animateTransform attributeName="transform" type="scale" values=".75 .28;1 1;.75 .28" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="5528ms" begin="-10472ms" repeatCount="indefinite"/>
-  </path>
 </svg>
 </svg>
