@@ -124,7 +124,7 @@
   #component-index {
     position:sticky;
     top:22px;
-    margin-top:48px;
+    margin-top:0;
     padding-right:14px;
     border-right:1px solid var(--border);
   }
@@ -134,8 +134,8 @@
 @media(width < 1080px) {
   #component-index {
     background:var(--background);
-    margin:20px auto 0;
-    width:min(100%,820px);
+    margin:0 0 20px;
+    width:100%;
     border:1px solid var(--border);
     border-radius:var(--radius);
   }
