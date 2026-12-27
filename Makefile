@@ -10,7 +10,7 @@ build:
 	.build/gallery
 	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init --target wasm32 --emit cdylib -o dist/bloodshad.wasm
 	cp ui/bloodshad.css runtime/bloodshad.js dist/
-	cp gallery/assets/* dist/assets/
+	cp gallery/assets/* brand/* dist/assets/
 	cp -R licenses LICENSE dist/
 	mkdir -p dist/v0.2.0
 	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/v0.2.0/

@@ -29,6 +29,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let result = page(source)
         assert result.as_str().contains("</html>")
         std.sys.write_text("dist/index.html", result.as_str())?
+        std.sys.write_text("dist/host.html", host_page().as_str())?
         std.sys.write_text("dist/assets/wave.svg", wave())?
     }
 }

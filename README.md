@@ -1,4 +1,4 @@
-# Bloodshad
+# [![Bloodshad](brand/readme.svg)](https://cleanslice.github.io/bloodshad/)
 
 [**Explore the components**](https://cleanslice.github.io/bloodshad/) · [Porting plan](docs/PORTING.md) · [Blood](https://github.com/anomalyco/blood)
 
