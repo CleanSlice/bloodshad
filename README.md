@@ -2,13 +2,15 @@
 
 [**Explore the components**](https://cleanslice.github.io/bloodshad/#components) · [Documentation](https://cleanslice.github.io/bloodshad/#docs) · [Live examples](https://cleanslice.github.io/bloodshad/#examples) · [Coverage](docs/COMPONENTS.md) · [Blood](https://github.com/anomalyco/blood)
 
-Build web interfaces in Blood. Try the [live playground](https://bloodshad.org/). Change a button’s size, disable a switch or drag the progress slider. The preview and the Blood expression update together.
+Build web interfaces in Blood. On the [home page](https://bloodshad.org/), choose **Package** to install the library in a Blood project or **CLI** to copy editable sources after [setting up the installer](docs/CLI.md). The copy button takes the entire command, even when it wraps on a phone.
+
+Try the [live playground](https://cleanslice.github.io/bloodshad/#playground). Change a button’s size, disable a switch or drag the progress slider. The preview and the Blood expression update together.
 
 Browse 96 documented examples, including component families, chart variants and application patterns. Search with `⌘ K`, `Ctrl K` or `/`. Open [Tabs](https://cleanslice.github.io/bloodshad/#component/tabs), choose **Split** and use the arrow keys in the preview while reading its code. Use the component index to jump to the next example.
 
 Use the sidebar to copy the installation commands or jump straight to one of five interactive applications. Collapse it for more room to work. On mobile, open the menu in the top left to reach the same links.
 
-[![Bloodshad component gallery](docs/gallery.png)](https://cleanslice.github.io/bloodshad/)
+[![Bloodshad installation and component library](docs/gallery.png)](https://bloodshad.org/)
 
 Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
 

@@ -2,6 +2,7 @@
 
 ## Website updates
 
+- Added a home page with copyable package and CLI commands, six links to working examples and guides, and a direct [Playground link](https://cleanslice.github.io/bloodshad/#playground).
 - Added a collapsible sidebar, a mobile navigation sheet, direct links to all five applications and a shortcut to copy installation commands.
 - Updated the gallery, playground and examples with Inter, neutral surfaces and an Ink accent that follows light and dark mode. Saved colors carry over.
 - Added a live Blood playground, a searchable component index and a Split view for reading code beside a running example.
