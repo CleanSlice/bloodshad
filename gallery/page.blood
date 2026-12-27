@@ -75,18 +75,6 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
         """
 }
 
-priv fn home(count: u64, demo: html.Html) -> html.Html {
-    html"""
-        <section data-view id="view-home" tabindex="-1">
-          <p class="summary">Build interfaces in Blood with $count typed components. Try a component and copy its code.</p>
-          <div class="section-heading"><h2>Component playground</h2><a href="#components">All components ${icon("arrow-up-right")}</a></div>
-          $demo
-          <div class="section-heading"><h2>Workspace overview</h2><a href="#examples/dashboard">Open dashboard ${icon("arrow-up-right")}</a></div>
-          ${overview("home")}
-        </section>
-        """
-}
-
 pub struct Sources {
     pub examples: str
     pub api: str
@@ -130,6 +118,7 @@ pub fn page(src: Sources) -> html.Html {
         <link rel="stylesheet" href="assets/data-demos.css"><link rel="stylesheet" href="assets/form-demos.css">
         <link rel="stylesheet" href="assets/component-index.css"><link rel="stylesheet" href="assets/themes.css">
         <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
+        <link rel="stylesheet" href="assets/home.css">
         <script type="module" src="bloodshad.js"></script>
         </head>
         <body data-mount="start">

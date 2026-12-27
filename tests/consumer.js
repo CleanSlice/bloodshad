@@ -8,6 +8,13 @@ import { join, resolve } from "node:path"
 import { createServer } from "node:http"
 import assert from "node:assert/strict"
 const local = process.argv.includes("--source")
+const version = "v0.2.0"
+const packageArgs = [
+  ["pkg","add","html"],
+  ["pkg","add",`github:CleanSlice/bloodshad@${version}`,"--path","ui","--name","bloodshad"]
+]
+const cliArgs = [["init"],["add","--all"]]
+const commands = (bin,steps) => steps.map(args => [bin,...args].join(" "))
 const tmp = mkdtempSync(join(tmpdir(),"bloodshad-"))
 const cwd = join(tmp,"demo")
 const run = (...args) => execFileSync("blood",args,{cwd,encoding:"utf8",maxBuffer:8*1024*1024})
@@ -27,12 +34,10 @@ try {
   execFileSync("blood",["new","demo"],{cwd:tmp})
   if (local) {
     const cli = resolve(".build/bloodshad")
-    execFileSync(cli,["init"],{cwd})
-    execFileSync(cli,["add","--all"],{cwd})
+    for (const args of cliArgs) execFileSync(cli,args,{cwd})
   } else {
     run("toolchain","use","0.0.25")
-    run("pkg","add","html")
-    run("pkg","add","github:CleanSlice/bloodshad@v0.2.0","--path","ui","--name","bloodshad")
+    for (const args of packageArgs) run(...args)
     console.log(run("pkg","info","bloodshad"))
   }
   const page = await browser.newPage()
@@ -40,11 +45,15 @@ try {
   page.on("pageerror",error=>failures.push(error.message))
   page.on("response",response=>{if (response.status()>=400) failures.push(response.url())})
   await page.setContent(readFileSync("dist/index.html","utf8").replace(/<script[^>]*><\/script>/g,""))
+  const install = commands("blood",packageArgs)
+  assert.equal(await page.locator("code#install").textContent(),install.join("\n"))
+  assert.equal(await page.locator("code#home-package").textContent(),install.join(" && "))
+  assert.equal(await page.locator("code#home-cli").textContent(),commands("bloodshad",cliArgs).join(" && "))
   const code = await page.locator('code[id^=sample-],code[id^=block-],code[id^=live-source-]').allTextContents()
   assert.ok(code.length >= 102)
   const starter = await page.locator("#quick-start").textContent()
   assert.equal(starter,readFileSync("docs/quick-start.txt","utf8"))
-  const main = local ? starter.replaceAll("https://cleanslice.github.io/bloodshad/v0.2.0/","public/") : starter
+  const main = local ? starter.replaceAll(`https://cleanslice.github.io/bloodshad/${version}/`,"public/") : starter
   writeFileSync(join(cwd,"main.blood"), main)
   run("check")
   writeFileSync(join(cwd,"index.html"),run("run"))

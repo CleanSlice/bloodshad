@@ -32,7 +32,24 @@ try {
     assert.deepEqual(inner, [width,height,width])
     assert.ok(await root.locator(".content").evaluate(el => el.scrollWidth <= el.clientWidth + 1))
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
+    const benefits = await root.locator(".benefit-grid").boundingBox()
+    assert.ok(benefits.y < height - 24 && benefits.y + benefits.height > height)
     if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
+    await root.locator("#get-started-tab-0").press("ArrowRight")
+    await root.locator("#home-cli").waitFor()
+    await root.locator("#get-started-tab-1").press("ArrowLeft")
+    await root.locator("#home-package").waitFor()
+    if (width === 1280) {
+      await root.locator("[data-arg=home-package]").click()
+      const notice = root.locator("#notice:not(:empty)")
+      await notice.waitFor()
+      if (await notice.textContent() !== "Copied to clipboard") {
+        const command = root.locator("#home-package")
+        assert.equal(await command.evaluate(() => window.getSelection().toString()), await command.textContent())
+      }
+    }
+    await root.locator('#view-home a[href="#playground"]:visible').click()
+    await root.locator("#playground:focus").waitFor()
     await root.locator("#play-tab-2").click()
     const slider = root.locator("#live-percent")
     await slider.press(width < 500 ? "Home" : "End")
@@ -60,7 +77,7 @@ try {
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
   }
   assert.deepEqual(errors, [])
-  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, scrolling, search, live snippets and chart interaction at seven widths")
+  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, installation tabs, benefits, scrolling, search, live snippets and charts at seven widths")
 } finally {
   await browser.close()
 }

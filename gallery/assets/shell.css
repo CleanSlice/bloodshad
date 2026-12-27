@@ -24,7 +24,7 @@
   overscroll-behavior:contain;
   border-radius:0 0 12px 12px;
   scrollbar-width:thin;
-  container:content / inline-size;
+  container:content / size;
 }
 .content:focus-visible { outline:2px solid var(--ring); outline-offset:-2px }
 .wrap { width:100%; max-width:1728px; padding:24px 24px 0; margin:auto; position:relative }

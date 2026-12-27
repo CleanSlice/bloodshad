@@ -1,0 +1,89 @@
+/* Leave the heading and the first part of the benefits in the reading pane. */
+.home-install [data-slot=tabs] {
+  min-height:calc(100cqh - 24px - clamp(96px,12cqh,120px));
+  display:grid;
+  grid-template-rows:auto 1fr;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+}
+.home-install [role=tablist] { border-radius:999px; gap:2px }
+.home-install [role=tab] {
+  min-width:88px; height:32px; padding:0 16px;
+  font-size:14px; font-weight:500; letter-spacing:-.015em;
+  border-radius:999px; border:1px solid transparent;
+}
+.home-install [role=tab]:hover { color:var(--foreground) }
+.home-install [role=tab][aria-selected=true] { border-color:var(--border); box-shadow:var(--shadow) }
+.home-install [role=tabpanel] {
+  align-self:center; width:min(100%,864px); margin:0; padding:clamp(12px,8cqh - 27px,40px) 0;
+  border-radius:var(--radius);
+}
+.home-install [role=tabpanel]:focus-visible { outline:2px solid var(--ring); outline-offset:4px }
+.home-start h2 {
+  color:var(--foreground); margin:0 0 28px; font-size:clamp(25px,3.2cqw,30px);
+  line-height:1.2; font-weight:560; letter-spacing:-.04em;
+}
+.home-command {
+  display:flex; gap:12px; align-items:center; min-height:58px;
+  padding:9px 10px 9px 22px; border-radius:30px; border:1px solid var(--border);
+  box-shadow:0 1px 3px #0000000d,0 4px 20px #0000000f;
+  background:var(--background);
+}
+.home-command > span { font:15px var(--mono); user-select:none }
+.home-command code {
+  flex:1; min-width:0; cursor:text; user-select:all; text-align:left;
+  color:var(--foreground); font:13px/1.6 var(--mono); white-space:normal; text-wrap:balance;
+}
+.home-command code span { white-space:nowrap }
+.home-command [data-slot=button] {
+  width:36px; height:36px; flex:none; border-radius:50%; box-shadow:none;
+  color:var(--muted-foreground); background:var(--muted);
+}
+.home-command [data-slot=button]:hover { color:var(--foreground); background:var(--accent) }
+.home-start nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px auto 0 }
+.home-start nav a {
+  display:grid; place-items:center; min-height:29px; padding:4px 13px;
+  color:var(--foreground); background:var(--background);
+  border:1px solid var(--border); border-radius:999px;
+}
+.home-start nav a:hover { background:var(--muted) }
+.home-start p { margin:14px 0 0; line-height:20px; text-wrap:balance }
+.home-start p a { display:inline-flex; gap:2px; align-items:center; color:var(--foreground) }
+.home-start p a:hover { text-decoration:underline; text-underline-offset:3px }
+.home-benefits .section-heading { margin:0 0 18px }
+.home-benefits .section-heading a { font-size:14px; color:var(--foreground); gap:8px }
+.benefit-grid {
+  display:grid; gap:1px; grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1px solid var(--border); background:var(--border);
+  border-radius:calc(var(--radius) + 6px); overflow:hidden;
+}
+.benefit-grid a { padding:24px; background:var(--background); outline-offset:-3px }
+.benefit-grid a:hover { background:var(--panel) }
+.benefit-grid h3 { display:flex; align-items:center; gap:9px; margin:0; font-size:15px; font-weight:560; letter-spacing:-.02em }
+.benefit-grid h3 svg { font-size:17px; stroke-width:1.7 }
+.benefit-grid h3 svg:last-child { margin-left:auto; font-size:15px; color:var(--muted-foreground) }
+.benefit-grid p { font-size:14px; color:var(--muted-foreground); line-height:1.6; margin:10px 0 0; max-width:50ch }
+#playground { scroll-margin-top:24px; outline:none }
+@container content (max-width:959px) {
+  .benefit-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .home-command { border-radius:24px; padding-left:16px }
+  .home-command code { font-size:12px }
+}
+@container content (max-width:639px) {
+  .benefit-grid { grid-template-columns:minmax(0,1fr) }
+  .benefit-grid a { padding:18px }
+  .home-benefits .section-heading a { font-size:13px; gap:4px }
+  .home-command { padding:12px 10px 12px 16px; gap:8px; border-radius:20px }
+  .home-command > span { display:none }
+  .home-command [data-slot=button] { width:42px; height:42px }
+  .home-start h2 { margin-bottom:22px }
+  .home-start nav a { min-height:36px }
+  .home-install [role=tab] { height:36px }
+}
+@container content (max-width:467px) {
+  .home-start nav { display:grid; grid-template-columns:repeat(2,1fr); max-width:260px }
+}
+@container content (max-height:510px) {
+  .home-start h2 { margin-bottom:12px }
+  .home-start nav,.home-start p { margin-top:10px }
+}

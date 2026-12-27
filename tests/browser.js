@@ -1,4 +1,5 @@
 import { shellFlows } from "./shell-flows.js"
+import { homeFlows } from "./home-flows.js"
 import { playgroundFlows } from "./playground-flows.js"
 import { indexFlows } from "./index-flows.js"
 import { themeFlows } from "./theme-flows.js"
@@ -191,6 +192,7 @@ try {
   await contentFlows(page)
   await chartFlows(page)
   await indexFlows(page)
+  await homeFlows(page)
   await playgroundFlows(page)
   await shellFlows(page)
   await page.setViewportSize({width:390,height:844})
