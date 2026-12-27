@@ -15,7 +15,11 @@ const { tree } = await import("./react.mjs")
 const { app } = await import("./vue.mjs")
 const { renderToString: reactSSR } = await import("react-dom/server")
 const { renderToString: vueSSR } = await import("vue/server-renderer")
-const engines = ["bloodshad", "core", "react", "vue"]
+const { upstream, registryOptions, registryServer } = await import("./registry.mjs")
+const { tree: shadcnTree } = await registryServer("shadcn")
+const { app: shadcnApp } = await registryServer("shadcn-vue")
+const engines = ["bloodshad", "core", "react", "vue", "shadcn", "shadcn-vue"]
+const usesReact = engine => engine === "react" || engine === "shadcn"
 const sizes = [1,100,1000]
 const quick = process.argv.includes("--quick")
 const warmup = quick ? 3 : 20
@@ -42,13 +46,15 @@ async function ssr(engine, count) {
     const split = output.indexOf("\n")
     return {html:output.slice(split+1), times:JSON.parse(output.slice(0,split)).slice(warmup).map(ns => ns / batch / 1e6)}
   }
-  const render = engine === "react" ? () => reactSSR(tree(count)) : () => vueSSR(app(count))
+  const react = usesReact(engine)
+  const component = {react:tree, vue:app, shadcn:shadcnTree, "shadcn-vue":shadcnApp}[engine]
+  const render = react ? () => reactSSR(component(count)) : () => vueSSR(component(count))
   const html = await render()
   const times = []
   for (let i = 0; i < rounds; i++) {
     let bytes = 0
     const start = process.hrtime.bigint()
-    if (engine === "react") {
+    if (react) {
       for (let j = 0; j < batch; j++) bytes += render().length
     } else {
       for (let j = 0; j < batch; j++) bytes += (await render()).length
@@ -62,12 +68,13 @@ async function ssr(engine, count) {
 
 async function client(engine) {
   if (engine === "bloodshad") return read("dist/bloodshad.js")
-  const boot = engine === "react" ?
-    'import {hydrateRoot} from "react-dom/client"; import {tree} from "./react.mjs"; hydrateRoot(root, tree(count, ready))' :
-    'import {app} from "./vue.mjs"; app(count, ready).mount(root)'
+  const boot = usesReact(engine) ?
+    'import {hydrateRoot} from "react-dom/client"; import {tree} from "./'+engine+'.mjs"; hydrateRoot(root, tree(count, ready))' :
+    'import {app} from "./'+engine+'.mjs"; app(count, ready).mount(root)'
   const result = await build({
     stdin:{contents:'const root=document.querySelector("main"), count=Number(root.dataset.count); function ready(){document.documentElement.dataset.bloodshad="ready"}\n'+boot,resolveDir:fileURLToPath(new URL(".",import.meta.url))},
     bundle:true, minify:true, format:"esm", platform:"browser", write:false,
+    ...registryOptions(engine),
     define:{"process.env.NODE_ENV":'"production"',__VUE_OPTIONS_API__:"true",__VUE_PROD_DEVTOOLS__:"false",__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:"false"}
   })
   return result.outputFiles[0].contents
@@ -156,7 +163,7 @@ async function visit({engine,count,gzip}, isolated) {
     })
     await page.goto(origin+"/"+engine+"/"+count+(isolated ? "?isolated" : ""))
     await page.waitForFunction(() => window.readyTime > 0)
-    const sample = await page.evaluate(async ({count,clicks,isolated,passive}) => {
+    const sample = await page.evaluate(async ({count,clicks,isolated,passive,registry}) => {
       if (crossOriginIsolated !== isolated) throw new Error("Isolation mismatch")
       const buttons = document.querySelectorAll("main button")
       if (buttons.length !== count) throw new Error("Button count mismatch")
@@ -164,6 +171,10 @@ async function visit({engine,count,gzip}, isolated) {
         const label = "Item "+(i+1)
         if (button.type !== "button" || button.textContent !== label ||
             button.ariaLabel !== label || button.ariaPressed !== "false") throw new Error("Different markup")
+        if (registry && (button.dataset.slot !== "toggle" || button.dataset.state !== "off" ||
+            !button.classList.contains("inline-flex") || !button.classList.contains("h-9"))) {
+          throw new Error("Missing registry Toggle attributes or default classes")
+        }
       }
       const times = []
       // One warm-up pair, then independent on/off pairs across the list.
@@ -177,6 +188,9 @@ async function visit({engine,count,gzip}, isolated) {
             observer.disconnect()
             clearTimeout(timeout)
             if (button.ariaPressed !== next) reject(new Error("Wrong button state"))
+            if (registry && button.dataset.state !== (next === "true" ? "on" : "off")) {
+              reject(new Error("Primitive state differs from aria-pressed"))
+            }
             resolve(elapsed)
           })
           observer.observe(button,{attributes:true,attributeFilter:["aria-pressed"]})
@@ -188,7 +202,7 @@ async function visit({engine,count,gzip}, isolated) {
       const bytes = [...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")]
         .reduce((sum,entry) => sum + entry.encodedBodySize,0)
       return {ready:window.readyTime,firstScript:window.firstScript,times,bytes}
-    },{count,clicks:isolated && engine!=="previous" ? clicks : 0,isolated,passive:engine==="control"})
+    },{count,clicks:isolated && engine!=="previous" ? clicks : 0,isolated,passive:engine==="control",registry:Object.hasOwn(upstream,engine)})
     assert.deepEqual(errors,[])
     assert.equal(sample.bytes,gzip.html+gzip.js+gzip.wasm)
     return {ready:sample.ready,firstScript:sample.firstScript,update:sample.times.length ? median(sample.times) : null}
@@ -230,4 +244,4 @@ const rows = results.map(({engine,count,render,ready,isolated,update,gzip}) => (
 console.table(rows)
 console.log("Previous adapter without preloads, 1,000 toggles (ms)",median(baseline.ready),median(baseline.isolated))
 console.log("Non-interactive control, 1,000 buttons (ms)",median(control.ready),median(control.isolated))
-writeFileSync(".build/bench/report.json", JSON.stringify({environment,samples,warmup,clicks,rows,results,baseline,control},null,2)+"\n")
+writeFileSync(".build/bench/report.json", JSON.stringify({environment,upstream,samples,warmup,clicks,rows,results,baseline,control},null,2)+"\n")

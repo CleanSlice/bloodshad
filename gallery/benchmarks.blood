@@ -40,37 +40,49 @@ priv fn difference(value: f64, reference: f64) -> str {
     else { "${-percent}% more time than" }
 }
 
+priv fn duration(ms: f64) -> str {
+    if ms >= 1.0 { "${decimal(ms)} ms" } else { "${decimal(ms * 1000.0)} µs" }
+}
+
 priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
     let rows: Vec<Vec<str>> = []
     let bars: Vec<html.Html> = []
     let slowest = 0.0
-    for m in data.rows { slowest = std.num.max(slowest, m.readyMs) }
+    for m in data.rows {
+        if m.count == count { slowest = std.num.max(slowest, m.readyMs) }
+    }
     let blood = 0.0
     let full_bytes = 0u64
     let core_bytes = 0u64
-    let react = 0.0
-    let vue = 0.0
-    for m in data.rows {
-        if m.count != count { continue }
-        let bytes = m.htmlBytes + m.jsBytes + m.wasmBytes
-        let name = match m.engine {
-            "bloodshad" => { blood = m.readyMs; full_bytes = bytes; "Bloodshad" },
-            "core" => { core_bytes = bytes; "Core" },
-            "react" => { react = m.readyMs; "React" },
-            _ => { vue = m.readyMs; "Vue" },
+    let shadcn = 0.0
+    let shadcn_vue = 0.0
+    // Keep framework-only controls after the four library builds, regardless
+    // of the order in which the runner measured them.
+    for id in ["bloodshad", "core", "shadcn", "shadcn-vue", "react", "vue"] {
+        for m in data.rows {
+            if m.count != count || m.engine != id { continue }
+            let bytes = m.htmlBytes + m.jsBytes + m.wasmBytes
+            let name = match id {
+                "bloodshad" => { blood = m.readyMs; full_bytes = bytes; "Bloodshad" },
+                "core" => { core_bytes = bytes; "Core" },
+                "shadcn" => { shadcn = m.readyMs; "shadcn/ui" },
+                "shadcn-vue" => { shadcn_vue = m.readyMs; "shadcn-vue" },
+                "react" => "React only",
+                _ => "Vue only",
+            }
+            let width = html.Css.Value.percent((100.0 * m.readyMs / slowest).to_f32())
+            let fill = html.Attrs.new().css_var("--time",width)
+            bars.push(html"""
+                <div data-engine="$id">
+                  <span>$name</span><span class="time-track" aria-hidden="true" $fill></span>
+                  <strong>${decimal(m.readyMs)} ms</strong>
+                </div>
+                """)
+            let size = bytes.to_f64() / 1000.0
+            rows.push([name.clone(), "${decimal(m.isolatedMs)} ms", duration(m.renderMs), duration(m.updateMs), "${decimal(size)} kB"])
         }
-        let width = html.Css.Value.percent((100.0 * m.readyMs / slowest).to_f32())
-        let fill = html.Attrs.new().css_var("--time",width)
-        bars.push(html"""
-            <div data-engine="${m.engine}">
-              <span>$name</span><span class="time-track" aria-hidden="true" $fill></span>
-              <strong>${decimal(m.readyMs)} ms</strong>
-            </div>
-            """)
-        let size = bytes.to_f64() / 1000.0
-        rows.push([name.clone(), "${decimal(m.isolatedMs)} ms", "${decimal(m.renderMs * 1000.0)} µs", "${decimal(m.updateMs * 1000.0)} µs", "${decimal(size)} kB"])
     }
-    assert blood > 0.0 && react > 0.0 && vue > 0.0
+    assert rows.len() == 6 && blood > 0.0 && shadcn > 0.0 && shadcn_vue > 0.0
     assert full_bytes > 0 && core_bytes > 0
     let table = bloodshad.table("Isolated startup, HTML rendering, click to DOM update and compressed bytes", ["UI","Isolated","Render","Click","Gzip"],rows)
     html"""
@@ -81,7 +93,7 @@ priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
           </div>
           $table
         </div>
-        <p class="bench-result">Bloodshad took ${difference(blood,react)} React and ${difference(blood,vue)} Vue to become interactive in this test.</p>
+        <p class="bench-result">Bloodshad took ${difference(blood,shadcn)} shadcn/ui and ${difference(blood,shadcn_vue)} shadcn-vue to become interactive in this test.</p>
         <p class="bench-key">Bloodshad Core saves ${decimal((full_bytes.to_f64() - core_bytes.to_f64()) / 1000.0)} kB on this page by loading only common controls. <a href="#docs/webassembly">Choose a build ${bloodshad.icon("arrow-right")}</a></p>
         """
 }
@@ -98,11 +110,12 @@ pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
         <section id="benchmarks" class="home-comparison" aria-labelledby="bench-title" tabindex="-1">
           <div class="bench-title">
             <h3 id="bench-title">0 JavaScript frameworks</h3>
-            <p>Blood renders HTML. A JavaScript adapter connects WebAssembly to the DOM.</p>
+            <p>Compare Bloodshad’s WebAssembly client with Toggle from shadcn/ui (React) and shadcn-vue (Vue).</p>
           </div>
           <span class="bench-label" aria-hidden="true">Toggles</span>
           $sizes
-          <p class="bench-key">Startup measures navigation to ready. Isolated adds cross-origin isolation. Render measures HTML generation and Click measures a DOM update. Gzip includes HTML, JS and Wasm.</p>
+          <p class="bench-key">The last two rows use custom buttons with local state. All pages share two CSS rules and omit library stylesheets.</p>
+          <p class="bench-key">Startup measures navigation to ready. Isolated repeats it with cross-origin isolation. Render measures HTML generation. Click ends at the DOM update, before paint. Gzip includes HTML, JS and Wasm.</p>
           <div class="bench-foot">
             <p>Medians from ${data.samples} runs on localhost · Chromium ${machine.chromium.split(".")[0]} · ${machine.cpu} · ${machine.date}</p>
             <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench" target="_blank" rel="noopener">Method and raw data ${bloodshad.icon("arrow-up-right")}</a>
@@ -112,6 +125,8 @@ pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
 }
 
 test "compare readiness medians in both directions" {
+    assert duration(0.045) == "45.0 µs"
+    assert duration(2.34) == "2.3 ms"
     assert decimal(39.109) == "39.1"
     assert difference(8.0,10.0) == "20% less time than"
     assert difference(12.0,10.0) == "20% more time than"

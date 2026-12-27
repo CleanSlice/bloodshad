@@ -89,8 +89,9 @@ export async function homeFlows(page) {
     if (key) await sizes.getByRole("tab",{selected:true}).press(key)
     const result = comparison.locator(".bench-results:visible")
     assert.equal(await result.getAttribute("data-toggles"),String(count))
-    assert.equal(await result.locator("tbody tr").count(),4)
-    assert.equal(await result.locator("[data-engine]").count(),4)
+    assert.deepEqual(await result.locator("tbody tr td:first-child").allTextContents(),
+      ["Bloodshad","Core","shadcn/ui","shadcn-vue","React only","Vue only"])
+    assert.equal(await result.locator("[data-engine]").count(),6)
   }
   await comparison.locator('a[href="#docs/webassembly"]:visible').click()
   await page.locator("#guide-webassembly #core-module").waitFor()

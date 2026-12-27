@@ -14,7 +14,7 @@ Use the sidebar to copy the installation commands or jump straight to one of fiv
 
 Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
 
-[Compare startup, HTML rendering, DOM updates and download sizes](https://cleanslice.github.io/bloodshad/#benchmarks) for 1, 100 and 1,000 toggles in Bloodshad, React and Vue. The [method and raw data](bench/) include both ordinary static hosting and cross-origin isolation on localhost.
+[Compare startup, HTML rendering, DOM updates and download sizes](https://cleanslice.github.io/bloodshad/#benchmarks) for 1, 100 and 1,000 Toggle components in Bloodshad, Bloodshad Core, shadcn/ui and shadcn-vue. Custom React and Vue buttons provide a baseline. The [method and raw data](bench/) cover both ordinary static hosting and cross-origin isolation on localhost. The test uses shared CSS and excludes library stylesheets.
 
 ## Set up
 

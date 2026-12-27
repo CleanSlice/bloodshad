@@ -1,0 +1,27 @@
+{
+  "shadcn": {
+    "repository": "https://github.com/shadcn-ui/ui",
+    "revision": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+    "directory": "apps/v4/registry/new-york-v4/ui",
+    "license": "MIT",
+    "licenseFile": "LICENSE.md",
+    "localLicense": "licenses/shadcn-ui.txt",
+    "licenseSha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+    "filesSha256": {
+      "toggle.tsx": "28ae7d72730890a3ba6c668fd511c63a358ad26534c2c25d5922748d47e1fa99"
+    }
+  },
+  "shadcn-vue": {
+    "repository": "https://github.com/unovue/shadcn-vue",
+    "revision": "834601f3d2dc8ac892d6a6966e00f1711051c706",
+    "directory": "apps/v4/registry/new-york-v4/ui/toggle",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "localLicense": "licenses/shadcn-vue.txt",
+    "licenseSha256": "69f84f4ad77be299dbf42d03d7fd862ab3ab05546c6e573c6c7c875b0168a94d",
+    "filesSha256": {
+      "Toggle.vue": "106828e908a97c4824b06215b78f12883e5b71b0a52fe45bc4edaa152d0d5906",
+      "index.ts": "690920e8bbafb2606c83f79b8b378df389d8bc9ff2bbba0a0633a4e2fc3e507a"
+    }
+  }
+}
