@@ -124,6 +124,7 @@ function send(action, el, ev = {}, value = el.value ?? "", arg = el.dataset.arg 
         case "select": node.select(); break
         case "blur": node.blur(); break
         case "reveal": node.scrollIntoView({block: "nearest"}); break
+        case "scroll-end": node.scrollTop = node.scrollHeight; break
         case "scroll": window.scrollTo(0, 0); break
         case "title": document.title = v; break
         case "hash": location.hash = v; break
@@ -154,6 +155,7 @@ function receive(ev) {
   const type = ev.type === "bloodshad:change" ? "emit" : ev.type
   const attr = "data-" + type
   const target = ev.target
+  if (type === "scroll" && !target.hasAttribute("data-scroll")) return
   if (type === "toggle" && target.matches('[popover]:not([popover=manual])')) {
     if (ev.newState === "open") {
       const anchor = ev.source || target.previousElementSibling
@@ -165,6 +167,7 @@ function receive(ev) {
     if (type === "pointerout" && ev.relatedTarget instanceof Node && el.contains(ev.relatedTarget)) return
     const invoke = el.getAttribute(attr) || (el.hasAttribute("data-bs-open") ? "open" : el.hasAttribute("data-bs-close") ? "close" : "toast")
     let value = type === "emit" ? ev.detail.value : el.value
+    if (type === "scroll") value = target.scrollTop
     if (type === "change" && el.files) value = Array.from(el.files, file => file.name).join(", ")
     if (type === "pointermove") {
       if (!el.hasPointerCapture(ev.pointerId)) return
@@ -175,8 +178,8 @@ function receive(ev) {
   }
   if (type === "keydown" && !ev.defaultPrevented) send("key", target, ev)
 }
-for (const type of ["click","keydown","input","change","submit","focusin","focusout","pointerover","pointerout","pointerdown","pointermove","mousedown","contextmenu","dragover","drop","toggle","bloodshad:change"]) {
-  document.addEventListener(type, receive, type === "toggle")
+for (const type of ["click","keydown","input","change","submit","focusin","focusout","pointerover","pointerout","pointerdown","pointermove","mousedown","contextmenu","dragover","drop","scroll","toggle","bloodshad:change"]) {
+  document.addEventListener(type, receive, type === "toggle" || type === "scroll")
 }
 export function mount(container = document) {
   for (const el of container.querySelectorAll("[data-mount]")) send(el.dataset.mount, el)

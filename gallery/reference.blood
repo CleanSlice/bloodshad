@@ -13,8 +13,8 @@ pub fn signature(source: str, slug: str) -> str {
     let result = "pub fn $name("
     result.push(parts[1].split(" -> html.Html {")[0])
     result.push(" -> html.Html")
-    for t in ["Button","Input","Choice","Modal","Tab","Picker","Link","Item","Chart","DataTable","Variant","Size","Tone","InputKind","ChartKind"] {
-        if result.contains(": $t") || result.contains("[$t]") {
+    for t in ["Button","Input","Choice","Modal","Tab","Picker","Link","Item","Chart","DataTable","Variant","Size","Tone","InputKind","ChartKind","VirtualList","Branch","Question","Notification"] {
+        if result.contains(": $t") || result.contains("[$t]") || result.contains("<$t>") {
             for kind in ["struct","enum"] {
                 let def = source.split("pub $kind $t {")
                 if def.len() == 2 {
@@ -29,6 +29,66 @@ pub fn signature(source: str, slug: str) -> str {
 
 pub fn notes(slug: str) -> Reference {
     match slug {
+        "tree-view" | "nested-navigation" => Reference {
+            options: "Pass a preorder list of Branch rows. Depth starts at zero and may increase one level at a time. Mark parents expanded."
+            events: "Tree View emits the selected leaf value. Navigation leaves use their href."
+            keys: "Up and Down move across visible nodes. Left and Right collapse or enter a branch. Home and End move to the edges."
+        },
+        "breadcrumb-collapsing" => Reference {
+            options: "Supply an id, accessible name, parent links and a current label."
+            events: "The overflow control opens a native popover. Links navigate normally."
+            keys: "Tab to the overflow control, press Enter and use the keyboard to choose a link. Escape closes the popover."
+        },
+        "tags-input" => Reference {
+            options: "Set the initial tags and limit. Each selected value is a separate form field with the same name."
+            events: "bloodshad:change carries an array of tags."
+            keys: "Press Enter or comma to add a tag. Backspace removes the last tag from an empty editor. Each remove button has a label."
+        },
+        "stepper" => Reference {
+            options: "Supply Tab entries with a label and panel. Choose the initial zero-based step. Hidden panels retain their form values."
+            events: "bloodshad:change carries the step index."
+            keys: "Use arrow keys or Home and End on the step buttons. Back and Next stop at the ends."
+        },
+        "range-calendar" => Reference {
+            options: "Use inclusive ISO dates. The first click starts a range and the second completes it. Reverse selections are ordered automatically."
+            events: "The start and end fields update on selection. bloodshad:change contains start and end."
+            keys: "Tab to the month arrows or day buttons. Enter selects a day and focus returns to the same date."
+        },
+        "virtual-scroll" | "message-scroller" => Reference {
+            options: "Supply single-line rows and a fixed row height. Set the visible count and overscan. Message Scroller adds local history controls."
+            events: "Scroll moves the rendered window. Add appends a local message and emits its text through bloodshad:change."
+            keys: "Focus the labeled region. Home and End scroll to the edges. Latest jumps to the end of the thread."
+        },
+        "sonner" | "rich-notifications" => Reference {
+            options: "Compose notify_button triggers inside sonner. Pass zero milliseconds for manual dismissal. Up to three notifications remain visible."
+            events: "An action emits the Notification value through bloodshad:change. The oldest notification expires first."
+            keys: "Messages use status or alert. Tab to a named action or dismiss button. Keep interactive notices persistent."
+        },
+        "questionnaire" => Reference {
+            options: "Use Question entries with radio choices or an empty list for free text. Mark optional prompts to allow skipping."
+            events: "Review emits the answers as an array. Start over clears the local state."
+            keys: "Radio groups use arrow keys. Required prompts use native form validation. Focus advances to the next field."
+        },
+        "code-block" => Reference {
+            options: "Provide a unique code id, a language label and the plain source string."
+            events: "Copy requests the Clipboard API over HTTPS or localhost. If blocked, select and copy the highlighted text manually."
+            keys: "Use Tab and Enter to copy. The code area is focusable for scrolling."
+        },
+        "trace" => Reference {
+            options: "Pass a summary, a block of details and the initial expanded state."
+            events: "Native toggle on the details element."
+            keys: "Press Space or Enter on the summary to expose the steps."
+        },
+        "attachment" => Reference {
+            options: "Use pending while uploading. Supply your own download link or remove button as actions."
+            events: "Nested actions keep their own events. The renderer performs no network operation."
+            keys: "Include the filename and a textual status. Use keyboard-accessible controls for actions."
+        },
+        "message" | "bubble" | "marker" => Reference {
+            options: "Use outgoing for messages from the current speaker. Pass a name and optional avatar to Message. Marker separates groups."
+            events: "Read-only content. Interactive children keep their own events."
+            keys: "Keep chronological reading order and expose names as text. Direction and color alone cannot identify a speaker."
+        },
         "button" | "button-group" => Reference {
             options: "Use Button.variant and Button.size. Set disabled or loading to prevent submission while busy."
             events: "Native click. A submit button dispatches submit on its form."
@@ -104,20 +164,20 @@ pub fn notes(slug: str) -> Reference {
             events: "Use the previous and next actions to move between slides."
             keys: "Tab to either control and press Enter. There is no automatic rotation."
         },
-        "toast" | "sonner" => Reference {
+        "toast" => Reference {
             options: "Supply the notification id and content. A manual popover allows non-blocking updates."
             events: "Use data-bs-toast or showToast. Listen to native toggle."
             keys: "Status is announced without stealing focus. The dismiss button accepts Enter and Space."
         },
-        "scroll-area" | "message-scroller" => Reference {
+        "scroll-area" => Reference {
             options: "Size the region in CSS. Content stays in document order."
             events: "Native scroll events on the region."
             keys: "Tab to the named region and use arrows or Page Down."
         },
-        "chart" | "area-chart" | "bar-chart" | "line-chart" | "pie-chart" | "radar-chart" | "radial-chart" => Reference {
+        "chart" | "area-chart" | "bar-chart" | "line-chart" | "pie-chart" | "radar-chart" | "radial-chart" | "chart-legend" | "chart-tooltip" => Reference {
             options: "Use a labeled series and chart color tokens. Size follows the container."
-            events: "Read-only visualization with native hover titles."
-            keys: "The labeled graphic includes a text equivalent with the values. No keyboard action is required."
+            events: "Point values appear on focus or hover."
+            keys: "Tab through the plotted values and press Escape to dismiss the tooltip. Each point exposes its label and value. The legend is read in document order."
         },
         "alert" | "badge" => Reference {
             options: "Choose a Tone. Pair color with text."

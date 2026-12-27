@@ -1,0 +1,82 @@
+namespace bloodshad
+
+@derive(std.Json)
+pub struct Notification {
+    pub title: str
+    pub description: str = ""
+    pub action: str = ""
+    pub value: str = ""
+    pub urgent: bool = false
+}
+
+/// Place triggers beside the notification area to scope each queue to its owner.
+pub fn notify_button(label: str, note: Notification) -> html.Html {
+    button(html"$label", Button { variant: .Outline, attrs: html.Attrs.new().set("data-click", "notify").set("data-arg", std.json.encode(note)) })
+}
+
+pub fn sonner(triggers: html.Html, timeout_ms: u32 = 6000) -> html.Html {
+    let s = Queue { timeout: timeout_ms }
+    html"""
+        <div data-bs-root data-slot="sonner" data-state="${std.json.encode(s)}">
+          $triggers<div class="bs-notices" popover="manual" aria-label="Notifications" role="region"></div>
+        </div>
+        """
+}
+
+pub fn rich_notifications(trigger: str, note: Notification) -> html.Html {
+    sonner(notify_button(trigger,note),0)
+}
+
+@derive(std.Json)
+priv struct Queue {
+    entries: Vec<Notification> = []
+    timeout: u32 = 6000
+}
+
+priv fn cards(s: Queue) -> html.Html {
+    let nodes: Vec<html.Html> = []
+    for i in 0..s.entries.len() {
+        let note = s.entries[i].clone()
+        let role = if note.urgent { "alert" } else { "status" }
+        let action = if note.action.is_empty() { html.Html.empty() } else {
+            button(html"${note.action}",Button { size: .Sm, attrs: html.Attrs.new().set("data-click","notify-action").set("data-arg","$i") })
+        }
+        nodes.push(html"""
+            <section data-slot="notification">
+              <div role="$role"><strong>${note.title}</strong><small>${note.description}</small></div>
+              $action<button type="button" data-click="notify-dismiss" data-arg="$i" aria-label="Dismiss notification">${icon("x")}</button>
+            </section>
+            """)
+    }
+    html.Html.concat(nodes)
+}
+
+pub fn notification_event(e: Event, mut out: Effects) {
+    if e.slot != "sonner" || !e.action.starts_with("notify") { return }
+    let .Ok(s) = try std.json.decode<Queue>(e.state) else { return }
+    let target = ">.bs-notices"
+    if e.action == "notify" {
+        let .Ok(note) = try std.json.decode<Notification>(e.arg) else { return }
+        if s.entries.len() == 3 { let .Ok(_) = try s.entries.remove(0) else { return } }
+        s.entries.push(note)
+        if s.entries.len() == 1 { out.send("show",target) }
+    } else {
+        let i = std.num.parse_u64(e.arg) ?? 0
+        if i >= s.entries.len() { return }
+        if e.action == "notify-action" { out.send("emit","@root",s.entries[i].value) }
+        let .Ok(_) = try s.entries.remove(i) else { return }
+    }
+    out.attr("@root", "data-state", std.json.encode(s))
+    out.render(target,cards(s))
+    if s.entries.is_empty() { out.send("dismiss",target) }
+    else if s.timeout > 0 { out.send("delay",target,"${s.timeout}","notify-expire") }
+    if e.action == "notify-action" || e.action == "notify-dismiss" { out.send("focus",">[data-click=notify]") }
+}
+
+test "actions remain scoped to the notification queue" {
+    let out = Effects {}
+    let q = Queue { entries: [Notification { title: "Draft", action: "Open", value: "draft" }] }
+    notification_event(Event { slot: "sonner", action: "notify-action", state: std.json.encode(q), arg: "0" },mut out)
+    assert out.list[0].value == "draft"
+    assert out.list[3].op == "dismiss"
+}

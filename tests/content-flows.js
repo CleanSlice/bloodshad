@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+
+export async function contentFlows(page) {
+  async function visit(slug) {
+    await page.goto(new URL("#component/" + slug, page.url()).href)
+    const preview = page.locator("#tile-" + slug + " .preview")
+    await preview.waitFor()
+    return preview
+  }
+  const steps = await visit("questionnaire")
+  await steps.getByLabel("Dark").check()
+  await steps.getByRole("button", {name:"Next"}).click()
+  const comment = steps.getByRole("textbox")
+  await comment.fill("<b>OK</b>")
+  await steps.getByRole("button", {name:"Review"}).click()
+  assert.deepEqual(await steps.locator("dd").allTextContents(),["Dark","<b>OK</b>"])
+  await steps.getByText("Start over").click()
+  assert.ok(await steps.getByLabel("Light").isVisible())
+  const queue = await visit("sonner")
+  for (let i=0; i<4; i++) await queue.getByText(i % 2 ? "Status" : "Warning", {exact:true}).click()
+  assert.equal(await queue.locator('[data-slot="notification"]').count(),3)
+  for (let i=0; i<3; i++) await queue.getByLabel("Dismiss notification").first().click()
+  assert.equal(await queue.locator(":popover-open").count(),0)
+  const notice = await visit("rich-notifications")
+  await notice.getByText("Invite preview").click()
+  await notice.getByRole("button",{name:"View",exact:true}).click()
+  await page.locator('#notice:text("Design review")').waitFor()
+  const code = await visit("code-block")
+  await code.getByText("Copy code").click()
+  await page.locator('#notice:text("Copied to clipboard")').waitFor()
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),"blood new demo")
+  const trace = await visit("trace")
+  await trace.locator("summary").press("Enter")
+  await trace.getByText("Compile Wasm").waitFor()
+  const cal = await visit("calendar")
+  await cal.getByLabel('Next month').click()
+  await cal.getByLabel('2027-01-10').click()
+  assert.equal(await cal.locator("input").inputValue(),"2027-01-10")
+  const forms = await visit("form")
+  await forms.getByRole("textbox").fill("test@example.com")
+  await forms.getByRole("button").click()
+  await forms.getByText("Valid input.", {exact:false}).waitFor()
+  const file = {name:"report.txt",mimeType:"text/plain",buffer:Buffer.from("Local test")}
+  const upload = await visit("file-upload")
+  await upload.locator("input").setInputFiles(file)
+  await upload.getByText(file.name).waitFor()
+  const drop = await visit("file-drop")
+  const dataTransfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File(["draft"],"notes.txt",{type:"text/plain"}))
+    return data
+  })
+  await drop.locator("[data-slot=file-drop]").dispatchEvent("drop",{dataTransfer})
+  await drop.getByText("notes.txt").waitFor()
+  await dataTransfer.dispose()
+}

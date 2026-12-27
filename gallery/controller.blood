@@ -24,6 +24,23 @@ priv fn mark(mut out: bloodshad.Effects, group: str, choice: str) {
     out.attr("[data-$group='$choice']", "aria-pressed", "true")
 }
 
+priv fn channel(color: str, i: u64) -> f64 {
+    let v = (std.num.parse_u64_radix(color[i..i+2],16) ?? 0).to_f64() / 255.0
+    if v <= 0.04045 { v / 12.92 } else { std.f64.pow((v + 0.055) / 1.055,2.4) }
+}
+
+priv fn ink(color: str) -> str {
+    if color.len() != 7 || !color.starts_with("#") { return "#ffffff" }
+    for i in 1..7u64 { if color.byte(i) > 127 { return "#ffffff" } }
+    let light = 0.2126 * channel(color,1) + 0.7152 * channel(color,3) + 0.0722 * channel(color,5)
+    if light > 0.179 { "#000000" } else { "#ffffff" }
+}
+
+test "choose a legible button foreground from relative luminance" {
+    assert ink("#ce1834") == "#ffffff"
+    assert ink("#ffff22") == "#000000"
+}
+
 priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
     out.send("class", "html", "${p.dark}", "dark")
     out.attr("#theme", "aria-pressed", "${p.dark}")
@@ -31,10 +48,11 @@ priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
     out.send("class", "#gallery", "${p.layout == "list"}", "list")
     out.send("style", "html", "${p.radius}px", "--radius")
     out.send("style", "html", p.accent, "--primary")
+    out.send("style", "html", ink(p.accent), "--primary-foreground")
     out.send("value", "#accent", p.accent)
     out.send("value", "#scheme", p.scheme)
     out.send("value", "#radius", p.radius)
-    out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${p.accent};\n  --radius: ${p.radius}px;\n}")
+    out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${p.accent};\n  --primary-foreground: ${ink(p.accent)};\n  --radius: ${p.radius}px;\n}")
     mark(mut out, "layout", p.layout)
 }
 
@@ -192,7 +210,8 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
             filter(s, mut out)
         },
         "code" | "preview" => show_code(mut out, action == "code"),
-        "copy" => out.send("copy", "id:${e.arg}"),
+        "example" => { if !e.value.is_empty() { notice(mut out,e.value) } },
+        "permalink" => out.send("copy", "@self", "https://cleanslice.github.io/bloodshad/#component/${e.arg}"),
         "copied" => notice(mut out, "Copied to clipboard"),
         "denied" => notice(mut out, "Clipboard unavailable. Copy the selected text."),
         "storage-error" => notice(mut out, "Browser storage unavailable"),

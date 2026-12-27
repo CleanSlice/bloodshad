@@ -4,6 +4,9 @@ namespace installer
 /// The application can use the packaged runtime even with a subset of sources.
 priv fn modules(family: str) -> Vec<str> {
     match family {
+        "fields" => ["fields", "controls", "calendar", "form", "actions", "display", "navigation", "protocol", "state", "icons"],
+        "conversation" | "notifications" | "virtual" => [family.clone(), "protocol", "actions", "display", "form", "icons"],
+        "tree" => ["tree", "protocol", "state", "actions", "display", "navigation", "icons", "form"],
         "actions" => ["actions", "display"],
         "picker" => ["picker", "form", "icons"],
         "controls" => ["controls", "form", "actions", "display", "protocol"],

@@ -1,0 +1,48 @@
+// Run against the published one-page host after a Pages deployment.
+import { chromium } from "playwright"
+import { mkdir } from "node:fs/promises"
+import assert from "node:assert/strict"
+const browser = await chromium.launch()
+const errors = []
+try {
+  await mkdir(".build", {recursive:true})
+  const page = await browser.newPage()
+  page.on('pageerror', error => errors.push(error.message))
+  const wasm = page.waitForResponse(res => res.url().endsWith("/site.wasm") && res.ok())
+  await page.goto("https://bloodshad.org/", { waitUntil:"domcontentloaded" })
+  const icon = await page.locator('head link[rel="icon"]').first().getAttribute("href")
+  assert.equal(icon,await page.locator('head link[rel="apple-touch-icon"]').first().getAttribute("href"))
+  const png = await page.request.get(icon)
+  assert.ok(png.ok())
+  assert.equal(png.headers()["content-type"].split(";")[0], "image/png")
+  assert.equal((await png.body()).readUInt32BE(16),64)
+  const root = page.frameLocator("iframe[title^=Bloodshad]").frameLocator("iframe[title=Bloodshad]")
+  await Promise.all([wasm,root.locator('html[data-bloodshad=ready]').waitFor()])
+  for (const width of [1280,390,320,768,1024,1440,1920]) {
+    const height = width < 500 ? 844 : 900
+    await page.setViewportSize({width,height})
+    await root.locator(".brand").click()
+    await root.locator("#view-home").waitFor()
+    const inner = await root.locator("body").evaluate(() => [innerWidth, innerHeight,document.documentElement.scrollWidth])
+    assert.deepEqual(inner, [width,height,width])
+    assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
+    if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
+    await root.locator("#theme").click()
+    await root.locator("#search").fill("calendar")
+    await root.locator("#tile-calendar").waitFor()
+    await root.locator("#search").press("Escape")
+    await root.locator("#tile-chart-tooltip").waitFor()
+    const footer = root.locator("footer.bottom")
+    await footer.scrollIntoViewIfNeeded()
+    const bounds = await footer.boundingBox()
+    assert.ok(bounds.y >= 0 && bounds.y+ bounds.height <= height + 1)
+    await root.locator('[data-nav=examples]').click()
+    await root.locator('#demo-dashboard').waitFor()
+    await root.locator('#demo-dashboard').getByLabel("Chart type").selectOption("bars")
+    assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
+  }
+  assert.deepEqual(errors, [])
+  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, scrolling, search and chart interaction at seven widths")
+} finally {
+  await browser.close()
+}

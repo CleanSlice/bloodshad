@@ -261,9 +261,15 @@ pub fn update(e: Event, mut out: Effects) {
             out.send("style", "@self", "${value * 100 / end}%", "--bs-percent")
             out.send("output", "@self", e.value)
         },
+        "tip-key" => { if e.key == "Escape" { out.send("prevent") } },
         "tip" => out.send("remove", "@self", "", "data-dismissed"),
         _ => (),
     }
+    conversation_event(e, mut out)
+    tree_event(e, mut out)
+    notification_event(e, mut out)
+    virtual_event(e, mut out)
+    fields_event(e, mut out)
     if e.key == "Escape" { out.attr("[data-slot=tooltip]:is(:hover,:focus-within)", "data-dismissed", "") }
 }
 

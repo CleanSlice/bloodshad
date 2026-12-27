@@ -375,6 +375,173 @@ priv fn example_chart() -> html.Html {
     })
 }
 
+priv fn example_attachment() -> html.Html {
+    let link = html"<a href=\"assets/favicon.svg\" download>Download</a>"
+    bloodshad.attachment("favicon.svg", "Vector image", link)
+}
+
+priv fn example_bubble() -> html.Html {
+    bloodshad.bubble(html"Ready to review?", true)
+}
+
+priv fn example_message() -> html.Html {
+    let avatar = bloodshad.avatar("Kai","KJ")
+    bloodshad.message("Kai", html"I added a new icon.", avatar)
+}
+
+priv fn example_marker() -> html.Html {
+    bloodshad.marker("New messages")
+}
+
+priv fn example_code_block() -> html.Html {
+    bloodshad.code_block("shell-command", "Terminal", "blood new demo")
+}
+
+priv fn example_trace() -> html.Html {
+    bloodshad.trace("View build steps", html"<ol><li>Check types</li><li>Run tests</li><li>Compile Wasm</li></ol>")
+}
+
+priv fn example_questionnaire() -> html.Html {
+    bloodshad.questionnaire("survey", [
+        bloodshad.Question { title: "Preferred theme", options: ["Light", "Dark"] },
+        bloodshad.Question { title: "Comments", optional: true },
+    ])
+}
+
+priv fn example_tree_view() -> html.Html {
+    bloodshad.tree_view("Project files", [
+        bloodshad.Branch { text: "src", expanded: true },
+        bloodshad.Branch { text: "ui", depth: 1 },
+        bloodshad.Branch { text: "button.blood", value: "src/ui/button.blood", depth: 2 },
+        bloodshad.Branch { text: "main.blood", value: "src/main.blood", depth: 1 },
+        bloodshad.Branch { text: "README.md", value: "README.md" },
+    ])
+}
+
+priv fn example_nested_navigation() -> html.Html {
+    bloodshad.nested_navigation("Library", [
+        bloodshad.Branch { text: "Getting started", expanded: true },
+        bloodshad.Branch { text: "Introduction", depth: 1, value: "#docs" },
+        bloodshad.Branch { text: "Installation", depth: 1, value: "#installation" },
+        bloodshad.Branch { text: "Components", value: "#components" },
+    ])
+}
+
+priv fn example_nested_dropdown_menu() -> html.Html {
+    bloodshad.nested_dropdown_menu("export-menu", "Export", [
+        bloodshad.Branch { text: "Image" },
+        bloodshad.Branch { text: "PNG", depth: 1, value: "png" },
+        bloodshad.Branch { text: "SVG", depth: 1, value: "svg" },
+        bloodshad.Branch { text: "Document", value: "pdf" },
+    ])
+}
+
+priv fn example_breadcrumb_collapsing() -> html.Html {
+    bloodshad.breadcrumb_collapsing("doc-path", "Documentation path", [
+        bloodshad.Link { title: "Home", href: "#home" },
+        bloodshad.Link { title: "Documentation", href: "#docs" },
+        bloodshad.Link { title: "Components", href: "#components" },
+    ], "Breadcrumb")
+}
+
+priv fn example_sonner() -> html.Html {
+    let a = bloodshad.notify_button("Status", bloodshad.Notification { title: "All checks passed", description: "Your build is ready." })
+    let b = bloodshad.notify_button("Warning", bloodshad.Notification { title: "Storage nearly full", urgent: true })
+    bloodshad.sonner(html"<div class=\"bs-row\">$a$b</div>")
+}
+
+priv fn example_rich_notifications() -> html.Html {
+    bloodshad.rich_notifications("Invite preview", bloodshad.Notification {
+        title: "Design review", description: "Friday, 10 AM", action: "View", value: "Design review · Friday at 10 AM",
+    })
+}
+
+priv fn example_virtual_scroll() -> html.Html {
+    let items: Vec<str> = []
+    for i in 1..=500u64 { items.push("Record $i") }
+    bloodshad.virtual_scroll("records","Records",bloodshad.VirtualList { rows: items })
+}
+
+priv fn example_message_scroller() -> html.Html {
+    bloodshad.message_scroller("transcript","Project discussion",bloodshad.VirtualList {
+        visible: 3,
+        rows: ["Mira · Is the update ready?", "Alex · The build passed.", "Mira · Any issues on mobile?", "Alex · All screens look good.", "Mira · Thanks for checking!"],
+    })
+}
+
+priv fn example_pin_input() -> html.Html {
+    bloodshad.pin_input("sample-pin", "Four-digit PIN")
+}
+
+priv fn example_tags_input() -> html.Html {
+    bloodshad.tags_input("sample-tags", "Project tags", ["Blood", "Web"])
+}
+
+priv fn example_stepper() -> html.Html {
+    bloodshad.stepper("sample-flow", "Setup steps", [
+        bloodshad.Tab { label: "Name", panel: bloodshad.input("flow-project", bloodshad.Input { placeholder: "Project name", attrs: html.Attrs.new().set("aria-label","Project name") }) },
+        bloodshad.Tab { label: "Access", panel: bloodshad.switch("flow-public","Public project") },
+        bloodshad.Tab { label: "Review", panel: html"Go back to review the draft." },
+    ])
+}
+
+priv fn example_range_calendar() -> html.Html {
+    bloodshad.range_calendar("sample-period", "Travel dates", "2026-05-10", "2026-05-13")
+}
+
+priv fn example_area_chart() -> html.Html {
+    bloodshad.area_chart(bloodshad.Chart {
+        title: "Page views", labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+        values: [33,42,29,58,45,64,60]
+    })
+}
+
+priv fn example_bar_chart() -> html.Html {
+    bloodshad.bar_chart(bloodshad.Chart {
+        title: "Orders", labels: ["Jan","Feb","Mar","Apr","May"]
+        values: [38,54,44,60,51]
+    })
+}
+
+priv fn example_line_chart() -> html.Html {
+    bloodshad.line_chart(bloodshad.Chart {
+        title: "Monthly users", labels: ["Apr","May","Jun","Jul","Aug"]
+        values: [12,23,21,34,46]
+    })
+}
+
+priv fn example_pie_chart() -> html.Html {
+    bloodshad.pie_chart(bloodshad.Chart {
+        title: "Traffic", labels: ["Direct","Social","Search"]
+        values: [40,25,35]
+    })
+}
+
+priv fn example_radar_chart() -> html.Html {
+    bloodshad.radar_chart(bloodshad.Chart {
+        title: "Quality scores", labels: ["Speed","Reach","Design","Content","Access"]
+        values: [91,63,74,83,54]
+    })
+}
+
+priv fn example_radial_chart() -> html.Html {
+    bloodshad.radial_chart(bloodshad.Chart {
+        title: "Devices", labels: ["Phone","Tablet","Desktop"]
+        values: [54,10,36]
+    })
+}
+
+priv fn example_chart_legend() -> html.Html {
+    bloodshad.chart_legend(bloodshad.Chart {
+        title: "Revenue by region", labels: ["Americas","Europe","Asia"]
+        values: [61,27,12], kind: .Pie
+    })
+}
+
+priv fn example_chart_tooltip() -> html.Html {
+    bloodshad.chart_tooltip("April sales", 1240)
+}
+
 pub fn catalogue(live: bool = true) -> Vec<Example> {
     [
         Example {
@@ -721,6 +888,141 @@ pub fn catalogue(live: bool = true) -> Vec<Example> {
             slug: "chart", name: "Chart", category: "Data", source: "charts"
             description: "Draw a labeled SVG series as area, bar, line, pie, radar or radial geometry."
             preview: if live { example_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "attachment", name: "Attachment", category: "Display", source: "conversation"
+            description: "Show file metadata, progress or an action beside the file."
+            preview: if live { example_attachment() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "bubble", name: "Bubble", category: "Display", source: "conversation"
+            description: "Group conversation content in an incoming or outgoing bubble."
+            preview: if live { example_bubble() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "message", name: "Message", category: "Display", source: "conversation"
+            description: "Combine an author, an optional avatar and a message bubble."
+            preview: if live { example_message() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "marker", name: "Marker", category: "Display", source: "conversation"
+            description: "Label a transition in a conversation."
+            preview: if live { example_marker() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "code-block", name: "Code Block", category: "Display", source: "conversation"
+            description: "Display escaped source with an accessible copy action."
+            preview: if live { example_code_block() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "trace", name: "Trace", category: "Display", source: "conversation"
+            description: "Reveal a list of steps on demand."
+            preview: if live { example_trace() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "questionnaire", name: "Questionnaire", category: "Forms", source: "conversation"
+            description: "Collect answers locally and review them before starting over."
+            preview: if live { example_questionnaire() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "tree-view", name: "Tree View", category: "Navigation", source: "tree"
+            description: "Navigate a hierarchy and select a file using the keyboard."
+            preview: if live { example_tree_view() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "nested-navigation", name: "Nested Navigation", category: "Navigation", source: "tree"
+            description: "Organize related links into expandable branches."
+            preview: if live { example_nested_navigation() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "nested-dropdown-menu", name: "Nested Dropdown Menu", category: "Navigation", source: "tree"
+            description: "Open a submenu to choose a more specific action."
+            preview: if live { example_nested_dropdown_menu() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "breadcrumb-collapsing", name: "Breadcrumb Collapsing", category: "Navigation", source: "tree"
+            description: "Keep the first and current locations visible and collect intermediate links."
+            preview: if live { example_breadcrumb_collapsing() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "sonner", name: "Sonner", category: "Feedback", source: "notifications"
+            description: "Stack up to three transient notifications with independent dismiss buttons."
+            preview: if live { example_sonner() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "rich-notifications", name: "Rich Notifications", category: "Feedback", source: "notifications"
+            description: "Show a persistent notification with a custom action and description."
+            preview: if live { example_rich_notifications() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "virtual-scroll", name: "Virtual Scroll", category: "Display", source: "virtual"
+            description: "Render a moving window of fixed-height rows in a scrollable region."
+            preview: if live { example_virtual_scroll() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "message-scroller", name: "Message Scroller", category: "Display", source: "virtual"
+            description: "Browse a thread and append local messages without rendering the entire history."
+            preview: if live { example_message_scroller() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "pin-input", name: "PIN Input", category: "Forms", source: "fields"
+            description: "Enter a short numeric PIN in a masked field."
+            preview: if live { example_pin_input() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "tags-input", name: "Tags Input", category: "Forms", source: "fields"
+            description: "Add, remove and submit a collection of tags."
+            preview: if live { example_tags_input() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "stepper", name: "Stepper", category: "Forms", source: "fields"
+            description: "Guide a user through a sequence of panels."
+            preview: if live { example_stepper() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "range-calendar", name: "Range Calendar", category: "Forms", source: "fields"
+            description: "Select the first and last dates of a period in a calendar."
+            preview: if live { example_range_calendar() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "area-chart", name: "Area Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a area chart."
+            preview: if live { example_area_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "bar-chart", name: "Bar Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a bar chart."
+            preview: if live { example_bar_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "line-chart", name: "Line Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a line chart."
+            preview: if live { example_line_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "pie-chart", name: "Pie Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a pie chart."
+            preview: if live { example_pie_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "radar-chart", name: "Radar Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a radar chart."
+            preview: if live { example_radar_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "radial-chart", name: "Radial Chart", category: "Data", source: "charts"
+            description: "Plot a labeled series as a radial chart."
+            preview: if live { example_radial_chart() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "chart-legend", name: "Chart Legend", category: "Data", source: "charts"
+            description: "List the labels and values in a chart series."
+            preview: if live { example_chart_legend() } else { html.Html.empty() }
+        },
+        Example {
+            slug: "chart-tooltip", name: "Chart Tooltip", category: "Data", source: "charts"
+            description: "Reveal a point value on hover or keyboard focus."
+            preview: if live { example_chart_tooltip() } else { html.Html.empty() }
         },
     ]
 }

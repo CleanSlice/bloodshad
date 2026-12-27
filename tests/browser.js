@@ -1,5 +1,7 @@
+import { chartFlows } from "./chart-flows.js"
+import { contentFlows } from "./content-flows.js"
 import { dataFlows } from "./data-flows.js"
-import { formFlows } from "./form-flows.js"
+import { formFlows, fieldFlows } from "./form-flows.js"
 import { navigationFlows } from "./navigation-flows.js"
 import { chromium } from "playwright"
 import { AxeBuilder } from "@axe-core/playwright"
@@ -26,7 +28,7 @@ try {
   await page.goto(url + "#components")
   await ready()
   const count = await get(".tile").count()
-  assert.ok(count >= 69)
+  assert.ok(count >= 96)
   assert.deepEqual(await page.evaluate(() => [...document.images].filter(im => !im.naturalWidth).map(im => im.src)), [])
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[id]')].map(el => el.id).filter((id,i,ids) => ids.indexOf(id) !== i)), [])
   for (const dark of [false, true]) {
@@ -141,6 +143,8 @@ try {
   await click('[data-nav="themes"]')
   await get('#scheme').selectOption("slate")
   await get('#radius').selectOption("12")
+  await get('#accent').fill("#ffff22")
+  assert.match(await get("#theme-code").textContent(), /--primary-foreground: #000000/)
   await get('#accent').fill("#312689")
   await page.reload()
   await ready()
@@ -150,7 +154,8 @@ try {
   await key("Control+k")
   await page.keyboard.type("calendar", {delay:20})
   await wait("#tile-calendar")
-  assert.equal(await get(".tile:visible").count(), 1)
+  assert.equal(await get(".tile:visible").count(), 2)
+  await wait("#tile-range-calendar")
   await key("Escape")
   for (const section of ["home","docs/quick-start","themes","blocks","examples/dashboard","examples/tasks","examples/settings","examples/authentication","examples/data-table"]) {
     await page.goto(url + "#" + section)
@@ -171,6 +176,9 @@ try {
   await navigationFlows(page)
   await dataFlows(page)
   await formFlows(page)
+  await fieldFlows(page)
+  await contentFlows(page)
+  await chartFlows(page)
   assert.deepEqual(errors, [])
   console.log('OK – ' + count + ' previews and code pages, 7 viewport widths, both themes, keyboard, focus, clipboard, WASM, navigation and axe-core checks at ' + url)
 } finally {

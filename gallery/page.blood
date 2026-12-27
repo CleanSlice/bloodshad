@@ -53,11 +53,7 @@ priv fn toolbar() -> html.Html {
 }
 
 pub fn codebox(id: str, label: str, value: str) -> html.Html {
-    let copy = icon("copy")
-    html"""
-        <div class="code-head"><span>$label</span><button type="button" data-copy data-click="copy" data-arg="$id">$copy Copy code</button></div>
-        <pre tabindex="0"><code id="$id">$value</code></pre>
-        """
+    bloodshad.code_block(id, label, value)
 }
 
 pub fn install() -> str {
@@ -80,6 +76,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
             <div class="bs-row modes">
               <button data-mode="preview" data-click="preview">Preview</button>
               <button data-mode="code" data-click="code">Code</button>
+              <button data-click="permalink" data-arg="$slug" title="Copy permanent link" aria-label="Copy permanent link">${icon("copy")}</button>
               <a href="$url" target="_blank" rel="noopener">Source $arrow</a>
             </div>
           </div>

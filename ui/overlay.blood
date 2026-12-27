@@ -53,7 +53,7 @@ pub fn drawer(trigger: html.Html, opts: Modal, children: html.Html) -> html.Html
 
 pub fn tooltip(id: str, trigger: html.Html, text: str) -> html.Html {
     let control = button(trigger, Button { variant: .Outline, attrs: html.Attrs.new().set("aria-describedby", id) })
-    html"<span data-focusin=\"tip\" data-pointerover=\"tip\" data-slot=\"tooltip\">$control<span id=\"$id\" role=\"tooltip\">$text</span></span>"
+    html"<span data-keydown=\"tip-key\" data-focusin=\"tip\" data-pointerover=\"tip\" data-slot=\"tooltip\">$control<span id=\"$id\" role=\"tooltip\">$text</span></span>"
 }
 
 pub fn popover(id: str, trigger: html.Html, content: html.Html, hover: bool = false) -> html.Html {

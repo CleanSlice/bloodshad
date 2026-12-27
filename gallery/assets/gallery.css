@@ -14,7 +14,7 @@ svg { flex:none; vertical-align:middle }
 [hidden] { display:none!important }
 .wrap { width:min(1184px,91%); margin:auto }
 .top { border-bottom:1px solid var(--border) }
-.top-inner,.brand,.tools,.main-nav,.search,.tool,.intro h1,.toolbar,.layout,.categories,.caption,.caption a,.bottom,.code-head,.code-head button { display:flex; align-items:center }
+.top-inner,.brand,.tools,.main-nav,.search,.tool,.intro h1,.toolbar,.layout,.categories,.caption,.caption a,.bottom { display:flex; align-items:center }
 .top-inner { height:72px }
 .brand { font-size:22px; letter-spacing:-1px; font-weight:695; gap:9px }
 .version,#count { font:500 11px/1.5 var(--mono); color:var(--muted-foreground); border:1px solid var(--border); background:var(--panel); border-radius:6px; padding:2px 6px; margin-left:11px }
@@ -80,10 +80,6 @@ svg { flex:none; vertical-align:middle }
 #empty { text-align:center; padding:65px 0 }
 #empty button,.summary a { color:var(--primary) }
 .summary { margin:6px 0 20px; color:var(--muted-foreground); line-height:1.6 }
-.code-head { gap:18px; font-size:13px; font-weight:500; margin:20px 0 8px }
-.code-head span { margin-right:auto; color:var(--muted-foreground); font:13px var(--mono) }
-.code-head button { gap:5px }
-.code-head button { padding:5px 8px; border:1px solid var(--border); border-radius:6px }
 #notice:not(:empty) { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:var(--foreground); color:var(--background); border-radius:10px; padding:12px 20px }
 @media(max-width:1080px) {
   .gallery { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -223,3 +219,5 @@ code{font:13px/1.7 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
   .categories{mask-image:none}
   .manual{min-width:0}
 }
+.preview>[data-slot=code-block]{width:min(275px,100%)}
+@media(max-width:725px){.hero .wave{top:39px;width:43%;opacity:.8}.hero h1{font-size:clamp(40px,12.6vw,56px)}}

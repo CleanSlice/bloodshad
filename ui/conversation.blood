@@ -1,0 +1,109 @@
+namespace bloodshad
+
+pub fn attachment(name: str, description: str, actions: html.Html = html.Html.empty(), pending: bool = false) -> html.Html {
+    let status = if pending { spinner() } else { icon("package") }
+    html"<div data-slot=\"attachment\" aria-busy=\"$pending\">$status<div><b>$name</b><small>$description</small></div>$actions</div>"
+}
+
+pub fn bubble(content: html.Html, outgoing: bool = false) -> html.Html {
+    html"<div data-slot=\"bubble\" data-outgoing=\"$outgoing\">$content</div>"
+}
+
+pub fn marker(text: str) -> html.Html {
+    html"<div data-slot=\"marker\"><span>$text</span></div>"
+}
+
+pub fn message(author: str, content: html.Html, image: html.Html = html.Html.empty(), outgoing: bool = false) -> html.Html {
+    html"<article data-slot=\"message\" data-outgoing=\"$outgoing\" aria-label=\"$author\">$image<div><small>$author</small>${bubble(content, outgoing)}</div></article>"
+}
+
+pub fn trace(title: str, detail: html.Html, expanded: bool = false) -> html.Html {
+    let attr = html.Attrs.new().flag("open",expanded)
+    html"<details data-slot=\"trace\" $attr><summary>$title</summary>$detail</details>"
+}
+
+pub fn code_block(id: str, label: str, code: str) -> html.Html {
+    let copy = icon("copy")
+    html"""
+        <div data-slot="code-block">
+          <div class="bs-code-head"><span>$label</span><button type="button" data-copy data-click="copy-code" data-arg="$id">$copy Copy code</button></div>
+          <pre tabindex="0"><code id="$id">$code</code></pre>
+        </div>
+        """
+}
+
+@derive(std.Json)
+pub struct Question {
+    pub title: str
+    pub options: Vec<str> = []
+    pub optional: bool = false
+}
+
+@derive(std.Json)
+priv struct Answers {
+    questions: Vec<Question>
+    values: Vec<str> = []
+}
+
+priv fn question_panel(s: Answers) -> html.Html {
+    let i = s.values.len()
+    let n = s.questions.len()
+    if i >= n {
+        let lines: Vec<html.Html> = []
+        for j in 0..n {
+            let answer = if s.values[j].is_empty() { "Skipped" } else { s.values[j].clone() }
+            lines.push(html"<dt>${s.questions[j].title}</dt><dd>$answer</dd>")
+        }
+        return html"<dl>${html.Html.concat(lines)}</dl><button type=\"button\" data-click=\"question-reset\">Start over</button>"
+    }
+    let q = s.questions[i].clone()
+    let fields: Vec<html.Html> = []
+    let attrs = html.Attrs.new().flag("required",!q.optional)
+    if q.options.is_empty() {
+        fields.push(html"<input data-slot=\"input\" aria-label=\"${q.title}\" name=\"answer\" $attrs>")
+    } else {
+        for label in q.options {
+            fields.push(html"<label><input type=\"radio\" name=\"answer\" value=\"$label\" $attrs> $label</label>")
+        }
+    }
+    let label = if i+1 == n { "Review" } else { "Next" }
+    let optional = if q.optional { " (optional)" } else { "" }
+    html"""
+        <fieldset class="bs-stack">
+          <legend>${i+1}/$n · ${q.title}$optional</legend>
+          ${html.Html.concat(fields)}
+          ${button(html"$label", Button { submit: true, size: .Sm })}
+        </fieldset>
+        """
+}
+
+pub fn questionnaire(id: str, questions: Vec<Question>) -> html.Html {
+    if questions.is_empty() { return html.Html.empty() }
+    let s = Answers { questions: questions.clone() }
+    html"<form id=\"$id\" data-bs-root data-slot=\"questionnaire\" data-state=\"${std.json.encode(s)}\" data-submit=\"question\" method=\"post\">${question_panel(s)}</form>"
+}
+
+pub fn conversation_event(e: Event, mut out: Effects) {
+    if e.action == "copy-code" { out.send("copy", "id:${e.arg}") }
+    if e.slot != "questionnaire" || (e.action != "question" && e.action != "question-reset") { return }
+    out.send("prevent")
+    let .Ok(s) = try std.json.decode<Answers>(e.state) else { return }
+    if e.action == "question" {
+        if s.values.len() >= s.questions.len() { return }
+        let answer = if e.fields.is_empty() { "" } else { e.fields[0].value.clone() }
+        if !s.questions[s.values.len()].optional && answer.is_empty() { return }
+        s.values.push(answer)
+    } else { s.values = [] }
+    out.attr("@root","data-state",std.json.encode(s))
+    out.render("@root", question_panel(s))
+    if s.values.len() == s.questions.len() {
+        out.send("focus",">button")
+        out.send("emit","@root",std.json.encode(s.values),"json")
+    } else { out.send("focus",">fieldset > input,fieldset > label:first-of-type input") }
+}
+
+test "user content remains plain text in messages and code" {
+    assert code_block("config","Blood","<script>").as_str().contains("&lt;script&gt;")
+    assert !message("<img>", html"Hi").as_str().contains("<img>")
+    assert !questionnaire("start", [Question { title: "Name" }]).is_empty()
+}
