@@ -11,12 +11,36 @@ pub struct Chart {
     pub legend: bool = true
 }
 
+priv fn chart_value(label: str, value: u32) -> html.Html {
+    html"<span role=\"tooltip\" data-slot=\"chart-tooltip\">$label <b>$value</b></span>"
+}
+
+/// Compose a compact keyboard-accessible value preview with an inline label.
+pub fn chart_tooltip(label: str, value: u32) -> html.Html {
+    html"""
+        <span data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key" class="bs-chart-tip">
+          <span role="img" tabindex="0" aria-label="$label $value">$label</span>
+          ${chart_value(label, value)}
+        </span>
+        """
+}
+
+priv fn mark_value(label: str, value: u32, shape: html.Html) -> html.Html {
+    // Keep the value in a dedicated strip outside the plot so later SVG marks cannot obscure it.
+    html.Html.concat([
+        html"<g tabindex=\"0\" role=\"img\" aria-label=\"$label $value\" data-slot=\"tooltip\" data-focusin=\"tip\" data-pointerover=\"tip\" data-keydown=\"tip-key\">",
+        shape.clone(),
+        html"<foreignObject x=\"0\" y=\"-28\" width=\"320\" height=\"28\"><div xmlns=\"http://www.w3.org/1999/xhtml\">${chart_value(label, value)}</div></foreignObject></g>",
+    ])
+}
+
 pub fn chart_legend(d: Chart) -> html.Html {
     let parts: Vec<html.Html> = []
     for i in 0..std.num.min(d.labels.len(),d.values.len()) {
-        parts.push(html"<span>${d.labels[i]} <b>${d.values[i]}</b></span>")
+        let swatch = if d.kind is .Pie || d.kind is .Radial { i % 5 + 1 } else { 1 }
+        parts.push(html"<span data-swatch=\"$swatch\">${d.labels[i]} <b>${d.values[i]}</b></span>")
     }
-    html"<div data-slot=\"chart-legend\">${html.Html.concat(parts)}</div>"
+    html"<div data-slot=\"chart-legend\" role=\"group\" aria-label=\"${d.title}\">${html.Html.concat(parts)}</div>"
 }
 
 pub fn chart(d: Chart) -> html.Html {
@@ -28,7 +52,6 @@ pub fn chart(d: Chart) -> html.Html {
         top = std.num.max(top,value.to_u64())
         total += value.to_u64()
     }
-    let summary = d.title.clone()
     let points = ""
     let marks: Vec<html.Html> = []
     let offset: f64 = 0.0
@@ -36,32 +59,35 @@ pub fn chart(d: Chart) -> html.Html {
     let cartesian = !ring && !(d.kind is .Radar)
     for i in 0..n {
         let v = d.values[i].to_u64()
-        let tip = "${d.labels[i]} $v"
-        summary.push(", $tip")
         let h = v * 120 / top
         let x = if n == 1 { 160 } else { 8 + i * 304 / (n - 1) }
         let y = 136 - h
         let color = "var(--chart-${i % 5 + 1})"
         if d.kind is .Bar {
             let w = 300.0 / n.to_f64()
-            marks.push(html"<rect x=\"${10.0 + i.to_f64()*w}\" y=\"$y\" width=\"${w*0.78}\" height=\"$h\" fill=\"var(--chart-1)\" rx=\"3\"><title>$tip</title></rect>")
+            marks.push(mark_value(d.labels[i], d.values[i], html"<rect x=\"${10.0 + i.to_f64()*w}\" y=\"$y\" width=\"${w*0.78}\" height=\"$h\" fill=\"var(--chart-1)\" rx=\"3\"></rect>"))
         } else if ring {
             let width: u64 = if d.kind is .Pie { 66 } else { 17 }
             let radius: u64 = if d.kind is .Pie { 33 } else { 56 }
             let part = v.to_f64() * 100.0 / std.num.max(1,total).to_f64()
-            marks.push(html"<circle cx=\"160\" cy=\"75\" r=\"$radius\" pathLength=\"100\" stroke=\"$color\" stroke-width=\"$width\" fill=\"none\" stroke-dasharray=\"$part 100\" stroke-dashoffset=\"${-offset}\" transform=\"rotate(-90 160 75)\"><title>$tip</title></circle>")
+            marks.push(mark_value(d.labels[i], d.values[i], html"<circle cx=\"160\" cy=\"75\" r=\"$radius\" pathLength=\"100\" stroke=\"$color\" stroke-width=\"$width\" fill=\"none\" stroke-dasharray=\"$part 100\" stroke-dashoffset=\"${-offset}\" transform=\"rotate(-90 160 75)\"></circle>"))
             offset += part
         } else {
-            let pt = "$x,$y"
+            let px = x.to_f64()
+            let py = y.to_f64()
             if d.kind is .Radar {
                 let theta = i.to_f64() * 6.283185307179586 / n.to_f64()
                 let r = h.to_f64() / 2.0
-                pt = "${160.0 + r*std.f64.sin(theta)},${75.0 - r*std.f64.cos(theta)}"
-                marks.push(html"<line x1=\"160\" y1=\"75\" x2=\"${160.0 + 65.0*std.f64.sin(theta)}\" y2=\"${75.0 - 65.0*std.f64.cos(theta)}\" stroke=\"var(--border)\"><title>$tip</title></line>")
-            } else {
-                marks.push(html"<circle cx=\"$x\" cy=\"$y\" r=\"3\" fill=\"var(--chart-1)\"><title>$tip</title></circle>")
+                px = 160.0 + r*std.f64.sin(theta)
+                py = 75.0 - r*std.f64.cos(theta)
+                marks.push(html"<line x1=\"160\" y1=\"75\" x2=\"${160.0 + 65.0*std.f64.sin(theta)}\" y2=\"${75.0 - 65.0*std.f64.cos(theta)}\" stroke=\"var(--border)\"></line>")
             }
-            points.push(" $pt")
+            let dot = html"""
+                <circle cx="$px" cy="$py" r="3" fill="var(--chart-1)"></circle>
+                <circle cx="$px" cy="$py" r="8" fill="transparent"></circle>
+                """
+            marks.push(mark_value(d.labels[i], d.values[i], dot))
+            points.push(" $px,$py")
         }
     }
     let series = html.Html.empty()
@@ -75,10 +101,41 @@ pub fn chart(d: Chart) -> html.Html {
     // HTML templates reject generic Html interpolation within SVG. Concatenate only
     // locally built shapes. User labels still pass through escaped template slots.
     let graphic = html.Html.concat([
-        html.Html.raw_trusted("<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${html.escape_attr(summary)}\">"),
+        html.Html.raw_trusted("<svg viewBox=\"0 -28 320 178\" role=\"group\" aria-label=\"${html.escape_attr(d.title)}\">"),
         grid, series, html.Html.concat(marks), html"</svg>",
     ])
     html"<figure data-slot=\"chart\">$graphic$legend</figure>"
+}
+
+priv fn with_kind(d: Chart, kind: ChartKind) -> html.Html {
+    chart(Chart {
+        title: d.title.clone(), labels: d.labels.clone(), values: d.values.clone(),
+        kind: kind, legend: d.legend
+    })
+}
+
+pub fn area_chart(d: Chart) -> html.Html {
+    with_kind(d, .Area)
+}
+
+pub fn bar_chart(d: Chart) -> html.Html {
+    with_kind(d, .Bar)
+}
+
+pub fn line_chart(d: Chart) -> html.Html {
+    with_kind(d, .Line)
+}
+
+pub fn pie_chart(d: Chart) -> html.Html {
+    with_kind(d, .Pie)
+}
+
+pub fn radar_chart(d: Chart) -> html.Html {
+    with_kind(d, .Radar)
+}
+
+pub fn radial_chart(d: Chart) -> html.Html {
+    with_kind(d, .Radial)
 }
 
 test "charts handle missing labels, zero totals and plain text" {
@@ -97,4 +154,15 @@ test "charts handle missing labels, zero totals and plain text" {
     assert chart(d).as_str().contains("<line")
     d.labels = []
     assert chart(d).is_empty()
+}
+
+test "typed chart renderers preserve the series and expose named values" {
+    let d = Chart { title: "Sales", labels: ["Q1","Q2","Q3"], values: [7,2,3] }
+    assert area_chart(d).as_str().contains("<polygon")
+    assert bar_chart(d).as_str().contains("rx=\"3\"")
+    assert !line_chart(d).as_str().contains("<polygon")
+    assert pie_chart(d).as_str().contains("stroke-width=\"66\"")
+    assert radial_chart(d).as_str().contains("stroke-width=\"17\"")
+    assert radar_chart(d).as_str().contains("aria-label=\"Q2 2\"")
+    assert chart_tooltip("<Q>", 3).as_str().contains("&lt;Q&gt;")
 }
