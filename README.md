@@ -2,7 +2,11 @@
 
 [**Explore the components**](https://cleanslice.github.io/bloodshad/#components) · [Documentation](https://cleanslice.github.io/bloodshad/#docs) · [Live examples](https://cleanslice.github.io/bloodshad/#examples) · [Coverage](docs/COMPONENTS.md) · [Blood](https://github.com/anomalyco/blood)
 
-Build web interfaces in Blood. Open the [home page](https://bloodshad.org/) and copy the **Agent** prompt into your coding assistant. It points to the setup instructions for this release and asks the agent to verify the installation. Choose **Package** for shell commands or **CLI** to copy editable sources after [setting up the installer](docs/CLI.md).
+**Fast to build. Ridiculously fast to run.**
+
+Build web interfaces in Blood with your coding agent. Open the [home page](https://bloodshad.org/), choose **Dashboard**, **Authentication**, **Data table** or **Settings** and copy the full setup prompt. You can also use **Package** for shell commands or **CLI** for [editable sources](docs/CLI.md).
+
+Switch between the interactive preview and its complete Blood program. Replay the [recorded agent milestones](docs/AGENT-RUNS.md) and explore [how component choices affect download size](https://cleanslice.github.io/bloodshad/#bundle).
 
 Try the [live playground](https://cleanslice.github.io/bloodshad/#playground). Change a button’s size, disable a switch or drag the progress slider. The preview and the Blood expression update together.
 

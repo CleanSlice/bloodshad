@@ -1,6 +1,6 @@
 # How Bloodshad works
 
-The application has two compilation targets. A native Blood program writes the first document. A Blood WebAssembly module handles interaction and renders changed regions. Both call the same public package. The browser loads one small ES module and one Wasm file.
+The application has two compilation targets. A native Blood program writes the first document. A Blood WebAssembly module handles interaction and renders changed regions. Both call the same public package. The gallery uses a shared browser adapter and one Wasm file. A separate gallery-only module reads browser performance entries.
 
 ## Follow a request
 
@@ -56,7 +56,13 @@ The [five screens](../gallery/demos.blood) use the same app dispatcher as the re
 
 [home.blood](../gallery/home.blood) renders a Bloodshad tab group with Agent selected first, followed by Package and CLI. The agent prompt links to the release README. The package command joins the steps from the installation guide with `&&`. Each copy button targets the displayed code element. The shell prompt stays outside that element, and soft line breaks add no characters. [The consumer test](../tests/consumer.js) compares the text to the arguments used by each installation method in a fresh project.
 
-[benchmarks.blood](../gallery/benchmarks.blood) turns [recorded measurements](../bench/results.json) into static tables and charts. The install banner uses the same startup percentages as the 1,000-toggle panel. Its benchmark link selects that workload through the existing tab handler. Each panel compares the default Core client against both registry libraries. The Toggle-only CLI build and Full have their own rows. Each panel lists the five library builds first and then the two framework baselines. Only [the optional benchmark package](../bench/) compiles the pinned React and Vue components. The browser does not run any benchmark code or load other frameworks. Both `#benchmarks` and `#playground` focus and reveal the selected home section when opened directly.
+[starters.blood](../gallery/starters.blood) renders the four agent examples with the public component API. The builder reads the same functions and appends [a shared entry point](../gallery/starter-main.txt) to form each copyable main.blood. A Blood event handler steps through [recorded milestones](AGENT-RUNS.md) with cancellable browser timers. The preview remains mounted during a replay. The browser never sends prompts to a model.
+
+[benchmarks.blood](../gallery/benchmarks.blood) reads [screen measurements](../bench/screens.json) for the Agent comparisons. The native settings starter checks its rendered markup for client dependencies. Package and CLI link to the [1,000-toggle comparison](../bench/results.json). The native builder computes all ratios. The browser loads no React or Vue clients.
+
+[bundle.blood](../gallery/bundle.blood) uses the public feature map at build time. Each checkbox carries the smallest compatible client for that component. Blood selects the applicable size report in the browser. Each report uses recorded gzip sizes, including a separate Toggle-only CLI measurement. Changing a simulated page never downloads another Wasm file.
+
+[visit.js](../gallery/assets/visit.js) reads the gallery document’s loadEventEnd and the preloaded Wasm resource’s encodedBodySize from browser timing entries. It writes available values to the footer once after load. All measurements stay on the device. Cache hits can still have a nonzero encoded body size.
 
 [playground.blood](../gallery/playground.blood) defines three small, typed renderers. The native builder reads their function bodies once and embeds each template in its panel state. A control change updates that panel’s model in Wasm. The same values drive the public renderer and replace parameter names in the displayed source. The substitutions cover these three templates only. There is no in-browser compiler. Copy code reads the highlighted element’s text content. The consumer test compiles the resulting snippets alongside the catalogue and block examples.
 

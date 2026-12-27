@@ -2,6 +2,10 @@
 
 ## Gallery updates after 0.4.0
 
+- Add four interactive starters with complete Blood programs, copyable prompts and condensed [agent runs](docs/AGENT-RUNS.md).
+- Link starter comparisons to the relevant local screen tests. Show the active gallery document’s browser timings and let visitors explore the sizes of different clients.
+- Use the primary foreground token for the check mark so it stays visible on light accents.
+
 - Open the Home installer from the sidebar and the mobile menu. The installation guide keeps its original links.
 - Connect the dashboard, invoice history and data table. Create invoices, mark payments, reopen receipts and inspect month and customer details.
 - Add an interactive studio portfolio, demo sign-in, live profile and billing previews, editable tasks, notes and local resets.
