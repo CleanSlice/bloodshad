@@ -28,6 +28,18 @@ try {
     assert.deepEqual(inner, [width,height,width])
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
     if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
+    await root.locator("#play-tab-2").click()
+    const slider = root.locator("#live-percent")
+    await slider.press(width < 500 ? "Home" : "End")
+    const amount = width < 500 ? 0 : 100
+    assert.equal(await root.locator(".play-target progress").getAttribute("value"), String(amount))
+    assert.equal(await root.locator("#live-source-progress").textContent(), 'bloodshad.progress("Storage", ' + amount + ')')
+    await root.locator("#play-tab-0").click()
+    await chartPicker(root.locator("#home-overview"),"Line")
+    const opening = root.locator("#home-chart")
+    await opening.click()
+    if ([390,1280].includes(width)) await root.locator("#home-overview .dd-charts").screenshot({path:".build/bloodshad-chart-"+width+".png"})
+    await opening.press("Escape")
     await root.locator("#theme").click()
     await root.locator("#search").fill("calendar")
     await root.locator("#tile-calendar").waitFor()
@@ -43,7 +55,7 @@ try {
     assert.equal(await root.locator('#demo-dashboard .dd-graph svg rect').count(),6)
   }
   assert.deepEqual(errors, [])
-  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, scrolling, search and chart interaction at seven widths")
+  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, scrolling, search, live snippets and chart interaction at seven widths")
 } finally {
   await browser.close()
 }

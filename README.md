@@ -2,7 +2,9 @@
 
 [**Explore the components**](https://cleanslice.github.io/bloodshad/#components) · [Documentation](https://cleanslice.github.io/bloodshad/#docs) · [Live examples](https://cleanslice.github.io/bloodshad/#examples) · [Coverage](docs/COMPONENTS.md) · [Blood](https://github.com/anomalyco/blood)
 
-Build web interfaces in Blood. The [site](https://bloodshad.org/) has 96 documented examples, including component families, chart variants and application patterns. Try a preview, open its code with the `</>` button and copy the Blood expression. Search with `⌘ K`, `Ctrl K` or `/`. The [Tabs example](https://cleanslice.github.io/bloodshad/#component/tabs) is a good starting point for keyboard interaction.
+Build web interfaces in Blood. Try the [live playground](https://bloodshad.org/). Change a button’s size, disable a switch or drag the progress slider. The preview and the Blood expression update together.
+
+Browse 96 documented examples, including component families, chart variants and application patterns. Search with `⌘ K`, `Ctrl K` or `/`. Open [Tabs](https://cleanslice.github.io/bloodshad/#component/tabs), choose **Split** and use the arrow keys in the preview while reading its code. Use the component index to jump to the next example.
 
 [![Bloodshad component gallery](docs/gallery.png)](https://cleanslice.github.io/bloodshad/)
 

@@ -18,6 +18,12 @@ Effects address `@self`, `@root`, `@dialog`, indexed items such as `@0`, literal
 
 The global model contains routes, search, category and display preferences. The site persists display preferences and explicit demo settings in browser storage. [Data examples](../gallery/data_demos.blood) and [form examples](../gallery/form_demos.blood) illustrate local models, event actions, validation, filtering and partial updates. Reloading clears transient tasks and table edits.
 
+## Live examples
+
+[playground.blood](../gallery/playground.blood) defines three small, typed renderers. The native builder reads their function bodies once and embeds each template in its panel state. A control change updates that panel’s model in Wasm. The same values drive the public renderer and replace parameter names in the displayed source. The substitutions cover these three templates only. There is no in-browser compiler. Copy code reads the highlighted element’s text content. The [consumer test](../tests/consumer.js) compiles the resulting snippets alongside the catalogue and block examples.
+
+The [component index](../gallery/component_index.blood) groups the same catalogue used by the grid. Its search is local to detail pages, so a reader can change components and return to their previous gallery filter. Preview, Code and Split change the layout around one instance of each example. The browser keeps the controls mounted while the reader changes views.
+
 ## Browser boundary
 
 The ABI passes two pointer and length pairs for an input byte slice and a mutable output buffer. JSON is encoded as UTF-8. The returned size is the required number of bytes. The adapter retries with a larger buffer up to 16 MiB and releases allocations in finally blocks. Keep the dispatcher deterministic because a retry can repeat the calculation. The standalone build retains `bs_init`, `bs_step` and `bs_match` for low-level clients.

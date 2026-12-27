@@ -2,6 +2,8 @@
 
 Load the matching release of `bloodshad.css` first. Put overrides after it. Use the [live theme editor](https://cleanslice.github.io/bloodshad/#themes) to preview a change, copy its CSS or reset the site preferences.
 
+Choose a palette first. It sets the starting primary color. Select one of six accent swatches or use the custom color input, then choose a corner radius from 0 to 16 px. The preview includes the same chart selector and invoice dialogs as the dashboard. Copy the CSS after testing the preview in both modes.
+
 ## Set up
 
 Set `data-scheme` on the root element to `blood` (Blood Red), `neutral`, `slate`, `zinc`, `gray` or `stone`. Toggle the `dark` class on that element to choose dark surfaces. A page without attributes uses the default light tokens.

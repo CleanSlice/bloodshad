@@ -1,5 +1,12 @@
 # Changelog
 
+## Website updates
+
+- Added a live Blood playground, a searchable component index and a Split view for reading code beside a running example.
+- Expanded the desktop layout to 1680 px and added a fourth gallery column on wide screens.
+- Replaced the native chart menu with Bloodshad Select. Reporting periods filter the chart, totals and customer history together.
+- Added palette, accent and radius previews to the theme editor. The published 0.2.0 library and client assets are unchanged.
+
 ## 0.2.0 · 2026-12-27
 
 - Moved gallery routing, search, filtering, code mode, preferences and component transitions to Blood compiled to WebAssembly. Consumer applications use the same DOM adapter and a smaller package entry.
