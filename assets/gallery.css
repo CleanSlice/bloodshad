@@ -34,7 +34,6 @@ svg { flex:none; vertical-align:middle }
 .section-heading a,.bottom a { display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:500; color:var(--muted-foreground) }
 .section-heading a:hover,.bottom a:hover { color:var(--foreground) }
 .summary { color:var(--muted-foreground); line-height:20px; margin:0 0 24px }
-#view-home .summary+.section-heading { margin-top:24px }
 .bottom { gap:12px; margin:40px auto 0; border-top:1px solid var(--border); padding:20px 0 26px; color:var(--muted-foreground); font-size:12px }
 #notice:not(:empty) {
   position:fixed; bottom:28px; left:50%; transform:translateX(-50%); width:max-content; max-width:90%;
