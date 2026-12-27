@@ -365,9 +365,12 @@ pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
         // A pointer click on a button in WebKit leaves focus on the document.
         // Focus the open control so keyboard input and outside dismissal still work.
         "pick" => {
-            if e.kind == "click" && !e.opened {
+            if !e.opened && (e.kind == "click" || e.kind == "keydown") {
                 match e.id {
-                    "home-chart" | "report-chart" | "theme-chart" | "home-period" => out.send("focus","@self","","still"),
+                    "home-chart" | "report-chart" | "theme-chart" | "home-period" => {
+                        if e.kind == "click" { out.send("focus","@self","","still") }
+                        out.send("reveal",">.bs-options:not([hidden])")
+                    },
                     _ => (),
                 }
             }

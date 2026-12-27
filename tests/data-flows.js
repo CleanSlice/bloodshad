@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 // Exercise the same select markup in the gallery, the dashboard and its embedded host.
 export async function chartPicker(scope, choice) {
   const trigger = scope.getByRole("combobox", {name:"Chart type"})
-  await trigger.evaluate(el => el.scrollIntoView({block:"center"}))
+  await trigger.evaluate(el => el.scrollIntoView({block:"end"}))
   const current = await trigger.innerText()
   await trigger.click()
   const list = scope.getByRole("listbox", {name:"Chart type"})
@@ -21,7 +21,7 @@ export async function chartPicker(scope, choice) {
   }), "Chart label fits beside the chevron")
   assert.ok(await list.evaluate(el => {
     const bounds = el.getBoundingClientRect()
-    return bounds.left >= 0 && bounds.right <= innerWidth && el.scrollWidth <= el.clientWidth &&
+    return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 && bounds.right <= innerWidth && el.scrollWidth <= el.clientWidth &&
       [...el.children].every(option => option.scrollWidth <= option.clientWidth)
   }), "All chart options and selection marks fit")
   await list.getByRole("option", {name:choice, exact:true}).click()

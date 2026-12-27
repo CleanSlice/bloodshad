@@ -31,7 +31,7 @@
   font-size:13px; font-weight:500; line-height:20px; white-space:nowrap;
 }
 .dd-chart-controls [role=combobox][aria-expanded=true] { border-color:var(--ring) }
-.dd-chart-controls .bs-options { right:0; min-width:116px; box-shadow:0 6px 20px #0002 }
+.dd-chart-controls .bs-options { scroll-margin-block:50px 18px; right:0; min-width:116px; box-shadow:0 6px 20px #0002 }
 .dd-chart-controls .bs-options li { padding:7px 8px; white-space:nowrap; line-height:20px }
 .dd-chart-controls .bs-options [aria-selected=true]::after {
   content:""; width:5px; height:10px; margin:3px 4px 0 0;
