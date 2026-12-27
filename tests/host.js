@@ -112,7 +112,7 @@ try {
       await ledger.getByRole("button",{name:/^All/}).click()
       await nav('[data-app=tasks]')
       await root.locator("#dd-tasks [data-bs-open=dd-new-dialog]").click()
-      await root.locator("#dd-new-dialog[open]").waitFor()
+      await root.locator("#dd-new-dialog[open] #dd-new-title:focus").waitFor()
       await page.keyboard.press("Escape")
     }
     await nav(".install-link")

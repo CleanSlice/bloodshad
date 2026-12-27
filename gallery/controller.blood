@@ -282,6 +282,11 @@ pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
     let e = bloodshad.Event.from_wire(input)
     let out = bloodshad.Effects {}
     let s = std.json.decode<Model>(e.app) ?? Model {}
+    // WebKit does not focus a pointer-activated button before showModal().
+    // Give the native dialog a return target when the user dismisses it.
+    if e.hash.starts_with("#examples") && (e.action == "open" || e.action == "iv-open") {
+        out.send("focus","@self","","still")
+    }
     bloodshad.update(e, mut out)
     index_event(e, mut out)
     playground_event(e, mut out)

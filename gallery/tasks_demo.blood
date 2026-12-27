@@ -93,7 +93,7 @@ priv fn task_editor(t: Task, edit: bool) -> html.Html {
     let icon = if edit { html.Html.empty() } else { bloodshad.icon("plus") }
     let title = bloodshad.input("$prefix-title",bloodshad.Input {
         value: t.title.clone(), required: true, placeholder: "What needs to be done?",
-        attrs: html.Attrs.new().flag("autofocus").set("maxlength","100").set("pattern",".*\\S.*"),
+        attrs: html.Attrs.new().set("maxlength","100").set("pattern",".*\\S.*"),
     })
     let name = bloodshad.field("$prefix-title","Task title",title)
     let details = bloodshad.field("$prefix-body","Description",bloodshad.textarea("$prefix-body","Add context or acceptance criteria…",t.details,html.Attrs.new().set("maxlength","1000")))
@@ -213,6 +213,8 @@ priv fn task_fill(mut out: bloodshad.Effects, id: str, t: Task) {
     out.send("value","$id-Status",t.status)
     out.send("value","$id-Owner",t.owner)
     out.send("value","$id-Priority",t.priority)
+    // Request focus only in the open dialog, including inside an embedded page.
+    out.send("focus","$id-title")
 }
 
 pub fn task_event(e: bloodshad.Event, mut out: bloodshad.Effects) {

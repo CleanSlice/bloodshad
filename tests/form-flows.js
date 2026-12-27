@@ -68,7 +68,11 @@ export async function formFlows(page) {
 
   await visit("settings")
   const prefs = page.locator("#account-prefs")
-  const section = name => prefs.getByRole("tab", { name }).click()
+  const section = async name => {
+    const mobile = prefs.locator("#prefs-section")
+    if (await mobile.isVisible()) await mobile.selectOption({label:name})
+    else await prefs.getByRole("tab", { name }).click()
+  }
   const save = () => prefs.locator("form:visible button[type=submit]").click()
   const discard = () => prefs.getByRole("button", {name: "Discard"}).click()
   await page.locator("#prefs-verified").waitFor()
