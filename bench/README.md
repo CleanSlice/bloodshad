@@ -97,3 +97,26 @@ Each column shows gzip-compressed bytes, including the inline style rules in the
 The default module includes the full event dispatcher. Core covers common controls and omits the [advanced handlers](../README.md#choose-the-smallest-client-for-your-page). Both support the independent toggles used here. The framework baselines use only their client frameworks and the fixture components. A slower network can change the order of the startup results.
 
 The [previous run](https://github.com/CleanSlice/bloodshad/blob/v0.3.0/bench/results.json) compared the two Bloodshad builds with the framework baselines. The current run measures all six clients together.
+
+## Network test
+
+How much does the download matter on a first visit? After setup, run the following command from the project root.
+
+```sh
+npm --prefix bench run measure -- --network
+```
+
+This separate [recording](network.json) uses the same four library builds, markup, gzip responses and readiness checks. Chromium emulates a 10 Mbps download, 2 Mbps upload and 80 ms latency on localhost. There is no CPU throttling or cross-origin isolation. The test rotates the builds, discards one warm-up per case and measures 15 visits in fresh browser contexts. The runner writes `.build/bench/network.json` separately from the main report.
+
+Median milliseconds from navigation start on the same machine as the local test. The first three columns measure readiness at different list sizes. The last column shows when Chromium first painted any page content for the largest list.
+
+| Build | Ready, 1 toggle | Ready, 100 | Ready, 1,000 | First contentful paint, 1,000 |
+| --- | ---: | ---: | ---: | ---: |
+| Bloodshad | 296.4 | 295.8 | 296.2 | 104.0 |
+| Bloodshad Core | 216.6 | 217.5 | 216.7 | 104.0 |
+| shadcn/ui | 253.6 | 256.8 | 260.7 | 104.0 |
+| shadcn-vue | 217.8 | 229.8 | 264.5 | 104.0 |
+
+The browser can paint the server-rendered buttons while the client downloads. Core reached readiness first with 1,000 toggles under this profile. The full Bloodshad client finished after both shadcn implementations. It includes handlers that the toggle list never calls. The local startup percentages on the homepage apply only to the unthrottled profile.
+
+This is a lab simulation. It does not cover repeat visits, connection setup to a public host, mobile CPU limits or a complete application. [First contentful paint](https://web.dev/articles/fcp) records the first visible content. [Interaction to Next Paint](https://web.dev/articles/inp) covers the response through visual feedback. The click-to-DOM column in the local test stops earlier.

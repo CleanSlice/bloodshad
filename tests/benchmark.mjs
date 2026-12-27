@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises"
 const report = JSON.parse(await readFile("bench/results.json","utf8"))
 const page = await readFile("dist/index.html","utf8")
 
-function median(values) {
-  assert.equal(values.length, report.samples)
+function median(values, samples = report.samples) {
+  assert.equal(values.length, samples)
   assert.ok(values.every(n => Number.isFinite(n) && n > 0))
   return [...values].sort((a,b) => a-b)[Math.floor(values.length/2)]
 }
@@ -67,4 +67,22 @@ test("the gallery preloads the module it actually runs and ships no benchmark cl
   const name = page.match(/<meta name="bloodshad-module" content="([^"]+)">/)[1]
   assert.ok(page.includes('<link rel="preload" as="fetch" href="'+name+'" crossorigin>'))
   assert.equal(await readFile("dist/bloodshad.js","utf8"), await readFile("runtime/bloodshad.js","utf8"))
+})
+
+test("network medians use the same four library builds and separate observations", async () => {
+  const network = JSON.parse(await readFile("bench/network.json","utf8"))
+  assert.deepEqual(network.profile,{latencyMs:80,downloadMbps:10,uploadMbps:2})
+  assert.equal(network.samples,15)
+  assert.equal(network.diagnostics.length,12)
+  assert.deepEqual(network.upstream,report.upstream)
+  for (const engine of ["bloodshad","core","shadcn","shadcn-vue"]) {
+    for (const count of [1,100,1000]) {
+      const match = row => row.engine === engine && row.count === count
+      const row = network.diagnostics.find(match)
+      assert.deepEqual(row.gzip,report.results.find(match).gzip)
+      for (const [key,metric] of [["paint","fcpMs"],["ready","readyMs"]]) {
+        assert.equal(row[metric],median(row.observations.map(o=>o[key]),network.samples))
+      }
+    }
+  }
 })

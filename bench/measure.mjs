@@ -18,12 +18,16 @@ const { renderToString: vueSSR } = await import("vue/server-renderer")
 const { upstream, registryOptions, registryServer } = await import("./registry.mjs")
 const { tree: shadcnTree } = await registryServer("shadcn")
 const { app: shadcnApp } = await registryServer("shadcn-vue")
-const engines = ["bloodshad", "core", "react", "vue", "shadcn", "shadcn-vue"]
+// Keep network sensitivity out of the unthrottled and isolated medians.
+const network = process.argv.includes("--network")
+const profile = {latencyMs:80, downloadMbps:10, uploadMbps:2}
+const engines = network ? ["bloodshad", "core", "shadcn", "shadcn-vue"] :
+  ["bloodshad", "core", "react", "vue", "shadcn", "shadcn-vue"]
 const usesReact = engine => engine === "react" || engine === "shadcn"
 const sizes = [1,100,1000]
 const quick = process.argv.includes("--quick")
 const warmup = quick ? 3 : 20
-const samples = quick ? 3 : 33
+const samples = quick ? 3 : network ? 15 : 33
 const clicks = 10
 function percentile(list, fraction) {
   const ordered = [...list].sort((a,b) => a - b)
@@ -155,6 +159,15 @@ async function visit({engine,count,gzip}, isolated) {
   const context = await browser.newContext({viewport:{width:1280,height:800}})
   try {
     const page = await context.newPage()
+    if (network) {
+      const cdp = await context.newCDPSession(page)
+      await cdp.send("Network.enable")
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline:false, latency:profile.latencyMs,
+        downloadThroughput:profile.downloadMbps * 125000,
+        uploadThroughput:profile.uploadMbps * 125000
+      })
+    }
     const errors = []
     page.setDefaultTimeout(8000)
     page.on("pageerror", error => errors.push(error.message))
@@ -205,22 +218,40 @@ async function visit({engine,count,gzip}, isolated) {
     },{count,clicks:isolated && engine!=="previous" ? clicks : 0,isolated,passive:engine==="control",registry:Object.hasOwn(upstream,engine)})
     assert.deepEqual(errors,[])
     assert.equal(sample.bytes,gzip.html+gzip.js+gzip.wasm)
+    if (network) {
+      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0)
+      return await page.evaluate(() => ({
+        ready:window.readyTime,
+        paint:performance.getEntriesByName("first-contentful-paint")[0].startTime,
+        download:Math.max(...performance.getEntriesByType("resource").map(r=>r.responseEnd)),
+        ttfb:performance.getEntriesByType("navigation")[0].responseStart
+      }))
+    }
     return {ready:sample.ready,firstScript:sample.firstScript,update:sample.times.length ? median(sample.times) : null}
   } finally {
     await context.close()
   }
 }
 
+const cases = network
+  ? results.map(({engine,count,gzip})=>({engine,count,gzip,observations:[]}))
+  : [...results,baseline,control]
 try {
   // Rotate engine order within each size. Use a fresh context for every navigation.
   for (let round = -1; round < samples; round++) {
-    for (const isolated of round%2===0 ? [false,true] : [true,false]) {
+    const modes = network ? [false] : round%2===0 ? [false,true] : [true,false]
+    for (const isolated of modes) {
       for (const count of sizes) {
-        const group = [...results,baseline,control].filter(row => row.count === count)
+        const group = cases.filter(row => row.count === count)
         for (let i=0; i<group.length; i++) {
           const row = group[(i+round+group.length)%group.length]
-          const {ready,firstScript,update} = await visit(row,isolated)
+          const visitData = await visit(row,isolated)
           if (round < 0) continue
+          if (network) {
+            row.observations.push(visitData)
+            continue
+          }
+          const {ready,firstScript,update} = visitData
           row[isolated ? "isolated" : "ready"].push(ready)
           if (row === control) row[isolated ? "isolatedFirstScript" : "firstScript"].push(firstScript)
           if (update !== null) row.update.push(update)
@@ -236,12 +267,22 @@ try {
 const versions = JSON.parse(read("bench/package.json")).devDependencies
 const environment = {date:new Date().toISOString().slice(0,10),cpu:cpus()[0].model,os:[platform(),arch(),release()].join(" "),
   blood:run("--version").trim(),node:process.version,chromium:browser.version(),...versions}
-const rows = results.map(({engine,count,render,ready,isolated,update,gzip}) => ({
-  engine,count,renderMs:median(render),readyMs:median(ready),isolatedMs:median(isolated),updateMs:median(update),
-  readyQ1:percentile(ready,0.25),readyQ3:percentile(ready,0.75),
-  jsBytes:gzip.js,wasmBytes:gzip.wasm,htmlBytes:gzip.html
-}))
-console.table(rows)
-console.log("Previous adapter without preloads, 1,000 toggles (ms)",median(baseline.ready),median(baseline.isolated))
-console.log("Non-interactive control, 1,000 buttons (ms)",median(control.ready),median(control.isolated))
-writeFileSync(".build/bench/report.json", JSON.stringify({environment,upstream,samples,warmup,clicks,rows,results,baseline,control},null,2)+"\n")
+if (network) {
+  const diagnostics = cases.map(row => ({
+    ...row,
+    fcpMs:median(row.observations.map(x=>x.paint)),
+    readyMs:median(row.observations.map(x=>x.ready))
+  }))
+  console.table(diagnostics.map(({engine,count,fcpMs,readyMs}) => ({engine,count,fcpMs,readyMs})))
+  writeFileSync(".build/bench/network.json", JSON.stringify({environment,upstream,samples,profile,diagnostics},null,2)+"\n")
+} else {
+  const rows = results.map(({engine,count,render,ready,isolated,update,gzip}) => ({
+    engine,count,renderMs:median(render),readyMs:median(ready),isolatedMs:median(isolated),updateMs:median(update),
+    readyQ1:percentile(ready,0.25),readyQ3:percentile(ready,0.75),
+    jsBytes:gzip.js,wasmBytes:gzip.wasm,htmlBytes:gzip.html
+  }))
+  console.table(rows)
+  console.log("Previous adapter without preloads, 1,000 toggles (ms)",median(baseline.ready),median(baseline.isolated))
+  console.log("Non-interactive control, 1,000 buttons (ms)",median(control.ready),median(control.isolated))
+  writeFileSync(".build/bench/report.json", JSON.stringify({environment,upstream,samples,warmup,clicks,rows,results,baseline,control},null,2)+"\n")
+}
