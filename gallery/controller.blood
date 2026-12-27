@@ -1,0 +1,219 @@
+namespace gallery
+
+@derive(std.Json)
+priv struct Preferences {
+    dark: bool = false
+    layout: str = "grid"
+    scheme: str = "blood"
+    radius: str = "8"
+    accent: str = "#ce1834"
+}
+
+@derive(std.Json)
+priv struct Model {
+    theme: Preferences = Preferences {}
+    category: str = "All"
+    query: str = ""
+    route: str = ""
+    focus_search: bool = false
+    open_code: bool = false
+}
+
+priv fn mark(mut out: bloodshad.Effects, group: str, choice: str) {
+    out.attr("[data-$group]", "aria-pressed", "false")
+    out.attr("[data-$group='$choice']", "aria-pressed", "true")
+}
+
+priv fn paint(p: Preferences, mut out: bloodshad.Effects) {
+    out.send("class", "html", "${p.dark}", "dark")
+    out.attr("#theme", "aria-pressed", "${p.dark}")
+    out.attr("html", "data-scheme", p.scheme)
+    out.send("class", "#gallery", "${p.layout == "list"}", "list")
+    out.send("style", "html", "${p.radius}px", "--radius")
+    out.send("style", "html", p.accent, "--primary")
+    out.send("value", "#accent", p.accent)
+    out.send("value", "#scheme", p.scheme)
+    out.send("value", "#radius", p.radius)
+    out.send("text", "#theme-code", ":root[data-scheme=\"${p.scheme}\"] {\n  --primary: ${p.accent};\n  --radius: ${p.radius}px;\n}")
+    mark(mut out, "layout", p.layout)
+}
+
+priv fn filter(s: Model, mut out: bloodshad.Effects) {
+    let count: u64 = 0
+    for item in catalogue(false) {
+        let show = (s.category == "All" || s.category == item.category) && bloodshad.includes("${item.name} ${item.category}", s.query)
+        out.hide("#tile-${item.slug}", !show)
+        if show { count += 1 }
+    }
+    out.send("text", "#count", "$count")
+    out.hide("#empty", count > 0)
+    out.hide(".search kbd", !s.query.is_empty())
+    mark(mut out, "filter", s.category)
+}
+
+priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
+    let section = "home"
+    let title = "UI components for Blood"
+    let detail = ""
+    let guide = "introduction"
+    let demo = "dashboard"
+    if hash == "#components" || hash == "#group/forms" {
+        section = "components"
+        title = "Components"
+        if hash == "#group/forms" { s.category = "Forms" }
+    } else if hash.starts_with("#component/") {
+        for item in catalogue(false) {
+            if hash == "#component/${item.slug}" {
+                section = "components"
+                detail = item.slug.clone()
+                title = item.name.clone()
+            }
+        }
+    } else if hash == "#themes" || hash == "#blocks" {
+        section = if hash == "#themes" { "themes" } else { "blocks" }
+        title = if hash == "#themes" { "Themes" } else { "Blocks" }
+    } else if hash == "#docs" || hash.starts_with("#docs/") || hash == "#installation" {
+        section = "docs"
+        title = "Documentation"
+        for g in guides() {
+            if hash == "#docs/${g.slug}" || (hash == "#installation" && g.slug == "installation") {
+                guide = g.slug.clone()
+                title = g.name.clone()
+            }
+        }
+    } else if hash == "#examples" || hash.starts_with("#examples/") {
+        section = "examples"
+        title = "Examples"
+        for id in demos() {
+            if hash == "#examples/$id" { demo = id.clone() }
+        }
+    }
+    s.route = hash.clone()
+    out.hide("[data-view]", true)
+    out.hide("#view-$section", false)
+    out.send("remove", "[data-nav]", "", "aria-current")
+    out.attr("[data-nav=$section]", "aria-current", "page")
+    out.hide("[data-guide]", true)
+    out.hide("#guide-$guide", false)
+    out.send("remove", ".subnav a", "", "aria-current")
+    out.attr(".subnav a[href='#docs/$guide'],.subnav a[href='#examples/$demo']", "aria-current", "page")
+    out.hide("[data-demo]", true)
+    out.hide("#demo-$demo", false)
+    let single = !detail.is_empty()
+    out.send("class", "#view-components", "$single", "detail")
+    if section == "components" {
+        if single {
+            out.hide(".tile", true)
+            out.hide("#tile-$detail", false)
+            show_code(mut out, s.open_code)
+        } else { filter(s, mut out) }
+    }
+    out.send("title", "", "$title · Bloodshad")
+    out.send("focus", if s.focus_search { "#search" } else { "#view-$section" }, "", "still")
+    s.focus_search = false
+    s.open_code = false
+    out.send("scroll")
+}
+
+priv fn show_code(mut out: bloodshad.Effects, code: bool) {
+    out.send("class", "#gallery", "$code", "show-code")
+    mark(mut out, "mode", if code { "code" } else { "preview" })
+}
+
+pub fn notice(mut out: bloodshad.Effects, message: str) {
+    out.send("text", "#notice", message)
+    out.send("delay", "#notice", "2400", "clear")
+}
+
+priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
+    let action = e.action.clone()
+    if action == "command-example" {
+        if e.value == "view-buttons" { out.send("hash", "", "component/button") }
+        if e.value == "open-installation" { out.send("hash", "", "installation") }
+        if e.value == "toggle-theme" { action = "theme" }
+    }
+    if action == "key" && !e.modal && !e.popup {
+        if (e.modified && std.text.lower(e.key) == "k") || (e.key == "/" && !e.editing) {
+            out.send("prevent")
+            out.send("focus", "#search")
+            out.send("select", "#search")
+        }
+        if e.key == "Escape" {
+            if e.id == "search" {
+                action = "reset"
+                out.send("blur", "#search")
+            } else if s.route.starts_with("#component/") { out.send("hash", "", "components") }
+        }
+    }
+    match action {
+        "start" => {
+            route(mut s, e.hash, mut out)
+            out.send("load", "", "bloodshad.preferences", "preferences")
+        },
+        "route" => route(mut s, e.hash, mut out),
+        "go" => out.send("hash", "", e.arg),
+        "open-code" => s.open_code = !e.modified,
+        "preferences" | "theme" | "layout" | "scheme" | "radius" | "accent" | "defaults" => {
+            match action {
+                "theme" => s.theme.dark = !s.theme.dark,
+                "layout" => s.theme.layout = e.arg.clone(),
+                "scheme" => {
+                    s.theme.scheme = e.value.clone()
+                    s.theme.accent = match e.value {
+                        "slate" => "#334155",
+                        "zinc" => "#52525b",
+                        "gray" => "#374151",
+                        "stone" => "#57534e",
+                        "neutral" => "#262626",
+                        _ => "#ce1834",
+                    }
+                },
+                "radius" => s.theme.radius = e.value.clone(),
+                "accent" => s.theme.accent = e.value.clone(),
+                "defaults" => s.theme = Preferences {},
+                _ => s.theme = std.json.decode<Preferences>(e.value) ?? Preferences {},
+            }
+            paint(s.theme, mut out)
+            if action != "preferences" { out.send("save", "", std.json.encode(s.theme), "bloodshad.preferences") }
+        },
+        "search" | "filter" | "reset" => {
+            if action == "search" {
+                s.query = e.value.clone()
+                if s.route != "#components" {
+                    out.send("hash", "", "components")
+                    s.focus_search = true
+                }
+            } else if action == "filter" { s.category = e.arg.clone() }
+            else {
+                s.category = "All"
+                s.query = ""
+                out.send("value", "#search")
+            }
+            filter(s, mut out)
+        },
+        "code" | "preview" => show_code(mut out, action == "code"),
+        "copy" => out.send("copy", "id:${e.arg}"),
+        "copied" => notice(mut out, "Copied to clipboard"),
+        "denied" => notice(mut out, "Clipboard unavailable. Copy the selected text."),
+        "storage-error" => notice(mut out, "Browser storage unavailable"),
+        "clear" => out.send("text", "#notice"),
+        "menu-example" => {
+            if e.value == "copy" { out.send("copy", "", "https://cleanslice.github.io/bloodshad/#component/dropdown-menu") }
+            if e.value == "save" { out.send("save", "", "#component/dropdown-menu", "bookmark") }
+        },
+        _ => demo_event(e, mut out),
+    }
+}
+
+@export("bs_event")
+pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    let e = std.json.decode<bloodshad.Event>(text) ?? bloodshad.Event {}
+    let out = bloodshad.Effects {}
+    let s = std.json.decode<Model>(e.app) ?? Model {}
+    bloodshad.update(e, mut out)
+    handle(e, mut s, mut out)
+    let next = std.json.encode(s)
+    if next != e.app { out.send("app", "", next) }
+    out.write(mut result)
+}

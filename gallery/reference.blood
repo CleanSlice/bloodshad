@@ -1,0 +1,148 @@
+namespace gallery
+
+pub struct Reference {
+    pub options: str
+    pub events: str
+    pub keys: str
+}
+
+pub fn signature(source: str, slug: str) -> str {
+    let name = slug.replace("-", "_")
+    let parts = source.split("pub fn $name(")
+    assert parts.len() == 2
+    let result = "pub fn $name("
+    result.push(parts[1].split(" -> html.Html {")[0])
+    result.push(" -> html.Html")
+    for t in ["Button","Input","Choice","Modal","Tab","Picker","Link","Item","Chart","DataTable","Variant","Size","Tone","InputKind","ChartKind"] {
+        if result.contains(": $t") || result.contains("[$t]") {
+            for kind in ["struct","enum"] {
+                let def = source.split("pub $kind $t {")
+                if def.len() == 2 {
+                    let body = if kind == "enum" { def[1].split("}")[0].clone() } else { def[1].split("\n}")[0].clone() }
+                    result.push("\n\npub $kind $t {$body\n}")
+                }
+            }
+        }
+    }
+    result
+}
+
+pub fn notes(slug: str) -> Reference {
+    match slug {
+        "button" | "button-group" => Reference {
+            options: "Use Button.variant and Button.size. Set disabled or loading to prevent submission while busy."
+            events: "Native click. A submit button dispatches submit on its form."
+            keys: "Tab to enabled actions. Enter or Space activates a button. Name icon-only buttons with aria-label."
+        },
+        "toggle" | "toggle-group" => Reference {
+            options: "Initialize pressed. Set multiple for independent choices."
+            events: "bloodshad:change carries the new pressed boolean."
+            keys: "Space toggles. Arrow keys move between grouped buttons. Provide short labels."
+        },
+        "tabs" => Reference {
+            options: "Choose the initial zero-based index. Each Tab owns its panel."
+            events: "bloodshad:change carries the active index."
+            keys: "Left, Right, Home and End select a tab. Tab moves into the named panel."
+        },
+        "pagination" => Reference {
+            options: "Supply a positive page count. The selected page is one-based and clamped."
+            events: "bloodshad:change carries the page number."
+            keys: "Use Tab and Enter. At either boundary the unavailable direction is disabled."
+        },
+        "combobox" | "command" | "select" => Reference {
+            options: "Choose a starting value and disabled items. Command stays expanded. Use a unique field id."
+            events: "bloodshad:change reports the chosen item value. Select and Combobox also submit a hidden field."
+            keys: "Use Up and Down, Enter to choose, Escape to dismiss or clear. Focus remains on the combobox."
+        },
+        "dialog" | "sheet" | "drawer" | "alert-dialog" | "responsive-dialog" | "command-dialog" => Reference {
+            options: "Use a unique Modal.id and a short title and description. Compose controls with data-bs-close."
+            events: "Listen for native cancel and close on the dialog."
+            keys: "Tab stays in the modal. Escape dismisses the top dialog and restores the trigger. Put autofocus on the safest first action."
+        },
+        "dropdown-menu" | "context-menu" | "menubar" | "nested-dropdown-menu" => Reference {
+            options: "Set disabled on unavailable commands. Use distinct menu ids."
+            events: "bloodshad:change carries the activated item value."
+            keys: "Use arrows, Home and End to move, Enter to choose and Escape to dismiss. Name each menu."
+        },
+        "tooltip" | "hover-card" | "popover" => Reference {
+            options: "Compose a trigger and supporting content. Keep essential instructions outside the overlay too."
+            events: "Use focus and blur on the trigger. Popover emits toggle."
+            keys: "Tab to the trigger. Use Escape to dismiss. Keep interactive content in a popover."
+        },
+        "accordion" | "collapsible" | "sidebar" | "navigation-menu" => Reference {
+            options: "Set the initial expanded state where available. Group accordion rows by a unique name."
+            events: "Listen for the native toggle event on each details element."
+            keys: "Use Tab to reach each summary or link, Enter to activate and Space to toggle."
+        },
+        "checkbox" | "radio-group" | "switch" | "multi-select" => Reference {
+            options: "Set the initial selection and disable unavailable choices. Use a unique field name."
+            events: "Native change. The browser includes successful controls in FormData."
+            keys: "Provide visible labels. Use Space to toggle and arrow keys for radio or select choices."
+        },
+        "input" | "textarea" | "field" | "label" | "input-group" | "form" | "password-input" | "input-otp" | "pin-input" | "number-field" | "file-upload" | "file-drop" | "date-picker" | "date-range-picker" | "time-picker" | "color-picker" => Reference {
+            options: "Use the native attributes on the control for constraints, hints and disabled state. Width follows its container."
+            events: "Native input and change. Use submit on the enclosing form."
+            keys: "Connect the visible label by id. Tab between fields, use native editing keys and describe errors with aria-describedby."
+        },
+        "slider" | "resizable" => Reference {
+            options: "Set a bounded initial value. The track adapts to available width."
+            events: "Use input for continuous changes and change on release, or observe aria-valuenow on a separator."
+            keys: "Use arrows to adjust the value without dragging. Provide an accessible label."
+        },
+        "data-table" => Reference {
+            options: "Pass rows, columns and a page size. Sorting, selection and visibility are scoped to the table."
+            events: "Native input and change. Bulk removal updates the in-memory rows."
+            keys: "Use Tab, Space on checkboxes and Enter on sortable headers. Inspect aria-sort for the order."
+        },
+        "calendar" => Reference {
+            options: "Pass an ISO date to set the visible month. A hidden control stores selection."
+            events: "bloodshad:change reports the chosen date."
+            keys: "Tab to the month controls or a day. Enter selects a date."
+        },
+        "carousel" => Reference {
+            options: "Compose slides with html.Html. The counter reflects the active slide."
+            events: "Use the previous and next actions to move between slides."
+            keys: "Tab to either control and press Enter. There is no automatic rotation."
+        },
+        "toast" | "sonner" => Reference {
+            options: "Supply the notification id and content. A manual popover allows non-blocking updates."
+            events: "Use data-bs-toast or showToast. Listen to native toggle."
+            keys: "Status is announced without stealing focus. The dismiss button accepts Enter and Space."
+        },
+        "scroll-area" | "message-scroller" => Reference {
+            options: "Size the region in CSS. Content stays in document order."
+            events: "Native scroll events on the region."
+            keys: "Tab to the named region and use arrows or Page Down."
+        },
+        "chart" | "area-chart" | "bar-chart" | "line-chart" | "pie-chart" | "radar-chart" | "radial-chart" => Reference {
+            options: "Use a labeled series and chart color tokens. Size follows the container."
+            events: "Read-only visualization with native hover titles."
+            keys: "The labeled graphic includes a text equivalent with the values. No keyboard action is required."
+        },
+        "alert" | "badge" => Reference {
+            options: "Choose a Tone. Pair color with text."
+            events: "No custom event. Alert announces updates."
+            keys: "Use status for routine messages and destructive alerts sparingly. No tab stop."
+        },
+        "breadcrumb" => Reference {
+            options: "Supply parent links in reading order. The current location is text."
+            events: "Links use native navigation."
+            keys: "Tab through the links and press Enter. The last item has aria-current."
+        },
+        "progress" => Reference {
+            options: "Values are clamped to 0–100. Width follows the container."
+            events: "Set the value from your own task state."
+            keys: "Give the progress element a label. It is read without receiving focus."
+        },
+        "avatar" => Reference {
+            options: "Use initials as a fallback and pass an optional image URL. Compose groups with avatar_group."
+            events: "The optional image emits native load or error."
+            keys: "The containing image role exposes the supplied name. No tab stop."
+        },
+        _ => Reference {
+            options: "Use the parameters above for content and composition. Set dimensions on the wrapper or style its data-slot. No named sizes."
+            events: "No custom event. Nested controls retain their native events."
+            keys: "Keep the reading order meaningful. This element needs no keyboard action. Label any interactive children."
+        },
+    }
+}

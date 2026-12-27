@@ -36,12 +36,12 @@ test('UTF-8 search through exported linear memory', () => {
 test('every component has a unique link, compiled example and source file', async () => {
   const page = await readFile("dist/index.html", "utf8")
   const links = [...page.matchAll(/data-slug="([^"]+)" data-category="[^"]+" data-file="([^"]+)"/g)]
-  assert.ok(links.length >= 42)
+  assert.ok(links.length >= 69)
   assert.equal(links.length, new Set(links.map(entry => entry[1])).size)
   for (const [, slug, name] of links) {
     assert.ok(page.includes('href="#component/' + slug + '"'))
     const source = await readFile('ui/' + name + '.blood', 'utf8')
     assert.ok(source.includes('pub fn ' + slug.replaceAll('-', '_') + '('), slug)
   }
-  assert.equal((page.match(/<pre hidden><code>[^<]+<\/code>/g) || []).length, links.length)
+  assert.equal((page.match(/<code id="sample-[^"]+">[^<]+<\/code>/g) || []).length, links.length)
 })

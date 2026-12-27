@@ -1,0 +1,33 @@
+namespace gallery
+
+priv fn example_subscription() -> html.Html {
+    let alerts = bloodshad.switch("block-alerts", "Daily digest", bloodshad.Choice { checked: true })
+    let updates = bloodshad.checkbox("block-updates", "Product updates")
+    bloodshad.card("Notifications", "Choose what to follow.", html"<div class=\"bs-stack\">$alerts$updates</div>")
+}
+
+priv fn example_members() -> html.Html {
+    let one = bloodshad.avatar("Taylor", "TA")
+    let two = bloodshad.avatar("Kai", "KJ")
+    let people = bloodshad.avatar_group(html"$one$two", 3)
+    let status = bloodshad.badge(html"5 members", .Success)
+    bloodshad.card("Design team", "Shared workspace", html"<div class=\"bs-row\">$people$status</div>")
+}
+
+priv fn example_capacity() -> html.Html {
+    let usage = bloodshad.progress("Storage used", 64)
+    bloodshad.card("Storage", "64 GB of 100 GB used", usage)
+}
+
+pub fn blocks(source: str) -> html.Html {
+    let rows: Vec<html.Html> = []
+    for name in ["subscription","members","capacity"] {
+        let sample = match name {
+            "members" => example_members(),
+            "capacity" => example_capacity(),
+            _ => example_subscription(),
+        }
+        rows.push(html"<article><div class=\"preview\">$sample</div>${codebox("block-$name","Blood",snippet(source,name))}</article>")
+    }
+    html"<section data-view hidden id=\"view-blocks\" tabindex=\"-1\"><h1>Blocks</h1><p class=\"summary\">Copy a complete composition into a view.</p><div class=\"blocks\">${html.Html.concat(rows)}</div></section>"
+}

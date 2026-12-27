@@ -1,3 +1,6 @@
+import { dataFlows } from "./data-flows.js"
+import { formFlows } from "./form-flows.js"
+import { navigationFlows } from "./navigation-flows.js"
 import { chromium } from "playwright"
 import { AxeBuilder } from "@axe-core/playwright"
 import assert from "node:assert/strict"
@@ -20,15 +23,15 @@ async function audit(label) {
   for (const issue of report.violations) errors.push([label, issue.id, issue.nodes.length, issue.nodes[0].target.join(' '),issue.nodes[0].failureSummary])
 }
 try {
-  await page.goto(url)
+  await page.goto(url + "#components")
   await ready()
   const count = await get(".tile").count()
-  assert.ok(count >= 42)
+  assert.ok(count >= 69)
   assert.deepEqual(await page.evaluate(() => [...document.images].filter(im => !im.naturalWidth).map(im => im.src)), [])
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[id]')].map(el => el.id).filter((id,i,ids) => ids.indexOf(id) !== i)), [])
   for (const dark of [false, true]) {
     if (dark) await click("#theme")
-    for (const width of [1440, 1100, 768, 390, 320]) {
+    for (const width of [1920, 1440, 1280, 1024, 768, 390, 320]) {
       await page.setViewportSize({width, height: 900})
       const overflow = await page.evaluate(() => {
         const result = [...document.querySelectorAll('.preview,.tile,body')].filter(el => el.scrollWidth > el.clientWidth + 1)
@@ -45,7 +48,7 @@ try {
   await click("#theme")
   await key('Control+k')
   await page.keyboard.type("forms input")
-  assert.equal(await get(".tile:visible").count(),2)
+  assert.equal(await get(".tile:visible").count(), await get('[data-category="Forms"][data-slug*="input"]').count())
   await key("Escape")
   await get("#search").fill("no-such-component")
   await click("#reset")
@@ -66,7 +69,7 @@ try {
   await wait('#profile-panel-2')
   await key('ArrowRight')
   await wait('#profile-panel-0')
-  await click("[data-next]")
+  await click("#tile-pagination [data-next]")
   await wait('[data-page="3"][aria-current="page"]')
   await click('[popovertarget=actions]')
   await wait('#actions:popover-open')
@@ -94,44 +97,82 @@ try {
   await key("Enter")
   await wait("html.dark")
   await click("#theme")
-  await click("[data-bs-toast]")
+  await click("#tile-toast [data-bs-toast]")
   await wait("#saved:popover-open")
   await click("#saved button")
   await get("#saved").waitFor({state:"hidden"})
   await get("#region").selectOption("us")
   assert.equal(await get("#region").inputValue(),"us")
-  await get("[data-slot=accordion] summary").first().click()
-  await get("[data-slot=accordion] summary").last().click()
-  assert.equal(await get("[data-slot=accordion] details[open]").count(),1)
+  await get("#tile-accordion [data-slot=accordion] summary").first().click()
+  await get("#tile-accordion [data-slot=accordion] summary").last().click()
+  assert.equal(await get("#tile-accordion [data-slot=accordion] details[open]").count(),1)
   await page.setViewportSize({width:390,height:844})
   for (const slug of await get(".tile").evaluateAll(entries => entries.map(el => el.dataset.slug))) {
     await click('[data-slug="' + slug + '"] .source')
-    await wait("#inspect[open] #mount .preview")
+    const tile = "#tile-" + slug
+    await wait(tile + " .example-code")
     assert.ok(page.url().endsWith("#component/" + slug))
-    assert.ok((await get("#inspect code").textContent()).includes("bloodshad."))
+    const code = await get("#sample-" + slug).textContent()
+    assert.ok(code.includes("bloodshad."), slug)
+    assert.ok((await get(tile + ' h3 + pre code').textContent()).includes(slug.replaceAll("-", "_") + "("), slug)
     if (slug === "button") {
-      await click("#inspect [data-copy]")
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await get('#inspect code').textContent())
+      await click(tile + " .example-code [data-copy]")
+      await wait('#notice:text("Copied to clipboard")')
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code)
     }
+    if (await get(tile).evaluate(el => el.scrollWidth > el.clientWidth + 1)) errors.push('Code overflow ' + slug)
+    await click(tile + ' [data-mode="preview"]')
+    await wait(tile + ' .preview')
     if (slug === "dialog") {
-      await click('#inspect [data-bs-open]')
+      await click(tile + ' [data-bs-open]')
       await wait("#prefs[open]")
       await key("Escape")
-      await wait("#inspect[open]")
+      await wait(tile + " .preview")
     }
-    if (await get('#inspect').evaluate(el => el.scrollWidth > el.clientWidth)) errors.push('Inspector overflow ' + slug)
     await key("Escape")
-    await get('#inspect').waitFor({state:"hidden"})
+    await wait(".toolbar")
   }
   await page.goto(url + "#installation")
-  await wait("#installation[open]")
-  await key("Escape")
+  await wait("#guide-installation")
   await page.goto(url + "#component/tabs")
   await page.reload()
-  await wait("#inspect[open] #profile-tab-0")
-  await audit('inspector')
+  await wait(".detail #profile-tab-0")
+  await audit("component")
+  await click('[data-nav="themes"]')
+  await get('#scheme').selectOption("slate")
+  await get('#radius').selectOption("12")
+  await get('#accent').fill("#312689")
+  await page.reload()
+  await ready()
+  assert.equal(await get("html").getAttribute("data-scheme"),"slate")
+  assert.match(await get("#theme-code").textContent(), /#312689;.*12px/s)
+  await click('[data-click="defaults"]')
+  await key("Control+k")
+  await page.keyboard.type("calendar", {delay:20})
+  await wait("#tile-calendar")
+  assert.equal(await get(".tile:visible").count(), 1)
+  await key("Escape")
+  for (const section of ["home","docs/quick-start","themes","blocks","examples/dashboard","examples/tasks","examples/settings","examples/authentication","examples/data-table"]) {
+    await page.goto(url + "#" + section)
+    const [view, demo] = section.split("/")
+    await wait("#" + (view === "examples" ? "demo-" + demo : "view-" + view))
+    for (const dark of [false, true]) {
+      if (await get("html.dark").count() !== Number(dark)) await click("#theme")
+      for (const width of [320,390,768,1024,1280,1440,1920]) {
+        await page.setViewportSize({width, height:900})
+        const size = await page.evaluate(() => document.documentElement.scrollWidth)
+        if (size > width + 1) errors.push({section, width, dark, size})
+      }
+      await page.setViewportSize({width:1280,height:860})
+      await audit(section + (dark ? " dark" : " light"))
+    }
+  }
+  await click("#theme")
+  await navigationFlows(page)
+  await dataFlows(page)
+  await formFlows(page)
   assert.deepEqual(errors, [])
-  console.log('OK – ' + count + ' previews and code dialogs, 5 viewport widths, both themes, keyboard, focus, clipboard, WASM, navigation and axe-core checks at ' + url)
+  console.log('OK – ' + count + ' previews and code pages, 7 viewport widths, both themes, keyboard, focus, clipboard, WASM, navigation and axe-core checks at ' + url)
 } finally {
   if (errors.length) console.error(errors)
   await browser.close()

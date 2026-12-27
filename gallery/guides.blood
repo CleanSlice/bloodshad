@@ -1,0 +1,97 @@
+namespace gallery
+pub struct Guide { pub slug: str, pub name: str, pub body: str }
+pub fn guides() -> Vec<Guide> {
+    [
+        Guide { slug: "introduction", name: "Introduction", body: "Compose a page from Blood functions. Each component returns html.Html so you can nest a button in a card, pass a field into a dialog or return a whole screen from one function. Browse Components to try each example and switch to Code for its compiled source." },
+        Guide { slug: "installation", name: "Installation", body: "Use Blood 0.0.25 and Clang 16 or newer. Run these commands in the directory containing package.blood. The CSS, module and Wasm file must belong to the same release. Load the module once at the root of the page. The Quick Start includes both asset URLs." },
+        Guide { slug: "quick-start", name: "Quick Start", body: "Create a project with blood new demo and enter it. Install both packages from Installation. Replace main.blood with the program below. Run blood check and blood run > index.html. Serve it with python3 -m http.server 4050 and open http://127.0.0.1:4050. Toggle the switch with Space." },
+        Guide { slug: "project-structure", name: "Project Structure", body: "Keep view functions beside the feature that uses them. Use a native main entry to write HTML and a capability-free event function to update state. In this repository ui holds shared components, runtime exports their event loop and gallery builds this site." },
+        Guide { slug: "components", name: "Components", body: "Open the catalogue, filter by category and choose a component name. Copy the example body into a function returning html.Html. Supply distinct IDs when rendering multiple instances. Load any images from your own assets directory." },
+        Guide { slug: "theming", name: "Theming", body: "Set data-scheme on the root element. Load overrides after bloodshad.css. Use the Themes editor to select a palette and copy the resulting primary color and radius. Apply the matching scheme attribute as shown in the selector." },
+        Guide { slug: "dark-mode", name: "Dark Mode", body: "Add class=\"dark\" to the html element. Use semantic foreground and background tokens, including popover and card pairs. This site stores display preferences locally. If storage is blocked, settings last for the open tab." },
+        Guide { slug: "icons", name: "Icons", body: "Use bloodshad.icon(\"heart\") inside an html template. Icons inherit the current text color. Supply an aria-label through Button.attrs when the button has no visible text. Available icon names are listed in ui/icons.blood." },
+        Guide { slug: "forms", name: "Forms", body: "Pair each input with field or label using the same id. Pass required and type constraints on Input, and use attrs for autocomplete and aria-describedby. Native controls retain browser submission and validation. Treat client validation as feedback and validate again on the server." },
+        Guide { slug: "state-management", name: "State Management", body: "For uncontrolled fields pass the initial value and let the browser track edits. For controlled screens decode the previous model in a Blood event handler, apply one action and return render effects for changed regions. See the table and Tasks examples for scoped state." },
+        Guide { slug: "events", name: "Events", body: "Native controls emit input and change. Composite controls bubble bloodshad:change with detail.value. Bind a named action with data-click or data-input and handle it in Blood when building your own Wasm entry. The standard library module handles built-in actions only." },
+        Guide { slug: "webassembly", name: "WebAssembly", body: "Build the event entry as a wasm32 cdylib. The module receives UTF-8 JSON in linear memory, decodes an Event, calls bloodshad.update and writes Effects. Use the bloodshad-module meta tag to select your own client binary. The site uses gallery.dispatch. See the architecture guide for the exact contract." },
+        Guide { slug: "accessibility", name: "Accessibility", body: "Keep source order logical, name controls and link error messages to fields. Test the interface with only a keyboard. Check focus after removing a row or closing a modal. Keep essential content visible without hover. Automated checks complement screen-reader testing." },
+        Guide { slug: "deployment", name: "Deployment", body: "Run make verify in the repository. Serve dist over HTTPS, preserving relative paths. Set application/wasm for Wasm files and a JavaScript MIME type for modules. Hash routes work on static hosts. Keep the version directories from all previous releases intact." },
+    ]
+}
+
+pub fn documentation(starter: str) -> html.Html {
+    let nav: Vec<html.Html> = []
+    let pages: Vec<html.Html> = []
+    let previous = ""
+    for g in guides() {
+        let id = g.slug.clone()
+        let name = g.name.clone()
+        nav.push(html"<a href=\"#docs/$id\">$name</a>")
+        let example = match id {
+            "installation" => codebox("install", "Terminal", install()),
+            "quick-start" => codebox("quick-start", "main.blood", starter),
+            "components" => html"<a href=\"#components\">Browse the catalogue →</a>",
+            "theming" => html"<a href=\"#themes\">Edit a theme →</a>",
+            "forms" => html"<a href=\"#examples/authentication\">Try validation →</a>",
+            "state-management" => html"<a href=\"#examples/tasks\">Open Tasks →</a>",
+            _ => html.Html.empty(),
+        }
+        let link = if previous.is_empty() { html.Html.empty() } else { html"<a href=\"#docs/$previous\">← Previous</a>" }
+        let next = guides_next(id)
+        pages.push(html"""
+            <article id="guide-$id" data-guide hidden>
+              <small>Documentation</small><h1>$name</h1>
+              <p>${g.body}</p>$example
+              <div class="section-heading">$link$next</div>
+            </article>
+            """)
+        previous = id.clone()
+    }
+    html"""
+        <section data-view id="view-docs" hidden tabindex="-1"><div class="manual">
+          <nav class="subnav" aria-label="Guides">${html.Html.concat(nav)}</nav>
+          <div class="reading">${html.Html.concat(pages)}</div>
+        </div></section>
+        """
+}
+
+priv fn guides_next(id: str) -> html.Html {
+    let found = false
+    for g in guides() {
+        if found { return html"<a href=\"#docs/${g.slug}\">${g.name} →</a>" }
+        found = g.slug == id
+    }
+    html"<a href=\"#examples\">Examples →</a>"
+}
+
+pub fn themes() -> html.Html {
+    let options: Vec<bloodshad.Item> = []
+    for name in ["Blood Red","Neutral","Slate","Zinc","Gray","Stone"] {
+        let value = if name == "Blood Red" { "blood" } else { std.text.lower(name) }
+        options.push(bloodshad.Item { text: name.clone(), value: value })
+    }
+    let scheme = bloodshad.native_select("scheme", "Color scheme", options, "blood", html.Attrs.new().set("data-change", "scheme"))
+    let radius = bloodshad.native_select("radius", "Radius", [
+        bloodshad.Item { text: "Square", value: "0" }, bloodshad.Item { text: "4 px", value: "4" },
+        bloodshad.Item { text: "8 px", value: "8" }, bloodshad.Item { text: "12 px", value: "12" },
+        bloodshad.Item { text: "16 px", value: "16" },
+    ], "8", html.Attrs.new().set("data-change", "radius"))
+    let primary = bloodshad.color_picker("accent","Primary color","#ce1834",html.Attrs.new().set("data-input", "accent"))
+    let reset = bloodshad.button(html"Reset", bloodshad.Button { variant: .Outline, attrs: html.Attrs.new().set("data-click","defaults") })
+    let toggle = bloodshad.button(html"Switch theme", bloodshad.Button { attrs: html.Attrs.new().set("data-click","theme") })
+    html"""
+        <section data-view hidden id="view-themes" tabindex="-1">
+          <h1>Themes</h1><p class="summary">Customize the entire site. Your choices stay in this browser.</p>
+          <div class="theme-grid">
+            <div class="bs-stack">
+              ${bloodshad.field("scheme","Palette",scheme)}
+              ${bloodshad.field("accent","Primary color",primary)}
+              ${bloodshad.field("radius","Corner radius",radius)}
+              <div class="bs-row">$toggle$reset</div>
+              ${codebox("theme-code","CSS","")}
+            </div>
+            ${overview("theme")}
+          </div>
+        </section>
+        """
+}

@@ -1,0 +1,38 @@
+namespace gallery
+
+pub fn demos() -> Vec<str> { ["dashboard","authentication","settings","data-table","tasks"] }
+
+pub fn demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    form_demo_event(e, mut out)
+    data_demo_event(e, mut out)
+}
+
+pub fn examples() -> html.Html {
+    let links: Vec<html.Html> = []
+    let views: Vec<html.Html> = []
+    for id in demos() {
+        let name = match id {
+            "authentication" => "Authentication",
+            "settings" => "Settings",
+            "data-table" => "Data table",
+            "tasks" => "Tasks",
+            _ => "Dashboard",
+        }
+        let app = match id {
+            "authentication" => authentication(),
+            "settings" => settings(),
+            "data-table" => table_demo(),
+            "tasks" => tasks_demo(),
+            _ => dashboard(),
+        }
+        links.push(html"<a href=\"#examples/$id\">$name</a>")
+        views.push(html"<article data-demo hidden id=\"demo-$id\" aria-label=\"$name\">$app</article>")
+    }
+    html"""
+        <section data-view hidden id="view-examples" tabindex="-1">
+          <h1>Examples</h1>
+          <nav class="subnav" aria-label="Applications">${html.Html.concat(links)}</nav>
+          ${html.Html.concat(views)}
+        </section>
+        """
+}

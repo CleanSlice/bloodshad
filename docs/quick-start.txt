@@ -1,0 +1,21 @@
+namespace demo
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let save = bloodshad.button(html"Save changes", bloodshad.Button {})
+        let alerts = bloodshad.switch("alerts", "Email alerts", bloodshad.Choice { checked: true })
+        let page = html"""
+            <!doctype html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Bloodshad demo</title>
+              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.css">
+              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.js"></script>
+            </head>
+            <body><main class="bs-stack">$alerts$save</main></body>
+            </html>
+            """
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}
