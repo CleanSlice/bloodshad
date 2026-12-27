@@ -1,0 +1,20 @@
+namespace gallery
+
+pub fn starter_settings() -> html.Html {
+    let email = bloodshad.switch("run-prefs-email", "Email alerts", bloodshad.Choice { checked: true })
+    let push = bloodshad.switch("run-prefs-push", "Push notifications")
+    let digest = bloodshad.native_select("run-prefs-digest", "Digest frequency", [
+        bloodshad.Item { value: "daily", text: "Every day" },
+        bloodshad.Item { value: "weekly", text: "Once a week" },
+        bloodshad.Item { value: "never", text: "Never" }
+    ], "weekly")
+    html"""
+        <form id="run-prefs-form" class="bs-stack" method="dialog">
+          <div class="bs-row">${bloodshad.icon("bell")}<strong>Notifications</strong></div>
+          $email
+          $push
+          ${bloodshad.field("run-prefs-digest", "Digest frequency", digest)}
+          <button type="reset" data-slot="button" data-variant="outline" data-size="sm">Reset to defaults</button>
+        </form>
+        """
+}

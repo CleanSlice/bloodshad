@@ -1,0 +1,18 @@
+namespace gallery
+
+pub fn starter_invoices() -> html.Html {
+    let clients = ["Mira Chan", "Sofia Ross", "Alex Foster", "Owen Reed", "Eva Costa"]
+    let rows: Vec<Vec<str>> = []
+    for i in 0..100 {
+        let amount = 85 + (i * 431 + 390) % 2100
+        rows.push(["INV-${1001 + i}", clients[i % clients.len()].clone(), "$amount.00"])
+    }
+    let table = bloodshad.data_table("run-invoices-table", bloodshad.DataTable {
+        title: "Invoices",
+        headers: ["Invoice", "Client", "Amount"],
+        rows: rows,
+        numeric: [2],
+        limit: 3,
+    })
+    html"<section class=\"run-invoices-panel\" style=\"width:min(100%,500px)\">$table</section>"
+}

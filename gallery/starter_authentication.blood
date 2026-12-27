@@ -1,0 +1,22 @@
+namespace gallery
+
+pub fn starter_authentication() -> html.Html {
+    let email = bloodshad.input("run-auth-email", bloodshad.Input {
+        kind: .Email
+        required: true
+        placeholder: "you@example.com"
+    })
+    let password = bloodshad.password_input("run-auth-password", "Password", true,
+        html.Attrs.new().set("autocomplete", "new-password"))
+    let submit = bloodshad.button(html"Sign in ${bloodshad.icon("arrow-right")}", bloodshad.Button {
+        submit: true
+        attrs: html.Attrs.new().set("formmethod", "dialog")
+    })
+    let content = html"""
+        <div class="bs-row"><strong>Welcome back</strong>${bloodshad.badge(html"Local demo", .Secondary)}</div>
+        ${bloodshad.field("run-auth-email", "Email", email)}
+        ${bloodshad.field("run-auth-password", "Password", password)}
+        $submit
+        """
+    bloodshad.form("run-auth-form", content, "validate", html.Attrs.new().set("autocomplete", "off"))
+}

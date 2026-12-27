@@ -1,0 +1,23 @@
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let body = starter_NAME()
+        let assets = bloodshad.client_assets(body, "https://cleanslice.github.io/bloodshad/v0.4.0")
+        let page = html"""
+            <!doctype html>
+            <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width,initial-scale=1">
+                <title>Bloodshad starter</title>
+                $assets
+                <style>
+                  body { margin:0; padding:24px 16px; color:var(--foreground); font:14px system-ui }
+                  main { max-width:510px; margin:auto }
+                </style>
+              </head>
+              <body><main>$body</main></body>
+            </html>
+            """
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}

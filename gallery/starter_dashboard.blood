@@ -1,0 +1,53 @@
+namespace gallery
+
+priv fn run_dash_month(total: str, weekly: Vec<u32>, bills: [Vec<str>]) -> html.Html {
+    let chart = bloodshad.area_chart(bloodshad.Chart {
+        title: "Weekly revenue in USD", labels: ["W1","W2","W3","W4"], values: weekly.clone()
+    })
+    let items: Vec<html.Html> = []
+    for bill in bills {
+        items.push(bloodshad.item(bill[0], bill[1], html"<b>${bill[2]}</b>"))
+    }
+    html"""
+        <div class="run-dash-body">
+          <div><strong>$total</strong>$chart</div>
+          <div><b>Recent invoices</b>${html.Html.concat(items)}</div>
+        </div>
+        """
+}
+
+pub fn starter_dashboard() -> html.Html {
+    let tabs = bloodshad.tabs("run-dash-month", "Month", [
+        bloodshad.Tab { label: "May", panel: run_dash_month(r"$12,480", [1850,3560,2700,4370], [
+            ["Orbit","Paid",r"$2,400"], ["Off Grid","Pending",r"$980"], ["Form & Field","Paid",r"$1,970"]
+        ]) },
+        bloodshad.Tab { label: "June", panel: run_dash_month(r"$16,280", [2240,4780,3350,5910], [
+            ["Northline","Paid",r"$3,200"], ["Orbit","Paid",r"$2,710"], ["Index","Pending",r"$890"]
+        ]) },
+    ], 1)
+    html"""
+        <style>
+          .run-dash-app { container-type:inline-size; position:relative; font:14px system-ui; color:var(--foreground); --chart-1:#dc193b }
+          .run-dash-app [role=tablist] { position:absolute; right:0; top:0 }
+          .run-dash-app [role=tabpanel] { margin:0; text-align:left; color:inherit }
+          .run-dash-app h3 { margin:0; line-height:38px }
+          .run-dash-body { display:grid; grid-template-columns:1.4fr 1fr; gap:6%; margin-top:12px }
+          .run-dash-body > div > strong { font-size:32px; letter-spacing:-.04em; line-height:1.1 }
+          .run-dash-body [data-slot=item] { padding:7px 0; font-size:13px }
+          .run-dash-body [data-slot=item]:last-child { border:0 }
+          .run-dash-body [data-slot=chart-legend] { justify-content:space-between }
+          .run-dash-body [data-swatch] b, .run-dash-body [data-swatch]::before { display:none }
+          .run-dash-body figure { max-width:278px }
+          .run-dash-body svg { max-height:144px }
+          @container (max-width:400px) {
+            .run-dash-body { display:block; margin:4px 0 }
+            .run-dash-body > div:first-child { display:flex; align-items:center; gap:12px }
+            .run-dash-body > div > strong { font-size:26px }
+            .run-dash-body figure { width:auto; min-width:0; max-width:115px; margin-left:auto }
+            .run-dash-body [data-slot=item] { padding-block:3px }
+            .run-dash-body [data-slot=chart-legend] { display:none }
+          }
+        </style>
+        <section class="run-dash-app"><h3>Revenue</h3>$tabs</section>
+        """
+}
