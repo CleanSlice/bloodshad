@@ -23,7 +23,7 @@ The shared baseline across the eight app and admin surfaces reviewed is small. B
 3. Implement disclosure, tabs, navigation, menus, dialogs and sheets. Use a small DOM adapter for events, focus and browser APIs. Test state transitions both inside Blood and in compiled WebAssembly.
 4. Generate the catalogue and code samples from the very same Blood examples. Add category filtering, keyboard search, grid/list layouts, per-component links, source copying, installation instructions and theme switching.
 5. Check actual generated HTML, keyboard and pointer interaction, small and wide viewports and light and dark themes. Publish the verified static build to GitHub Pages. Test installation from a separate consumer.
-6. Extend coverage in later releases for complex composites such as a command palette, virtualised combobox, calendar, sortable data table and application sidebar. Each needs its own accessibility and interaction tests before inclusion.
+6. Extend coverage in later releases for complex composites such as a virtualised lists, multi-select combobox, calendar, sortable data table and application sidebar. Each needs its own accessibility and interaction tests before inclusion.
 
 ## Acceptance criteria for each port
 
