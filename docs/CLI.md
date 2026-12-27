@@ -3,7 +3,7 @@
 The native Blood CLI runs from a checkout. It finds the source tree relative to its executable. Keep the executable inside `.build` or put that directory on PATH. Use Blood 0.0.25 and the build tools in the [README](../README.md).
 
 ```sh
-git clone --branch v0.2.0 https://github.com/CleanSlice/bloodshad.git
+git clone --branch v0.2.1 https://github.com/CleanSlice/bloodshad.git
 cd bloodshad
 make cli
 export PATH="$PWD/.build:$PATH"

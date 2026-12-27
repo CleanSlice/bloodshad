@@ -2,7 +2,7 @@
 
 [**Explore the components**](https://cleanslice.github.io/bloodshad/#components) · [Documentation](https://cleanslice.github.io/bloodshad/#docs) · [Live examples](https://cleanslice.github.io/bloodshad/#examples) · [Coverage](docs/COMPONENTS.md) · [Blood](https://github.com/anomalyco/blood)
 
-Build web interfaces in Blood. On the [home page](https://bloodshad.org/), choose **Package** to install the library in a Blood project or **CLI** to copy editable sources after [setting up the installer](docs/CLI.md). The copy button takes the entire command, even when it wraps on a phone.
+Build web interfaces in Blood. Open the [home page](https://bloodshad.org/) and copy the **Agent** prompt into your coding assistant. It points to the setup instructions for this release and asks the agent to verify the installation. Choose **Package** for shell commands or **CLI** to copy editable sources after [setting up the installer](docs/CLI.md).
 
 Try the [live playground](https://cleanslice.github.io/bloodshad/#playground). Change a button’s size, disable a switch or drag the progress slider. The preview and the Blood expression update together.
 
@@ -14,6 +14,8 @@ Use the sidebar to copy the installation commands or jump straight to one of fiv
 
 Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
 
+[Compare startup, HTML rendering, DOM updates and download sizes](https://cleanslice.github.io/bloodshad/#benchmarks) for 1, 100 and 1,000 toggles in Bloodshad, React and Vue. The [method and raw data](bench/) include both ordinary static hosting and cross-origin isolation on localhost.
+
 ## Set up
 
 Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and Clang. Blood is pre-alpha. Use the pinned version when working with these examples. Start with a new project.
@@ -23,7 +25,7 @@ blood new demo
 cd demo
 blood toolchain use 0.0.25
 blood pkg add html
-blood pkg add github:CleanSlice/bloodshad@v0.2.0 --path ui --name bloodshad
+blood pkg add github:CleanSlice/bloodshad@v0.2.1 --path ui --name bloodshad
 ```
 
 Use this [tested entry point](docs/quick-start.txt) as `main.blood`. See the [source installer](docs/CLI.md) if you prefer to edit component files in your project.
@@ -41,8 +43,10 @@ pub fn main() fails { std.sys.IoError } {
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.0/bloodshad.js"></script>
+              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.wasm" crossorigin>
+              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js">
+              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.css">
+              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.2.1/bloodshad.js"></script>
             </head>
             <body><main class="bs-stack">$alerts$save</main></body>
             </html>

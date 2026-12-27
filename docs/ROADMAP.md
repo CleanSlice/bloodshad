@@ -1,5 +1,11 @@
 # Roadmap
 
+## Shipped in 0.2.1
+
+- Start installation with a copyable agent prompt and a versioned setup guide.
+- Fetch Wasm in parallel with the adapter and stream compilation on compatible hosts.
+- Publish a [reproducible performance comparison](../bench/) and report the cost of cross-origin isolation separately.
+
 ## Shipped in 0.2.0
 
 1. Preserve the published 0.1.0 client. Build an independent Blood wordmark and a one-page host for the gallery.
@@ -11,6 +17,8 @@
 The source installer copies component families from a local checkout. The browser suite checks all 96 component pages, including chart variants. [Five applications](https://cleanslice.github.io/bloodshad/#examples) exercise the same API.
 
 ## Next release
+
+- Measure the impact of smaller Wasm builds on slower connections. Track startup and transferred bytes together.
 
 - Extend calendar keyboard traversal and localized input. Add async, grouped and multi-value composite pickers.
 - Support variable-height rows, accessible row actions, typed column formatters and server-driven pagination.

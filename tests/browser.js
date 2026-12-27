@@ -33,6 +33,9 @@ async function audit(label) {
 try {
   await page.goto(url + "#components")
   await ready()
+  const modules = await page.evaluate(() => performance.getEntriesByType("resource")
+    .filter(entry => new URL(entry.name).pathname.endsWith("/site.wasm")))
+  assert.equal(modules.length,1,"the Wasm preload should be reused by fetch")
   const count = await get(".tile").count()
   assert.ok(count >= 96)
   assert.deepEqual(await page.evaluate(() => [...document.images].filter(im => !im.naturalWidth).map(im => im.src)), [])

@@ -150,12 +150,13 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
         } else { filter(s, mut out) }
     }
     out.send("title", "", "$title · Bloodshad")
-    let target = if hash == "#playground" { "#playground" } else { "#view-$section" }
+    let anchor = hash == "#playground" || hash == "#benchmarks"
+    let target = if anchor { hash.clone() } else { "#view-$section" }
     out.send("focus", if s.focus_search { "#search" } else { target }, "", "still")
     s.focus_search = false
     s.open_code = false
     out.send("reveal", "[data-view]:not([hidden]) .subnav [aria-current=page]")
-    out.send("reveal", if hash == "#playground" { "#playground" } else { "#page-start" })
+    out.send("reveal", if anchor { target } else { "#page-start" })
 }
 
 priv fn display_mode(mut out: bloodshad.Effects, mode: str) {

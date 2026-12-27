@@ -8,7 +8,7 @@ import { join, resolve } from "node:path"
 import { createServer } from "node:http"
 import assert from "node:assert/strict"
 const local = process.argv.includes("--source")
-const version = "v0.2.0"
+const version = "v0.2.1"
 const packageArgs = [
   ["pkg","add","html"],
   ["pkg","add",`github:CleanSlice/bloodshad@${version}`,"--path","ui","--name","bloodshad"]
@@ -73,6 +73,19 @@ try {
   await ready()
   await page.locator("#alerts").press("Space")
   assert.equal(await page.locator("#alerts").isChecked(),false)
+  if (local) {
+    // Misconfigured static hosts can serve Wasm as opaque bytes. Reuse the response.
+    let requests = 0
+    await page.route("**/bloodshad.wasm", async route => {
+      requests++
+      await route.fulfill({path:join(cwd,"public/bloodshad.wasm"),contentType:"application/octet-stream"})
+    })
+    await page.reload()
+    await ready()
+    await page.locator("#alerts").press("Space")
+    assert.equal(await page.locator("#alerts").isChecked(),false)
+    assert.equal(requests,1)
+  }
   await page.goto(url+"/examples")
   await ready()
   await page.locator("#profile-tab-0").press("End")

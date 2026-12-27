@@ -1,0 +1,112 @@
+namespace gallery
+
+// Only the native site builder reads the measurements. The browser receives rendered panels.
+@derive(std.Json)
+priv struct Measurement {
+    engine: str
+    count: u64
+    renderMs: f64
+    readyMs: f64
+    isolatedMs: f64
+    updateMs: f64
+    jsBytes: u64
+    wasmBytes: u64
+    htmlBytes: u64
+}
+
+@derive(std.Json)
+priv struct TestMachine {
+    cpu: str
+    chromium: str
+    date: str
+}
+
+@derive(std.Json)
+priv struct Measurements {
+    samples: u64
+    environment: TestMachine
+    rows: Vec<Measurement>
+}
+
+priv fn decimal(value: f64) -> str {
+    let tenths = std.f64.round(value * 10.0).to_u64()
+    "${tenths / 10}.${tenths % 10}"
+}
+
+priv fn difference(value: f64, reference: f64) -> str {
+    let percent = std.f64.round(100.0 * (1.0 - value / reference)).to_i64()
+    if percent == 0 { "about the same time as" }
+    else if percent > 0 { "$percent% less time than" }
+    else { "${-percent}% more time than" }
+}
+
+priv fn measurement_panel(data: Measurements, count: u64) -> html.Html {
+    let rows: Vec<Vec<str>> = []
+    let bars: Vec<html.Html> = []
+    let slowest = 0.0
+    for m in data.rows { slowest = std.num.max(slowest, m.readyMs) }
+    let blood = 0.0
+    let react = 0.0
+    let vue = 0.0
+    for m in data.rows {
+        if m.count != count { continue }
+        let name = match m.engine {
+            "bloodshad" => { blood = m.readyMs; "Bloodshad" },
+            "react" => { react = m.readyMs; "React" },
+            _ => { vue = m.readyMs; "Vue" },
+        }
+        let width = html.Css.Value.percent((100.0 * m.readyMs / slowest).to_f32())
+        let fill = html.Attrs.new().css_var("--time",width)
+        bars.push(html"""
+            <div data-engine="${m.engine}">
+              <span>$name</span><span class="time-track" aria-hidden="true" $fill></span>
+              <strong>${decimal(m.readyMs)} ms</strong>
+            </div>
+            """)
+        let size = (m.htmlBytes + m.jsBytes + m.wasmBytes).to_f64() / 1000.0
+        rows.push([name.clone(), "${decimal(m.isolatedMs)} ms", "${decimal(m.renderMs * 1000.0)} µs", "${decimal(m.updateMs * 1000.0)} µs", "${decimal(size)} kB"])
+    }
+    assert blood > 0.0 && react > 0.0 && vue > 0.0
+    let table = bloodshad.table("Isolated startup, HTML rendering, click to DOM update and compressed bytes", ["UI","Isolated","Render","Click","Gzip"],rows)
+    html"""
+        <div class="bench-results" data-toggles="$count">
+          <div class="bench-chart">
+            <h4>Browser startup <span>Lower is better</span></h4>
+            ${html.Html.concat(bars)}
+          </div>
+          $table
+        </div>
+        <p class="bench-result">Bloodshad took ${difference(blood,react)} React and ${difference(blood,vue)} Vue to become interactive in this test.</p>
+        """
+}
+
+pub fn comparison(json: str) -> html.Html fails { std.json.Bad } {
+    let data = std.json.decode<Measurements>(json)?
+    let sizes = bloodshad.tabs("bench","Number of toggles",[
+        bloodshad.Tab { label: "1", panel: measurement_panel(data,1) },
+        bloodshad.Tab { label: "100", panel: measurement_panel(data,100) },
+        bloodshad.Tab { label: "1,000", panel: measurement_panel(data,1000) },
+    ],2)
+    let machine = data.environment
+    html"""
+        <section id="benchmarks" class="home-comparison" aria-labelledby="bench-title" tabindex="-1">
+          <div class="bench-title">
+            <h3 id="bench-title">0 JavaScript frameworks</h3>
+            <p>Blood renders HTML. A JavaScript adapter connects WebAssembly to the DOM.</p>
+          </div>
+          <span class="bench-label" aria-hidden="true">Toggles</span>
+          $sizes
+          <p class="bench-key">Startup measures navigation to ready on a static host. Isolated repeats it with cross-origin isolation. Render measures HTML generation, Click measures a DOM update, and Gzip includes HTML, JS and Wasm.</p>
+          <div class="bench-foot">
+            <p>Medians from ${data.samples} runs on localhost · Chromium ${machine.chromium.split(".")[0]} · ${machine.cpu} · ${machine.date}</p>
+            <a href="https://github.com/CleanSlice/bloodshad/tree/main/bench" target="_blank" rel="noopener">Method and raw data ${bloodshad.icon("arrow-up-right")}</a>
+          </div>
+        </section>
+        """
+}
+
+test "compare readiness medians in both directions" {
+    assert decimal(39.109) == "39.1"
+    assert difference(8.0,10.0) == "20% less time than"
+    assert difference(12.0,10.0) == "20% more time than"
+}

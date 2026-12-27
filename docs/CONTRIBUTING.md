@@ -27,6 +27,8 @@ node tests/consumer.js --source
 
 Check small screens and keyboard behavior manually. A new component needs source extraction, a unique anchor and accessible naming. Extend interaction tests and document any limitations. The consumer test reads the rendered Copy code text, compiles it in a separate package and exercises its standalone module.
 
+For a performance change, follow the [benchmark protocol](../bench/README.md). Compare the same hosting profile, preserve the raw samples and report the workload and browser. The main build uses the committed report and does not install comparison clients.
+
 ## Release
 
 Create a new version directory, update the manifest, site links, README, tests and changelog, then rerun all checks. Publish the verified source commit and a new annotated tag. Copy the generated site into the Pages branch with all older release directories intact. Compare older directories against the previous Pages commit before pushing. Keep earlier tags immutable.

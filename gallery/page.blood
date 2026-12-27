@@ -27,7 +27,7 @@ pub fn codebox(id: str, label: str, value: str) -> html.Html {
 }
 
 pub fn install() -> str {
-    "blood pkg add html\nblood pkg add github:CleanSlice/bloodshad@v0.2.0 --path ui --name bloodshad"
+    "blood pkg add html\nblood pkg add github:CleanSlice/bloodshad@v0.2.1 --path ui --name bloodshad"
 }
 
 priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Html {
@@ -36,7 +36,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
     let arrow = icon("arrow-up-right")
     let brackets = icon("code-xml")
     let emit = if slug == "command" { "command-example" } else if slug == "dropdown-menu" { "menu-example" } else { "example" }
-    let url = "https://github.com/CleanSlice/bloodshad/blob/v0.2.0/ui/${entry.source}.blood"
+    let url = "https://github.com/CleanSlice/bloodshad/blob/v0.2.1/ui/${entry.source}.blood"
     let info = notes(slug)
     html"""
         <article class="tile" data-slug="$slug" data-category="${entry.category}" data-file="${entry.source}" id="tile-$slug">
@@ -76,6 +76,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
 }
 
 pub struct Sources {
+    pub benchmarks: html.Html
     pub examples: str
     pub api: str
     pub blocks: str
@@ -108,6 +109,8 @@ pub fn page(src: Sources) -> html.Html {
         <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="description" content="Explore, try and copy shadcn-style UI components written in Blood.">
         <meta name="bloodshad-module" content="site.wasm">
+        <link rel="preload" as="fetch" href="site.wasm" crossorigin>
+        <link rel="modulepreload" href="bloodshad.js">
         <meta property="og:title" content="Bloodshad — UI components for Blood">
         <meta property="og:image" content="https://cleanslice.github.io/bloodshad/assets/social.png">
         <meta name="twitter:card" content="summary_large_image">
@@ -118,7 +121,7 @@ pub fn page(src: Sources) -> html.Html {
         <link rel="stylesheet" href="assets/data-demos.css"><link rel="stylesheet" href="assets/form-demos.css">
         <link rel="stylesheet" href="assets/component-index.css"><link rel="stylesheet" href="assets/themes.css">
         <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
-        <link rel="stylesheet" href="assets/home.css">
+        <link rel="stylesheet" href="assets/home.css"><link rel="stylesheet" href="assets/benchmarks.css">
         <script type="module" src="bloodshad.js"></script>
         </head>
         <body data-mount="start">
@@ -127,7 +130,7 @@ pub fn page(src: Sources) -> html.Html {
         <main class="content" aria-labelledby="page-title" tabindex="0">
         <div class="wrap">
           <div id="page-start" aria-hidden="true"></div>
-          ${home(count, playground(src.playground))}
+          ${home(count, playground(src.playground), src.benchmarks)}
           <section data-view id="view-components" hidden tabindex="-1">
             <p class="intro summary"><span id="count">$count</span> components. Open a preview to see the API, examples and source.</p>
             ${toolbar()}
@@ -141,7 +144,7 @@ pub fn page(src: Sources) -> html.Html {
           ${examples()}
           ${blocks(src.blocks)}
           ${themes()}
-          <footer class="bottom"><span>Bloodshad · v0.2.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
+          <footer class="bottom"><span>Bloodshad · v0.2.1</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
         </div></main>
         </div>
         <div id="notice" role="status"></div>

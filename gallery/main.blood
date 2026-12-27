@@ -23,7 +23,7 @@ test "gallery examples produce markup" {
     }
 }
 
-pub fn main() fails { std.sys.IoError, std.Malformed } {
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let registry = ""
         for entry in catalogue(false) { registry.push("${entry.slug} ${entry.source}\n") }
@@ -35,6 +35,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         }
         let result = page(Sources {
             examples: source, api: api
+            benchmarks: comparison(std.sys.Fs.read_text("bench/results.json")?)?
             blocks: std.sys.Fs.read_text("gallery/blocks.blood")?
             starter: std.sys.Fs.read_text("docs/quick-start.txt")?
             playground: std.sys.Fs.read_text("gallery/playground.blood")?

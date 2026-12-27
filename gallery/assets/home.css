@@ -69,7 +69,7 @@
 .benefit-grid h3 svg { font-size:17px; stroke-width:1.7 }
 .benefit-grid h3 svg:last-child { margin-left:auto; font-size:15px; color:var(--muted-foreground) }
 .benefit-grid p { font-size:14px; color:var(--muted-foreground); line-height:1.6; margin:10px 0 0; max-width:50ch }
-#playground { scroll-margin-top:24px; outline:none }
+#playground { scroll-margin-block:24px; outline:none }
 @container content (max-width:959px) {
   .benefit-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .home-command { border-radius:24px; padding-left:16px }

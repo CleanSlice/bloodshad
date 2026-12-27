@@ -27,7 +27,7 @@ export async function homeFlows(page) {
         const rect = selector => view.querySelector(selector).getBoundingClientRect()
         const pane = view.closest(".content").getBoundingClientRect()
         const command = rect("#"+id)
-        const benefits = rect(".benefit-grid")
+        const benefits = rect(".home-comparison")
         return command.top > pane.top && command.bottom < rect("#why-title").top &&
           command.right < rect("[data-arg="+id+"]").left &&
           benefits.top < pane.bottom - 16 && benefits.bottom > pane.bottom
@@ -54,6 +54,21 @@ export async function homeFlows(page) {
   await copy("home-cli")
   await cliTab.press("ArrowLeft")
   await page.setViewportSize({width:390,height:844})
+  await home.locator('a[href="#benchmarks"]:visible').click()
+  const comparison = home.locator("#benchmarks")
+  await home.locator("#benchmarks:focus").waitFor()
+  await page.reload()
+  await page.locator("html[data-bloodshad=ready]").waitFor()
+  await home.locator("#benchmarks:focus").waitFor()
+  const sizes = comparison.getByRole("tablist",{name:"Number of toggles"})
+  for (const [key,count] of [[null,1000],["Home",1],["ArrowRight",100],["End",1000]]) {
+    if (key) await sizes.getByRole("tab",{selected:true}).press(key)
+    const result = comparison.locator(".bench-results:visible")
+    assert.equal(await result.getAttribute("data-toggles"),String(count))
+    assert.equal(await result.locator("tbody tr").count(),3)
+    assert.equal(await result.locator("[data-engine]").count(),3)
+  }
+  await goHome()
   await home.locator('a[href="#playground"]:visible').click()
   const play = page.locator("#playground")
   await page.locator("#playground:focus").waitFor()

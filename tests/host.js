@@ -49,7 +49,7 @@ try {
     assert.deepEqual(inner, [width,height,width])
     assert.ok(await root.locator(".content").evaluate(el => el.scrollWidth <= el.clientWidth + 1))
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
-    const benefits = await root.locator(".benefit-grid").boundingBox()
+    const benefits = await root.locator(".home-comparison").boundingBox()
     assert.ok(benefits.y < height - 24 && benefits.y + benefits.height > height)
     assert.equal(await agent.getAttribute("aria-selected"),"true")
     await root.locator("#home-agent").waitFor()
@@ -64,6 +64,14 @@ try {
     if (width === 1280) await checkCopy("home-package")
     await pkg.press("ArrowLeft")
     await root.locator("#home-agent").waitFor()
+    if (width === 390 || width === 1280) {
+      await root.locator('#view-home a[href="#benchmarks"]:visible').click()
+      await root.locator("#benchmarks:focus").waitFor()
+      await root.locator('#bench-tab-1').click()
+      await root.locator('.bench-results[data-toggles="100"]').waitFor()
+      await root.locator('#bench-tab-1').press("End")
+      await root.locator('.bench-results[data-toggles="1000"]').waitFor()
+    }
     await root.locator('#view-home a[href="#playground"]:visible').click()
     await root.locator("#playground:focus").waitFor()
     await root.locator("#play-tab-2").click()

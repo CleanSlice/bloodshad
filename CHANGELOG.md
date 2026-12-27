@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 · 2026-12-27
 
+- Preload the selected Wasm file and JS adapter in parallel. Stream Wasm compilation where supported and reuse the same response on hosts that serve generic bytes.
+- Open Home with an agent installation prompt. Package and CLI commands remain available.
+- Compare startup, HTML rendering, DOM updates and transfer sizes for three workloads using [reproducible measurements](bench/).
 - Command Dialog now places the search field first so opening the dialog focuses it without requesting autofocus when an embedded page loads.
 
 ## Website updates
