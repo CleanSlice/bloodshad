@@ -1,73 +1,158 @@
-/* Leave the heading and the first part of the benefits in the reading pane. */
-.home-install [data-slot=tabs] {
-  min-height:calc(100cqh - 24px - clamp(96px,12cqh,120px));
-  display:grid;
-  grid-template-rows:auto 1fr;
-  grid-template-columns:minmax(0,1fr);
-  justify-items:center;
+/* Keep the project and install tabs independent from controls in the live examples. */
+.home-install {
+  width:min(100%,940px); margin:0 auto; text-align:center;
+  display:grid; grid-template-columns:minmax(0,1fr);
 }
-.home-install [role=tablist] { border-radius:999px; gap:2px }
-.home-install [role=tab] {
-  min-width:88px; height:32px; padding:0 16px;
-  font-size:14px; font-weight:500; letter-spacing:-.015em;
-  border-radius:999px; border:1px solid transparent;
+.home-install > [data-slot=tabs] { display:contents }
+.home-install > [data-slot=tabs] > [role=tablist] { grid-row:1; justify-self:center; border-radius:999px; gap:2px }
+.home-install > [data-slot=tabs] > [role=tablist] > button {
+  min-width:88px; height:32px; padding:0 16px; border-radius:999px;
+  font-size:14px; font-weight:500; letter-spacing:-.015em; border:1px solid transparent;
 }
+.home-install > [data-slot=tabs] > [role=tablist] [aria-selected=true] { border-color:var(--border); box-shadow:var(--shadow) }
 .home-install [role=tab]:hover { color:var(--foreground) }
-.home-install [role=tab][aria-selected=true] { border-color:var(--border); box-shadow:var(--shadow) }
-.home-install [role=tabpanel] {
-  align-self:center; width:min(100%,864px); margin:0; padding:clamp(12px,8cqh - 27px,40px) 0;
-  border-radius:var(--radius);
-}
 .home-install [role=tabpanel]:focus-visible { outline:2px solid var(--ring); outline-offset:4px }
-.home-start h2 {
-  color:var(--foreground); margin:0 0 28px; font-size:clamp(25px,3.2cqw,30px);
-  line-height:1.2; font-weight:560; letter-spacing:-.04em; text-wrap:balance;
+.home-install > h2 {
+  color:var(--foreground); margin:clamp(22px,5.5cqh,60px) 0 10px; font-size:clamp(29px,4.1cqw,43px);
+  line-height:1.1; font-weight:605; letter-spacing:-.05em; text-wrap:balance;
 }
+.home-install .home-facts { margin:0; font-size:15px }
+.home-install > [data-slot=tabs] > [role=tabpanel] { margin-top:22px }
+#get-started-panel-0 > [data-slot=tabs] > [role=tablist] { background:none; gap:6px; padding:0; max-width:100%; flex-wrap:wrap; justify-content:center }
+#get-started-panel-0 > [data-slot=tabs] > [role=tablist] > button {
+  font-weight:500; font-size:14px; letter-spacing:-.015em; height:34px; white-space:nowrap;
+  padding:0 14px; border-radius:999px; border:1px solid transparent;
+}
+#get-started-panel-0 > [data-slot=tabs] > [role=tablist] [aria-selected=true] { background:var(--muted); box-shadow:none; border-color:var(--border) }
+#get-started-panel-0 > [data-slot=tabs] > [role=tabpanel] { margin-top:15px }
 .home-command {
-  display:flex; gap:12px; align-items:center; min-height:58px;
-  position:relative; padding:9px 10px; border-radius:30px; border:2px solid #db1938;
+  display:flex; gap:10px; align-items:center; min-height:68px; width:min(100%,864px); margin:auto;
+  position:relative; padding:12px 14px; border-radius:20px; border:2px solid #db1938;
   box-shadow:0 2px 4px #7901190a,0 6px 25px #b7082612;
   background:var(--background);
 }
-
-.home-command code {
-  flex:1; min-width:0; cursor:text; user-select:all; text-align:left;
-  color:var(--foreground); font:13px/1.6 var(--mono); white-space:normal; text-wrap:balance;
+.command-body { flex:1; min-width:0; text-align:left }
+.command-body code {
+  cursor:text; user-select:all; color:var(--foreground); font:13px/1.6 var(--mono);
+  white-space:normal; overflow-wrap:anywhere;
 }
-.home-command code span { white-space:nowrap }
-.home-command:has(#home-agent) { padding-block:15px; border-radius:20px }
-
-.home-command #home-agent {
-  font:400 14px/1.55 Inter,system-ui,sans-serif; letter-spacing:-.01em;
-  overflow-wrap:anywhere; text-wrap:pretty;
+.manual-install { padding:24px 0 54px }
+.manual-install code span { white-space:nowrap }
+.command-body:has([data-slot=toggle]) code { font:450 15px/1.5 Inter,system-ui,sans-serif; letter-spacing:-.012em }
+.command-body:has([aria-pressed=false]) .setup,
+:is(.command-body,.run-head) button[aria-pressed=false] span + span,
+:is(.command-body,.run-head) button[aria-pressed=true] span:first-child { display:none }
+.command-body button[data-slot=toggle] {
+  border:0; padding:0; display:inline; height:auto; background:none; box-shadow:none;
+  margin-left:8px; min-height:24px; color:var(--muted-foreground); font-size:12px;
+  text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--input);
 }
-.home-command [data-slot=button] {
-  width:36px; height:36px; flex:none; border-radius:50%; box-shadow:none;
-  color:var(--muted-foreground); background:var(--muted);
+.command-body button:hover { color:var(--foreground) }
+.home-command [data-slot=button] { flex:none; border-radius:12px }
+.home-command [data-click=drips] {
+  width:32px; height:36px; color:var(--muted-foreground); background:transparent;
+  box-shadow:none; display:none;
 }
-.home-command [data-slot=button]:hover { color:var(--foreground); background:var(--accent) }
-.home-command [data-click=drips] { color:var(--muted-foreground); background:transparent; display:none }
 .home-command [data-click=drips][aria-pressed=true] { color:#db1938 }
 @media (prefers-reduced-motion:no-preference) {
   .home-command [data-click=drips] { display:inline-flex }
   html[data-bloodshad=ready] .home-command:has([data-click=drips][aria-pressed=true])::after {
     content:""; position:absolute; pointer-events:none; inset:calc(100% + 1px) 0 auto;
-    height:200px; background:url(drips.svg) no-repeat top center / 100% 100%;
-    mask-image:linear-gradient(#000 72%, transparent);
+    height:144px; background:url(drips.svg) no-repeat top center / 100% 100%;
+    mask-image:linear-gradient(#000 12%, transparent 72%);
   }
-  .home-install .home-speed { margin-top:32px }
-  @container content (max-width:749px) {
-    html[data-bloodshad=ready] .home-command:has([data-click=drips][aria-pressed=true])::after { height:39px }
-    .home-install .home-speed { margin-top:42px }
-  }
-  @container content (max-height:540px) {
-    html[data-bloodshad=ready] .home-command:has([data-click=drips][aria-pressed=true])::after { height:21px }
-    .home-install .home-speed { margin-top:22px }
-  }
+  .home-install .home-speed { margin-top:38px }
 }
-.home-start p { margin:14px 0 0; line-height:20px; text-wrap:balance }
-.home-start p a { display:inline-flex; gap:2px; align-items:center; color:var(--foreground) }
-.home-start p a:hover { text-decoration:underline; text-underline-offset:3px }
+.manual-install p { margin:14px 0 0; line-height:20px; text-wrap:balance }
+.manual-install p a { display:inline-flex; gap:2px; align-items:center; color:var(--foreground) }
+.manual-install p a:hover { text-decoration:underline; text-underline-offset:3px }
+.agent-run {
+  margin:clamp(24px,4.6cqh,48px) auto 0; display:grid; grid-template-columns:minmax(265px, .82fr) minmax(0,1.6fr);
+  border:1px solid var(--border); border-radius:calc(var(--radius) + 10px); background:var(--background);
+  text-align:left; color:var(--foreground); box-shadow:0 2px 5px #00000005;
+}
+.run-log,.run-result { padding:20px 24px; min-width:0 }
+.run-log {
+  background:var(--panel); border-radius:inherit; border-top-right-radius:0; border-bottom-right-radius:0;
+  border-right:1px solid var(--border); display:flex; flex-direction:column;
+}
+.run-head,.run-log li,.build-values,.run-result > a,.run-log > a,.visit-stats { display:flex; align-items:center }
+.run-head,.build-values { justify-content:space-between }
+.run-head h3 { font-size:clamp(13px,1.5cqw,14px); margin:0; font-weight:580; letter-spacing:-.02em }
+.run-head [data-slot=button] { padding-inline:9px; background:var(--background); font-size:12px; height:30px }
+.run-head button::before {
+  content:""; border:5px solid transparent; border-left:7px solid currentColor; border-right:0;
+}
+.run-head button[aria-pressed=true]::before { width:8px; height:8px; border:0; background:currentColor; border-radius:1px }
+.run-log p { margin:18px 0; color:var(--muted-foreground); display:flex; align-items:baseline; gap:8px }
+.run-log p strong { font-size:30px; font-weight:580; color:var(--foreground); line-height:1.2; letter-spacing:-.04em }
+.run-log ol { list-style:none; margin:0 0 18px; padding:0; flex:1 }
+.run-log li { color:var(--step-color,inherit); gap:10px; position:relative; height:33px; font-size:13px }
+.run-log li + li::before { content:""; position:absolute; left:8px; bottom:25px; height:16px; border-left:1px solid var(--input) }
+.run-log li span { display:grid; place-items:center; width:17px; height:17px; border-radius:50%; color:#137448; background:#dcf5e8 }
+.run-log li svg { width:12px; height:12px; stroke-width:2.5 }
+.dark .run-log li span { background:#183a2a; color:#74e5ab }
+.run-log time { margin-left:auto; font:12px var(--mono); color:var(--muted-foreground) }
+/* The stage is set by the Blood timer. Keep the timeline and replay in sync. */
+:is([data-stage="0"] [data-step="0"],[data-stage="1"] [data-step="1"],
+    [data-stage="2"] [data-step="2"],[data-stage="3"] [data-step="3"]) {
+  --step-color:var(--muted-foreground); --step-mark:hidden; --step-ring:0 0 0 3px #db1938 inset;
+}
+:is([data-stage="0"] [data-step],[data-stage="1"] [data-step="1"] ~ li,
+    [data-stage="2"] [data-step="2"] ~ li) { --step-color:var(--muted-foreground); --step-mark:hidden }
+.run-log li :is(time,svg) { visibility:var(--step-mark,visible) }
+.run-log li span { box-shadow:var(--step-ring,none) }
+.run-log > a,.run-result > a { gap:5px; font-weight:500; font-size:12px; min-height:24px; color:var(--muted-foreground); width:fit-content }
+.run-result { position:relative }
+.run-playback { display:none }
+.agent-run:has([data-click=run-replay][aria-pressed=true]) .run-result > :is(a,[data-slot=tabs]) { visibility:hidden }
+.agent-run:has([data-click=run-replay][aria-pressed=true]) .run-playback {
+  position:absolute; inset:0; padding:inherit; display:flex; flex-direction:column;
+  border-radius:inherit; overflow:hidden;
+}
+.run-playback > div:first-child { display:flex; align-items:center; gap:6px; color:var(--muted-foreground); margin:9px 0 18px }
+.run-playback strong { font-weight:580; font-size:16px }
+.run-playback pre {
+  margin:14px 0 0; font:12px/1.7 var(--mono); color:var(--foreground);
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.run-playback [data-frame] { overflow:hidden; mask-image:linear-gradient(black 80%,transparent) }
+.run-playback [data-frame]:not([data-frame="1"]) { mask-image:none }
+.agent-run [data-frame] { display:none }
+[data-stage="0"] [data-frame="0"],[data-stage="1"] [data-frame="1"],
+[data-stage="2"] [data-frame="2"],[data-stage="3"] [data-frame="3"] { display:block }
+@media (prefers-reduced-motion:no-preference) {
+  .run-playback [data-frame] { animation:reveal-step .2s ease-out }
+  .run-log li span { transition:background-color .2s }
+}
+@keyframes reveal-step { from { opacity:0; transform:translateY(3px) } }
+.run-result > a { float:right; margin-top:6px; color:var(--foreground); font-size:13px }
+.run-log > a:hover,.run-result > a:hover { text-decoration:underline; text-underline-offset:3px }
+.run-result > [data-slot=tabs] > [role=tabpanel] { color:var(--foreground); text-align:left; margin:16px 0 0 }
+.run-preview { min-height:240px; display:grid; place-items:center; grid-template-columns:minmax(0,1fr); font-size:14px }
+.run-preview > :is(.run-dash-app,form) { width:100%; max-width:510px }
+.run-preview > form { max-width:380px }
+.run-preview > form > .bs-row { justify-content:space-between }
+.run-preview #run-prefs-form > .bs-row { justify-content:flex-start }
+.run-result [data-slot=code-block] { margin:0 }
+.run-result pre { max-height:220px; text-align:left; scrollbar-width:thin; font:12px/1.6 var(--mono) }
+.run-invoices-panel [data-slot=data-table] { padding:0; border:0 }
+.run-invoices-panel [data-slot=table] { margin-block:6px }
+.run-invoices-panel :is(th,td) { font-size:12px; padding:7px 5px }
+.run-invoices-panel [data-slot=input] { max-width:100% }
+.bundle-demo { margin:40px 0; scroll-margin-top:24px; outline:none }
+.build-picker { display:grid; grid-template-columns:1fr 1.1fr; gap:28px; align-items:center; padding:22px 24px; border:1px solid var(--border); border-radius:calc(var(--radius) + 6px) }
+.build-picker fieldset { min-width:0; margin:0; padding:0; border:0 }
+.build-picker legend { padding:0; font-weight:500 }
+.build-picker fieldset > div { margin-top:16px; display:flex; flex-wrap:wrap; gap:14px 22px }
+.build-report { font-size:13px }
+.build-values { font-variant-numeric:tabular-nums; gap:8px; flex-wrap:wrap }
+.build-report progress { margin-top:10px; --primary:#d81838 }
+.build-report p,.bundle-demo > p { margin:10px 0 0; color:var(--muted-foreground); font-size:13px }
+.bottom { flex-wrap:wrap }
+.visit-stats { flex-wrap:wrap; gap:6px 16px; font-variant-numeric:tabular-nums }
+.bench-screens [tabindex] { scroll-margin:14px; outline:none }
+.bench-screens [tabindex]:focus h4 { color:var(--primary) }
 .home-benefits .section-heading { margin:0 0 18px }
 .home-benefits .section-heading a { font-size:14px; color:var(--foreground); gap:8px }
 .benefit-grid {
@@ -84,32 +169,59 @@
 #playground { scroll-margin-block:24px; outline:none }
 @container content (max-width:959px) {
   .benefit-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .home-command { border-radius:24px }
-  .home-command code { font-size:12px }
+  .run-log,.run-result { padding:18px }
+  .build-picker { padding:18px; gap:20px }
+  .manual-install code { font-size:12px }
+}
+@container content (max-width:820px) {
+  .agent-run { grid-template-columns:minmax(253px,.8fr) minmax(0,1.3fr) }
+  .run-log,.run-result { padding:14px }
+  .build-picker { grid-template-columns:1fr }
+}
+@container content (max-width:720px) {
+  .home-install > h2 { margin-top:24px; font-size:clamp(26px,6cqw,34px) }
+  .home-install > h2 span { display:block }
+  .home-install .home-facts { font-size:14px }
+  .agent-run { grid-template-columns:minmax(0,1fr); margin-top:24px }
+  .run-result { grid-row:1 }
+  .run-log { border:0; border-top:1px solid var(--border); border-radius:0 0 calc(var(--radius) + 10px) calc(var(--radius) + 10px) }
+  .run-log ol { margin-bottom:10px }
+  .run-log p { margin:8px 0 }
+  .run-preview { min-height:0 }
+  .home-command { padding:10px; gap:8px }
+  .home-command [data-click=copy-code] { width:38px; height:38px; padding:0 }
+  .home-command [data-click=copy-code] span { display:none }
+  .command-body:has([data-slot=toggle]) code { font-size:14px }
+  .home-install .home-speed { margin-top:30px }
+  html[data-bloodshad=ready] .home-command:has([data-click=drips][aria-pressed=true])::after { height:42px }
+  .bottom .visit-stats { order:1; width:100% }
 }
 @container content (max-width:639px) {
   .benefit-grid { grid-template-columns:minmax(0,1fr) }
   .benefit-grid a { padding:18px }
   .home-benefits .section-heading a { font-size:13px; gap:4px }
-  .home-command { padding:12px 8px; gap:8px; border-radius:20px }
-  .home-command [data-click=drips] { width:30px; height:36px }
-  .home-command [data-slot=button] { width:42px; height:42px }
-  .home-start h2 { margin-bottom:22px }
-  .home-install [role=tab] { height:36px }
+  #get-started-panel-0 > [data-slot=tabs] > [role=tablist] { gap:2px }
+  #get-started-panel-0 > [data-slot=tabs] > [role=tablist] > button { font-size:12px; padding:0 7px }
+  .home-install > [data-slot=tabs] > [role=tabpanel] { margin-top:14px }
+  .home-install > [data-slot=tabs] > [role=tablist] > button { min-width:76px; height:34px }
+  .build-picker fieldset > div { gap:12px }
 }
-@container content (max-width:429px) {
+@container content (max-width:460px) {
   .home-command {
-    display:grid; grid-template-columns:minmax(0,1fr) 40px; gap:6px 8px;
-    padding-left:14px;
+    display:grid; grid-template-columns:minmax(0,1fr) 40px; gap:6px 8px; padding-left:14px;
   }
-  .home-command code { grid-column:1; grid-row:1/3 }
-  .home-command [data-slot=button] { grid-column:2; justify-self:center; width:36px; height:36px }
+  .command-body { grid-column:1; grid-row:1/3 }
+  .home-command [data-slot=button] { grid-column:2; justify-self:center }
   .home-command [data-click=drips] { grid-row:2; align-self:start }
   .home-command [data-click=copy-code] { grid-row:1; align-self:end }
+  @media (prefers-reduced-motion:reduce) { .home-command [data-click=copy-code] { grid-row:1/3; align-self:center } }
+  .run-result > a { font-size:12px }
+  .run-result > [data-slot=tabs] > [role=tablist] > button { font-size:12px; padding:0 7px }
+  .build-picker { padding:14px }
+  .build-picker fieldset > div { gap:8px; font-size:13px }
 }
-@container content (max-height:510px) {
-  .home-start h2 { margin-bottom:12px }
-  .home-start p { margin-top:10px }
-  .home-command:has(#home-agent) { padding-block:8px }
-  .home-command #home-agent { font-size:13px; line-height:1.45 }
+@container content (max-width:388px) {
+  #get-started-panel-0 > [data-slot=tabs] > [role=tablist] { display:grid; grid-template-columns:1fr 1fr }
+  .run-result > a { gap:2px }
+  .run-result > [data-slot=tabs] > [role=tablist] > button { padding:0 6px }
 }

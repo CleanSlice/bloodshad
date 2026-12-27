@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/home.css"><link rel="stylesheet" href="assets/benchmarks.css">
 <script type="module" src="bloodshad.js"></script>
+<script type="module" src="assets/visit.js"></script>
 </head>
 <body data-mount="start">
 <div class="workspace">
@@ -114,37 +115,590 @@
 <div class="wrap">
   <div id="page-start" aria-hidden="true"></div>
   <section data-view id="view-home" tabindex="-1">
-  <div class="home-install"><div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Installation method"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-0" tabindex="0" aria-selected="true" aria-controls="get-started-panel-0" >Agent</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-1" tabindex="-1" aria-selected="false" aria-controls="get-started-panel-1" >Package</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-2" tabindex="-1" aria-selected="false" aria-controls="get-started-panel-2" >CLI</button></div><div role="tabpanel" tabindex="0" id="get-started-panel-0" aria-labelledby="get-started-tab-0" ><div class="home-start">
-  <h2>Build ridiculously fast UIs in Blood</h2>
-  <div class="home-facts">96 components. No React or Vue required.</div>
+  <div class="home-install">
+  <h2>Fast to build. <span>Ridiculously fast to run.</span></h2>
+  <p class="home-facts">96 Blood components for your coding agent. No React or Vue required.</p>
+  <div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Installation method"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-0" tabindex="0" aria-selected="true" aria-controls="get-started-panel-0" >Agent</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-1" tabindex="-1" aria-selected="false" aria-controls="get-started-panel-1" >Package</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="get-started-tab-2" tabindex="-1" aria-selected="false" aria-controls="get-started-panel-2" >CLI</button></div><div role="tabpanel" tabindex="0" id="get-started-panel-0" aria-labelledby="get-started-tab-0" ><div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Choose a starter"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="starters-tab-0" tabindex="0" aria-selected="true" aria-controls="starters-panel-0" >Dashboard</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="starters-tab-1" tabindex="-1" aria-selected="false" aria-controls="starters-panel-1" >Authentication</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="starters-tab-2" tabindex="-1" aria-selected="false" aria-controls="starters-panel-2" >Data table</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="starters-tab-3" tabindex="-1" aria-selected="false" aria-controls="starters-panel-3" >Settings</button></div><div role="tabpanel" tabindex="0" id="starters-panel-0" aria-labelledby="starters-tab-0" ><div class="home-start">
   <div class="home-command">
-    <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
   <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
   <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
 </svg></button>
-    <code id="home-agent">Install Bloodshad v0.4.0 in this project. Use bloodshad.client_assets to select the client. Run blood check. Follow https://raw.githubusercontent.com/<wbr>CleanSlice/<wbr>bloodshad/<wbr>v0.4.0/<wbr>README.md</code>
-    <button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-click="copy-code" data-arg="home-agent" aria-label="Copy agent prompt" title="Copy agent prompt" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg></button>
-  </div>
-  <a class="home-speed" href="#benchmarks" data-click="startup-results">
-  <span class="speed-test">Local startup · 1,000 toggles</span>
+  <div class="command-body"><code id="home-agent"><span class="setup">Install Bloodshad v0.4.0 in this Blood project using Blood 0.0.25. </span>Build a revenue dashboard with May and June tabs, a weekly area chart and recent invoices. Use sample data.<span class="setup"> Use public Bloodshad components and bloodshad.client_assets with the matching CSS and runtime. Run blood check, render with blood run and verify the interaction in a browser. Follow https://raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md</span></code><button type="button" data-slot="toggle" data-bs-item data-click="toggle" data-keydown="toggle" aria-label="Full prompt" aria-pressed="false" id="more-home-agent" aria-controls="home-agent" data-bs-root=""><span>Full prompt</span><span>Less</span></button></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="default" data-click="copy-code" data-arg="home-agent" aria-label="Copy agent prompt" title="Copy agent prompt" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>Copy prompt</span></button>
+</div>
+  <a class="home-speed screen-speed" href="#test-dashboard" title="Local screen benchmark, measured separately from the preview">
+  <span class="speed-test">Dashboard test · localhost</span>
   <span class="speed-values">
-    <span><strong>−55%</strong> vs shadcn/ui</span>
-    <span><strong>−79%</strong> vs shadcn-vue</span>
+    <span><strong>8.6 ms</strong> ready</span>
+    <span>37.2 kB gzip</span>
+    <span><strong>−54%</strong> vs shadcn/ui</span>
+    <span><strong>−52%</strong> vs shadcn-vue</span>
   </span>
   <span class="speed-link">Benchmarks <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
 </a>
-  <p>Paste this prompt into your coding agent.</p>
-</div></div><div role="tabpanel" tabindex="0" id="get-started-panel-1" aria-labelledby="get-started-tab-1" hidden><div class="home-start">
-  <h2>Build ridiculously fast UIs in Blood</h2>
-  <div class="home-facts">96 components. No React or Vue required.</div>
+  <div class="agent-run" data-bs-root id="run-dashboard">
+  <section class="run-log">
+  <div class="run-head"><h3>Recorded agent run</h3><button type="button" data-slot="button" data-variant="outline" data-size="sm" data-click="run-replay" id="replay-dashboard" aria-pressed="false" aria-busy="false"><span>Replay</span><span>Skip</span></button></div>
+  <p><strong>40s</strong> to first build</p>
+  <ol><li data-step="0"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Install Bloodshad<time datetime="PT3S">3s</time></li><li data-step="1"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Add chart and invoices<time datetime="PT36S">36s</time></li><li data-step="2"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Run blood check<time datetime="PT38S">38s</time></li><li data-step="3"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Render HTML<time datetime="PT40S">40s</time></li></ol>
+  <a href="https://github.com/CleanSlice/bloodshad/blob/main/docs/AGENT-RUNS.md" target="_blank" rel="noopener">102 prompt tokens · 0 build retries <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+</section>
+  <div class="run-result">
+    <a href="#examples/dashboard">Open example <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+    <div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Starter view"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-dashboard-tab-0" tabindex="0" aria-selected="true" aria-controls="result-dashboard-panel-0" >Preview</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-dashboard-tab-1" tabindex="-1" aria-selected="false" aria-controls="result-dashboard-panel-1" >Code</button></div><div role="tabpanel" tabindex="0" id="result-dashboard-panel-0" aria-labelledby="result-dashboard-tab-0" ><div class="run-preview"><style>
+  .run-dash-app { container-type:inline-size; position:relative; font:14px system-ui; color:var(--foreground); --chart-1:#dc193b }
+  .run-dash-app [role=tablist] { position:absolute; right:0; top:0 }
+  .run-dash-app [role=tabpanel] { margin:0; text-align:left; color:inherit }
+  .run-dash-app h3 { margin:0; line-height:38px }
+  .run-dash-body { display:grid; grid-template-columns:1.4fr 1fr; gap:6%; margin-top:12px }
+  .run-dash-body > div > strong { font-size:32px; letter-spacing:-.04em; line-height:1.1 }
+  .run-dash-body [data-slot=item] { padding:7px 0; font-size:13px }
+  .run-dash-body [data-slot=item]:last-child { border:0 }
+  .run-dash-body [data-slot=chart-legend] { justify-content:space-between }
+  .run-dash-body [data-swatch] b, .run-dash-body [data-swatch]::before { display:none }
+  .run-dash-body figure { max-width:278px }
+  .run-dash-body svg { max-height:144px }
+  @container (max-width:400px) {
+    .run-dash-body { display:block; margin:4px 0 }
+    .run-dash-body > div:first-child { display:flex; align-items:center; gap:12px }
+    .run-dash-body > div > strong { font-size:26px }
+    .run-dash-body figure { width:auto; min-width:0; max-width:115px; margin-left:auto }
+    .run-dash-body [data-slot=item] { padding-block:3px }
+    .run-dash-body [data-slot=chart-legend] { display:none }
+  }
+</style>
+<section class="run-dash-app"><h3>Revenue</h3><div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Month"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="run-dash-month-tab-0" tabindex="-1" aria-selected="false" aria-controls="run-dash-month-panel-0" >May</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="run-dash-month-tab-1" tabindex="0" aria-selected="true" aria-controls="run-dash-month-panel-1" >June</button></div><div role="tabpanel" tabindex="0" id="run-dash-month-panel-0" aria-labelledby="run-dash-month-tab-0" hidden><div class="run-dash-body">
+  <div><strong>$12,480</strong><figure data-slot="chart"><svg viewBox="0 -28 320 178" role="group" aria-label="Weekly revenue in USD"><path d="M8 16H312M8 56H312M8 96H312M8 136H312" fill="none" stroke="var(--border)" stroke-dasharray="3 3"></path><polygon points="8,136 8.0,86.0 109.0,39.0 210.0,62.0 312.0,16.0 312,136" fill="var(--chart-1)" opacity=".14"></polygon><polyline points=" 8.0,86.0 109.0,39.0 210.0,62.0 312.0,16.0" stroke="var(--chart-1)" stroke-linejoin="round" stroke-width="2.4" fill="none"></polyline><g tabindex="0" role="img" aria-label="W1 1850" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="8" cy="86" r="3" fill="var(--chart-1)"></circle>
+<circle cx="8" cy="86" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W1 <b>1850</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W2 3560" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="109" cy="39" r="3" fill="var(--chart-1)"></circle>
+<circle cx="109" cy="39" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W2 <b>3560</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W3 2700" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="210" cy="62" r="3" fill="var(--chart-1)"></circle>
+<circle cx="210" cy="62" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W3 <b>2700</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W4 4370" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="312" cy="16" r="3" fill="var(--chart-1)"></circle>
+<circle cx="312" cy="16" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W4 <b>4370</b></span></div></foreignObject></g></svg><div data-slot="chart-legend" role="group" aria-label="Weekly revenue in USD"><span data-swatch="1">W1 <b>1850</b></span><span data-swatch="1">W2 <b>3560</b></span><span data-swatch="1">W3 <b>2700</b></span><span data-swatch="1">W4 <b>4370</b></span></div></figure></div>
+  <div><b>Recent invoices</b><div data-slot="item"><div><strong>Orbit</strong><small>Paid</small></div><b>$2,400</b></div><div data-slot="item"><div><strong>Off Grid</strong><small>Pending</small></div><b>$980</b></div><div data-slot="item"><div><strong>Form &amp; Field</strong><small>Paid</small></div><b>$1,970</b></div></div>
+</div></div><div role="tabpanel" tabindex="0" id="run-dash-month-panel-1" aria-labelledby="run-dash-month-tab-1" ><div class="run-dash-body">
+  <div><strong>$16,280</strong><figure data-slot="chart"><svg viewBox="0 -28 320 178" role="group" aria-label="Weekly revenue in USD"><path d="M8 16H312M8 56H312M8 96H312M8 136H312" fill="none" stroke="var(--border)" stroke-dasharray="3 3"></path><polygon points="8,136 8.0,91.0 109.0,39.0 210.0,68.0 312.0,16.0 312,136" fill="var(--chart-1)" opacity=".14"></polygon><polyline points=" 8.0,91.0 109.0,39.0 210.0,68.0 312.0,16.0" stroke="var(--chart-1)" stroke-linejoin="round" stroke-width="2.4" fill="none"></polyline><g tabindex="0" role="img" aria-label="W1 2240" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="8" cy="91" r="3" fill="var(--chart-1)"></circle>
+<circle cx="8" cy="91" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W1 <b>2240</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W2 4780" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="109" cy="39" r="3" fill="var(--chart-1)"></circle>
+<circle cx="109" cy="39" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W2 <b>4780</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W3 3350" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="210" cy="68" r="3" fill="var(--chart-1)"></circle>
+<circle cx="210" cy="68" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W3 <b>3350</b></span></div></foreignObject></g><g tabindex="0" role="img" aria-label="W4 5910" data-slot="tooltip" data-focusin="tip" data-pointerover="tip" data-keydown="tip-key"><circle cx="312" cy="16" r="3" fill="var(--chart-1)"></circle>
+<circle cx="312" cy="16" r="8" fill="transparent"></circle><foreignObject x="0" y="-28" width="320" height="28"><div xmlns="http://www.w3.org/1999/xhtml"><span role="tooltip" data-slot="chart-tooltip">W4 <b>5910</b></span></div></foreignObject></g></svg><div data-slot="chart-legend" role="group" aria-label="Weekly revenue in USD"><span data-swatch="1">W1 <b>2240</b></span><span data-swatch="1">W2 <b>4780</b></span><span data-swatch="1">W3 <b>3350</b></span><span data-swatch="1">W4 <b>5910</b></span></div></figure></div>
+  <div><b>Recent invoices</b><div data-slot="item"><div><strong>Northline</strong><small>Paid</small></div><b>$3,200</b></div><div data-slot="item"><div><strong>Orbit</strong><small>Paid</small></div><b>$2,710</b></div><div data-slot="item"><div><strong>Index</strong><small>Pending</small></div><b>$890</b></div></div>
+</div></div></div></section></div></div><div role="tabpanel" tabindex="0" id="result-dashboard-panel-1" aria-labelledby="result-dashboard-tab-1" hidden><div data-slot="code-block">
+  <div class="bs-code-head"><span>main.blood</span><button type="button" data-copy data-click="copy-code" data-arg="starter-source-dashboard"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code id="starter-source-dashboard">namespace demo
+
+priv fn run_dash_month(total: str, weekly: Vec&lt;u32&gt;, bills: [Vec&lt;str&gt;]) -&gt; html.Html {
+    let chart = bloodshad.area_chart(bloodshad.Chart {
+        title: &quot;Weekly revenue in USD&quot;, labels: [&quot;W1&quot;,&quot;W2&quot;,&quot;W3&quot;,&quot;W4&quot;], values: weekly.clone()
+    })
+    let items: Vec&lt;html.Html&gt; = []
+    for bill in bills {
+        items.push(bloodshad.item(bill[0], bill[1], html&quot;&lt;b&gt;${bill[2]}&lt;/b&gt;&quot;))
+    }
+    html&quot;&quot;&quot;
+        &lt;div class=&quot;run-dash-body&quot;&gt;
+          &lt;div&gt;&lt;strong&gt;$total&lt;/strong&gt;$chart&lt;/div&gt;
+          &lt;div&gt;&lt;b&gt;Recent invoices&lt;/b&gt;${html.Html.concat(items)}&lt;/div&gt;
+        &lt;/div&gt;
+        &quot;&quot;&quot;
+}
+
+pub fn starter_dashboard() -&gt; html.Html {
+    let tabs = bloodshad.tabs(&quot;run-dash-month&quot;, &quot;Month&quot;, [
+        bloodshad.Tab { label: &quot;May&quot;, panel: run_dash_month(r&quot;$12,480&quot;, [1850,3560,2700,4370], [
+            [&quot;Orbit&quot;,&quot;Paid&quot;,r&quot;$2,400&quot;], [&quot;Off Grid&quot;,&quot;Pending&quot;,r&quot;$980&quot;], [&quot;Form &amp; Field&quot;,&quot;Paid&quot;,r&quot;$1,970&quot;]
+        ]) },
+        bloodshad.Tab { label: &quot;June&quot;, panel: run_dash_month(r&quot;$16,280&quot;, [2240,4780,3350,5910], [
+            [&quot;Northline&quot;,&quot;Paid&quot;,r&quot;$3,200&quot;], [&quot;Orbit&quot;,&quot;Paid&quot;,r&quot;$2,710&quot;], [&quot;Index&quot;,&quot;Pending&quot;,r&quot;$890&quot;]
+        ]) },
+    ], 1)
+    html&quot;&quot;&quot;
+        &lt;style&gt;
+          .run-dash-app { container-type:inline-size; position:relative; font:14px system-ui; color:var(--foreground); --chart-1:#dc193b }
+          .run-dash-app [role=tablist] { position:absolute; right:0; top:0 }
+          .run-dash-app [role=tabpanel] { margin:0; text-align:left; color:inherit }
+          .run-dash-app h3 { margin:0; line-height:38px }
+          .run-dash-body { display:grid; grid-template-columns:1.4fr 1fr; gap:6%; margin-top:12px }
+          .run-dash-body &gt; div &gt; strong { font-size:32px; letter-spacing:-.04em; line-height:1.1 }
+          .run-dash-body [data-slot=item] { padding:7px 0; font-size:13px }
+          .run-dash-body [data-slot=item]:last-child { border:0 }
+          .run-dash-body [data-slot=chart-legend] { justify-content:space-between }
+          .run-dash-body [data-swatch] b, .run-dash-body [data-swatch]::before { display:none }
+          .run-dash-body figure { max-width:278px }
+          .run-dash-body svg { max-height:144px }
+          @container (max-width:400px) {
+            .run-dash-body { display:block; margin:4px 0 }
+            .run-dash-body &gt; div:first-child { display:flex; align-items:center; gap:12px }
+            .run-dash-body &gt; div &gt; strong { font-size:26px }
+            .run-dash-body figure { width:auto; min-width:0; max-width:115px; margin-left:auto }
+            .run-dash-body [data-slot=item] { padding-block:3px }
+            .run-dash-body [data-slot=chart-legend] { display:none }
+          }
+        &lt;/style&gt;
+        &lt;section class=&quot;run-dash-app&quot;&gt;&lt;h3&gt;Revenue&lt;/h3&gt;$tabs&lt;/section&gt;
+        &quot;&quot;&quot;
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let body = starter_dashboard()
+        let assets = bloodshad.client_assets(body, &quot;https://cleanslice.github.io/bloodshad/v0.4.0&quot;)
+        let page = html&quot;&quot;&quot;
+            &lt;!doctype html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+              &lt;head&gt;
+                &lt;meta charset=&quot;utf-8&quot;&gt;
+                &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+                &lt;title&gt;Bloodshad starter&lt;/title&gt;
+                $assets
+                &lt;style&gt;
+                  body { margin:0; padding:24px 16px; color:var(--foreground); font:14px system-ui }
+                  main { max-width:510px; margin:auto }
+                &lt;/style&gt;
+              &lt;/head&gt;
+              &lt;body&gt;&lt;main&gt;$body&lt;/main&gt;&lt;/body&gt;
+            &lt;/html&gt;
+            &quot;&quot;&quot;
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}
+</code></pre>
+</div></div></div>
+    <div class="run-playback" aria-hidden="true">
+  <div><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg> Condensed replay</div>
+  <div data-frame="0">
+  <strong>Install packages</strong>
+  <pre><code>blood new demo
+cd demo
+blood pkg add html
+blood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad</code></pre>
+</div><div data-frame="1">
+  <strong>Write main.blood</strong>
+  <pre><code>priv fn run_dash_month(total: str, weekly: Vec&lt;u32&gt;, bills: [Vec&lt;str&gt;]) -&gt; html.Html {
+    let chart = bloodshad.area_chart(bloodshad.Chart {
+        title: &quot;Weekly revenue in USD&quot;, labels: [&quot;W1&quot;,&quot;W2&quot;,&quot;W3&quot;,&quot;W4&quot;], values: weekly.clone()
+    })
+    let items: Vec&lt;html.Html&gt; = []
+    for bill in bills {
+        items.push(bloodshad.item(bill[0], bill[1], html&quot;&lt;b&gt;${bill[2]}&lt;/b&gt;&quot;))
+    }
+    html&quot;&quot;&quot;
+        &lt;div class=&quot;run-dash-body&quot;&gt;
+          &lt;div&gt;&lt;strong&gt;$total&lt;/strong&gt;$chart&lt;/div&gt;
+          &lt;div&gt;&lt;b&gt;Recent invoices&lt;/b&gt;${html.Html.concat(items)}&lt;/div&gt;
+        &lt;/div&gt;
+        &quot;&quot;&quot;
+}
+
+pub fn starter_dashboard() -&gt; html.Html {
+    let tabs = bloodshad.tabs(&quot;run-dash-month&quot;, &quot;Month&quot;, [
+        bloodshad.Tab { label: &quot;May&quot;, panel: run_dash_month(r&quot;$12,480&quot;, [1850,3560,2700,4370], [
+            [&quot;Orbit&quot;,&quot;Paid&quot;,r&quot;$2,400&quot;], [&quot;Off Grid&quot;,&quot;Pending&quot;,r&quot;$980&quot;], [&quot;Form &amp; Field&quot;,&quot;Paid&quot;,r&quot;$1,970&quot;]
+        ]) },
+        bloodshad.Tab { label: &quot;June&quot;, panel: run_dash_month(r&quot;$16,280&quot;, [2240,4780,3350,5910], [
+            [&quot;Northline&quot;,&quot;Paid&quot;,r&quot;$3,200&quot;], [&quot;Orbit&quot;,&quot;Paid&quot;,r&quot;$2,710&quot;], [&quot;Index&quot;,&quot;Pending&quot;,r&quot;$890&quot;]
+        ]) },
+    ], 1)
+    html&quot;&quot;&quot;
+        &lt;style&gt;
+          .run-dash-app { container-type:inline-size; position:relative; font:14px system-ui; color:var(--foreground); --chart-1:#dc193b }
+          .run-dash-app [role=tablist] { position:absolute; right:0; top:0 }
+          .run-dash-app [role=tabpanel] { margin:0; text-align:left; color:inherit }
+          .run-dash-app h3 { margin:0; line-height:38px }
+          .run-dash-body { display:grid; grid-template-columns:1.4fr 1fr; gap:6%; margin-top:12px }
+          .run-dash-body &gt; div &gt; strong { font-size:32px; letter-spacing:-.04em; line-height:1.1 }
+          .run-dash-body [data-slot=item] { padding:7px 0; font-size:13px }
+          .run-dash-body [data-slot=item]:last-child { border:0 }
+          .run-dash-body [data-slot=chart-legend] { justify-content:space-between }
+          .run-dash-body [data-swatch] b, .run-dash-body [data-swatch]::before { display:none }
+          .run-dash-body figure { max-width:278px }
+          .run-dash-body svg { max-height:144px }
+          @container (max-width:400px) {
+            .run-dash-body { display:block; margin:4px 0 }
+            .run-dash-body &gt; div:first-child { display:flex; align-items:center; gap:12px }
+            .run-dash-body &gt; div &gt; strong { font-size:26px }
+            .run-dash-body figure { width:auto; min-width:0; max-width:115px; margin-left:auto }
+            .run-dash-body [data-slot=item] { padding-block:3px }
+            .run-dash-body [data-slot=chart-legend] { display:none }
+          }
+        &lt;/style&gt;
+        &lt;section class=&quot;run-dash-app&quot;&gt;&lt;h3&gt;Revenue&lt;/h3&gt;$tabs&lt;/section&gt;
+        &quot;&quot;&quot;
+}</code></pre>
+</div><div data-frame="2">
+  <strong>Check the project</strong>
+  <pre><code>blood check</code></pre>
+</div><div data-frame="3">
+  <strong>Generate the page</strong>
+  <pre><code>blood run &gt; index.html</code></pre>
+</div>
+</div>
+  </div>
+</div>
+</div></div><div role="tabpanel" tabindex="0" id="starters-panel-1" aria-labelledby="starters-tab-1" hidden><div class="home-start">
   <div class="home-command">
-    <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
   <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
   <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
 </svg></button>
-    <code id="home-package">blood pkg add html &amp;&amp; blood pkg add github:CleanSlice/<wbr>bloodshad@v0.4.0 <span>--path ui</span> <span>--name bloodshad</span></code>
-    <button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-click="copy-code" data-arg="home-package" aria-label="Copy install command" title="Copy install command" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg></button>
+  <div class="command-body"><code id="home-agent-authentication"><span class="setup">Install Bloodshad v0.4.0 in this Blood project using Blood 0.0.25. </span>Build a sign-in form with email validation and a password reveal button. Keep credentials in the browser.<span class="setup"> Use public Bloodshad components and bloodshad.client_assets with the matching CSS and runtime. Run blood check, render with blood run and verify the interaction in a browser. Follow https://raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md</span></code><button type="button" data-slot="toggle" data-bs-item data-click="toggle" data-keydown="toggle" aria-label="Full prompt" aria-pressed="false" id="more-home-agent-authentication" aria-controls="home-agent-authentication" data-bs-root=""><span>Full prompt</span><span>Less</span></button></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="default" data-click="copy-code" data-arg="home-agent-authentication" aria-label="Copy agent prompt" title="Copy agent prompt" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>Copy prompt</span></button>
+</div>
+  <a class="home-speed screen-speed" href="#test-authentication" title="Local screen benchmark, measured separately from the preview">
+  <span class="speed-test">Authentication test · localhost</span>
+  <span class="speed-values">
+    <span><strong>8.0 ms</strong> ready</span>
+    <span>37.0 kB gzip</span>
+    <span><strong>−47%</strong> vs shadcn/ui</span>
+    <span><strong>−36%</strong> vs shadcn-vue</span>
+  </span>
+  <span class="speed-link">Benchmarks <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
+</a>
+  <div class="agent-run" data-bs-root id="run-authentication">
+  <section class="run-log">
+  <div class="run-head"><h3>Recorded agent run</h3><button type="button" data-slot="button" data-variant="outline" data-size="sm" data-click="run-replay" id="replay-authentication" aria-pressed="false" aria-busy="false"><span>Replay</span><span>Skip</span></button></div>
+  <p><strong>22s</strong> to first build</p>
+  <ol><li data-step="0"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Install Bloodshad<time datetime="PT3S">3s</time></li><li data-step="1"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Add email and password<time datetime="PT19S">19s</time></li><li data-step="2"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Run blood check<time datetime="PT20S">20s</time></li><li data-step="3"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Render HTML<time datetime="PT22S">22s</time></li></ol>
+  <a href="https://github.com/CleanSlice/bloodshad/blob/main/docs/AGENT-RUNS.md" target="_blank" rel="noopener">100 prompt tokens · 0 build retries <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+</section>
+  <div class="run-result">
+    <a href="#examples/authentication">Open example <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+    <div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Starter view"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-authentication-tab-0" tabindex="0" aria-selected="true" aria-controls="result-authentication-panel-0" >Preview</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-authentication-tab-1" tabindex="-1" aria-selected="false" aria-controls="result-authentication-panel-1" >Code</button></div><div role="tabpanel" tabindex="0" id="result-authentication-panel-0" aria-labelledby="result-authentication-tab-0" ><div class="run-preview"><form data-slot="form" method="post" id="run-auth-form" data-bs-root data-submit="validate" autocomplete="off"><div class="bs-row"><strong>Welcome back</strong><span data-slot="badge" data-variant="secondary">Local demo</span></div>
+<div data-slot="field"><label data-slot="label" for="run-auth-email">Email</label><input data-slot="input" type="email" id="run-auth-email" name="run-auth-email" value="" placeholder="you@example.com" required></div>
+<div data-slot="field"><label data-slot="label" for="run-auth-password">Password</label><div data-bs-root data-slot="password-input"><div data-slot="input-group"><input data-slot="input" type="password" id="run-auth-password" name="run-auth-password" value="" placeholder="" autocomplete="new-password" aria-label="Password" required><button type="button" data-slot="button" data-variant="ghost" data-size="sm" data-click="password" aria-controls="run-auth-password" aria-pressed="false" aria-busy="false">Show</button></div></div></div>
+<button type="submit" data-slot="button" data-variant="default" data-size="default" formmethod="dialog" aria-busy="false">Sign in <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button><output role="status"></output></form></div></div><div role="tabpanel" tabindex="0" id="result-authentication-panel-1" aria-labelledby="result-authentication-tab-1" hidden><div data-slot="code-block">
+  <div class="bs-code-head"><span>main.blood</span><button type="button" data-copy data-click="copy-code" data-arg="starter-source-authentication"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code id="starter-source-authentication">namespace demo
+
+pub fn starter_authentication() -&gt; html.Html {
+    let email = bloodshad.input(&quot;run-auth-email&quot;, bloodshad.Input {
+        kind: .Email
+        required: true
+        placeholder: &quot;you@example.com&quot;
+    })
+    let password = bloodshad.password_input(&quot;run-auth-password&quot;, &quot;Password&quot;, true,
+        html.Attrs.new().set(&quot;autocomplete&quot;, &quot;new-password&quot;))
+    let submit = bloodshad.button(html&quot;Sign in ${bloodshad.icon(&quot;arrow-right&quot;)}&quot;, bloodshad.Button {
+        submit: true
+        attrs: html.Attrs.new().set(&quot;formmethod&quot;, &quot;dialog&quot;)
+    })
+    let content = html&quot;&quot;&quot;
+        &lt;div class=&quot;bs-row&quot;&gt;&lt;strong&gt;Welcome back&lt;/strong&gt;${bloodshad.badge(html&quot;Local demo&quot;, .Secondary)}&lt;/div&gt;
+        ${bloodshad.field(&quot;run-auth-email&quot;, &quot;Email&quot;, email)}
+        ${bloodshad.field(&quot;run-auth-password&quot;, &quot;Password&quot;, password)}
+        $submit
+        &quot;&quot;&quot;
+    bloodshad.form(&quot;run-auth-form&quot;, content, &quot;validate&quot;, html.Attrs.new().set(&quot;autocomplete&quot;, &quot;off&quot;))
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let body = starter_authentication()
+        let assets = bloodshad.client_assets(body, &quot;https://cleanslice.github.io/bloodshad/v0.4.0&quot;)
+        let page = html&quot;&quot;&quot;
+            &lt;!doctype html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+              &lt;head&gt;
+                &lt;meta charset=&quot;utf-8&quot;&gt;
+                &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+                &lt;title&gt;Bloodshad starter&lt;/title&gt;
+                $assets
+                &lt;style&gt;
+                  body { margin:0; padding:24px 16px; color:var(--foreground); font:14px system-ui }
+                  main { max-width:510px; margin:auto }
+                &lt;/style&gt;
+              &lt;/head&gt;
+              &lt;body&gt;&lt;main&gt;$body&lt;/main&gt;&lt;/body&gt;
+            &lt;/html&gt;
+            &quot;&quot;&quot;
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}
+</code></pre>
+</div></div></div>
+    <div class="run-playback" aria-hidden="true">
+  <div><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg> Condensed replay</div>
+  <div data-frame="0">
+  <strong>Install packages</strong>
+  <pre><code>blood new demo
+cd demo
+blood pkg add html
+blood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad</code></pre>
+</div><div data-frame="1">
+  <strong>Write main.blood</strong>
+  <pre><code>pub fn starter_authentication() -&gt; html.Html {
+    let email = bloodshad.input(&quot;run-auth-email&quot;, bloodshad.Input {
+        kind: .Email
+        required: true
+        placeholder: &quot;you@example.com&quot;
+    })
+    let password = bloodshad.password_input(&quot;run-auth-password&quot;, &quot;Password&quot;, true,
+        html.Attrs.new().set(&quot;autocomplete&quot;, &quot;new-password&quot;))
+    let submit = bloodshad.button(html&quot;Sign in ${bloodshad.icon(&quot;arrow-right&quot;)}&quot;, bloodshad.Button {
+        submit: true
+        attrs: html.Attrs.new().set(&quot;formmethod&quot;, &quot;dialog&quot;)
+    })
+    let content = html&quot;&quot;&quot;
+        &lt;div class=&quot;bs-row&quot;&gt;&lt;strong&gt;Welcome back&lt;/strong&gt;${bloodshad.badge(html&quot;Local demo&quot;, .Secondary)}&lt;/div&gt;
+        ${bloodshad.field(&quot;run-auth-email&quot;, &quot;Email&quot;, email)}
+        ${bloodshad.field(&quot;run-auth-password&quot;, &quot;Password&quot;, password)}
+        $submit
+        &quot;&quot;&quot;
+    bloodshad.form(&quot;run-auth-form&quot;, content, &quot;validate&quot;, html.Attrs.new().set(&quot;autocomplete&quot;, &quot;off&quot;))
+}</code></pre>
+</div><div data-frame="2">
+  <strong>Check the project</strong>
+  <pre><code>blood check</code></pre>
+</div><div data-frame="3">
+  <strong>Generate the page</strong>
+  <pre><code>blood run &gt; index.html</code></pre>
+</div>
+</div>
   </div>
+</div>
+</div></div><div role="tabpanel" tabindex="0" id="starters-panel-2" aria-labelledby="starters-tab-2" hidden><div class="home-start">
+  <div class="home-command">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
+  <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+</svg></button>
+  <div class="command-body"><code id="home-agent-data-table"><span class="setup">Install Bloodshad v0.4.0 in this Blood project using Blood 0.0.25. </span>Build a searchable invoice table with numeric sorting, row selection and pagination. Generate 100 sample invoices.<span class="setup"> Use public Bloodshad components and bloodshad.client_assets with the matching CSS and runtime. Run blood check, render with blood run and verify the interaction in a browser. Follow https://raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md</span></code><button type="button" data-slot="toggle" data-bs-item data-click="toggle" data-keydown="toggle" aria-label="Full prompt" aria-pressed="false" id="more-home-agent-data-table" aria-controls="home-agent-data-table" data-bs-root=""><span>Full prompt</span><span>Less</span></button></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="default" data-click="copy-code" data-arg="home-agent-data-table" aria-label="Copy agent prompt" title="Copy agent prompt" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>Copy prompt</span></button>
+</div>
+  <a class="home-speed screen-speed" href="#test-data-table" title="Local screen benchmark, measured separately from the preview">
+  <span class="speed-test">Data table test · localhost</span>
+  <span class="speed-values">
+    <span><strong>14.3 ms</strong> ready</span>
+    <span>153.5 kB gzip</span>
+    <span><strong>−31%</strong> vs shadcn/ui</span>
+    <span><strong>−23%</strong> vs shadcn-vue</span>
+  </span>
+  <span class="speed-link">Benchmarks <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
+</a>
+  <div class="agent-run" data-bs-root id="run-data-table">
+  <section class="run-log">
+  <div class="run-head"><h3>Recorded agent run</h3><button type="button" data-slot="button" data-variant="outline" data-size="sm" data-click="run-replay" id="replay-data-table" aria-pressed="false" aria-busy="false"><span>Replay</span><span>Skip</span></button></div>
+  <p><strong>27s</strong> to first build</p>
+  <ol><li data-step="0"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Install Bloodshad<time datetime="PT2S">2s</time></li><li data-step="1"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Build the invoice table<time datetime="PT25S">25s</time></li><li data-step="2"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Run blood check<time datetime="PT26S">26s</time></li><li data-step="3"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Render HTML<time datetime="PT27S">27s</time></li></ol>
+  <a href="https://github.com/CleanSlice/bloodshad/blob/main/docs/AGENT-RUNS.md" target="_blank" rel="noopener">100 prompt tokens · 0 build retries <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+</section>
+  <div class="run-result">
+    <a href="#examples/data-table">Open example <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+    <div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Starter view"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-data-table-tab-0" tabindex="0" aria-selected="true" aria-controls="result-data-table-panel-0" >Preview</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-data-table-tab-1" tabindex="-1" aria-selected="false" aria-controls="result-data-table-panel-1" >Code</button></div><div role="tabpanel" tabindex="0" id="result-data-table-panel-0" aria-labelledby="result-data-table-tab-0" ><div class="run-preview"><section class="run-invoices-panel" style="width:min(100%,500px)"><div data-slot="data-table" id="run-invoices-table" data-bs-root data-state="{&quot;title&quot;:&quot;Invoices&quot;,&quot;headers&quot;:[&quot;Invoice&quot;,&quot;Client&quot;,&quot;Amount&quot;],&quot;rows&quot;:[[&quot;INV-1001&quot;,&quot;Mira Chan&quot;,&quot;475.00&quot;],[&quot;INV-1002&quot;,&quot;Sofia Ross&quot;,&quot;906.00&quot;],[&quot;INV-1003&quot;,&quot;Alex Foster&quot;,&quot;1337.00&quot;],[&quot;INV-1004&quot;,&quot;Owen Reed&quot;,&quot;1768.00&quot;],[&quot;INV-1005&quot;,&quot;Eva Costa&quot;,&quot;99.00&quot;],[&quot;INV-1006&quot;,&quot;Mira Chan&quot;,&quot;530.00&quot;],[&quot;INV-1007&quot;,&quot;Sofia Ross&quot;,&quot;961.00&quot;],[&quot;INV-1008&quot;,&quot;Alex Foster&quot;,&quot;1392.00&quot;],[&quot;INV-1009&quot;,&quot;Owen Reed&quot;,&quot;1823.00&quot;],[&quot;INV-1010&quot;,&quot;Eva Costa&quot;,&quot;154.00&quot;],[&quot;INV-1011&quot;,&quot;Mira Chan&quot;,&quot;585.00&quot;],[&quot;INV-1012&quot;,&quot;Sofia Ross&quot;,&quot;1016.00&quot;],[&quot;INV-1013&quot;,&quot;Alex Foster&quot;,&quot;1447.00&quot;],[&quot;INV-1014&quot;,&quot;Owen Reed&quot;,&quot;1878.00&quot;],[&quot;INV-1015&quot;,&quot;Eva Costa&quot;,&quot;209.00&quot;],[&quot;INV-1016&quot;,&quot;Mira Chan&quot;,&quot;640.00&quot;],[&quot;INV-1017&quot;,&quot;Sofia Ross&quot;,&quot;1071.00&quot;],[&quot;INV-1018&quot;,&quot;Alex Foster&quot;,&quot;1502.00&quot;],[&quot;INV-1019&quot;,&quot;Owen Reed&quot;,&quot;1933.00&quot;],[&quot;INV-1020&quot;,&quot;Eva Costa&quot;,&quot;264.00&quot;],[&quot;INV-1021&quot;,&quot;Mira Chan&quot;,&quot;695.00&quot;],[&quot;INV-1022&quot;,&quot;Sofia Ross&quot;,&quot;1126.00&quot;],[&quot;INV-1023&quot;,&quot;Alex Foster&quot;,&quot;1557.00&quot;],[&quot;INV-1024&quot;,&quot;Owen Reed&quot;,&quot;1988.00&quot;],[&quot;INV-1025&quot;,&quot;Eva Costa&quot;,&quot;319.00&quot;],[&quot;INV-1026&quot;,&quot;Mira Chan&quot;,&quot;750.00&quot;],[&quot;INV-1027&quot;,&quot;Sofia Ross&quot;,&quot;1181.00&quot;],[&quot;INV-1028&quot;,&quot;Alex Foster&quot;,&quot;1612.00&quot;],[&quot;INV-1029&quot;,&quot;Owen Reed&quot;,&quot;2043.00&quot;],[&quot;INV-1030&quot;,&quot;Eva Costa&quot;,&quot;374.00&quot;],[&quot;INV-1031&quot;,&quot;Mira Chan&quot;,&quot;805.00&quot;],[&quot;INV-1032&quot;,&quot;Sofia Ross&quot;,&quot;1236.00&quot;],[&quot;INV-1033&quot;,&quot;Alex Foster&quot;,&quot;1667.00&quot;],[&quot;INV-1034&quot;,&quot;Owen Reed&quot;,&quot;2098.00&quot;],[&quot;INV-1035&quot;,&quot;Eva Costa&quot;,&quot;429.00&quot;],[&quot;INV-1036&quot;,&quot;Mira Chan&quot;,&quot;860.00&quot;],[&quot;INV-1037&quot;,&quot;Sofia Ross&quot;,&quot;1291.00&quot;],[&quot;INV-1038&quot;,&quot;Alex Foster&quot;,&quot;1722.00&quot;],[&quot;INV-1039&quot;,&quot;Owen Reed&quot;,&quot;2153.00&quot;],[&quot;INV-1040&quot;,&quot;Eva Costa&quot;,&quot;484.00&quot;],[&quot;INV-1041&quot;,&quot;Mira Chan&quot;,&quot;915.00&quot;],[&quot;INV-1042&quot;,&quot;Sofia Ross&quot;,&quot;1346.00&quot;],[&quot;INV-1043&quot;,&quot;Alex Foster&quot;,&quot;1777.00&quot;],[&quot;INV-1044&quot;,&quot;Owen Reed&quot;,&quot;108.00&quot;],[&quot;INV-1045&quot;,&quot;Eva Costa&quot;,&quot;539.00&quot;],[&quot;INV-1046&quot;,&quot;Mira Chan&quot;,&quot;970.00&quot;],[&quot;INV-1047&quot;,&quot;Sofia Ross&quot;,&quot;1401.00&quot;],[&quot;INV-1048&quot;,&quot;Alex Foster&quot;,&quot;1832.00&quot;],[&quot;INV-1049&quot;,&quot;Owen Reed&quot;,&quot;163.00&quot;],[&quot;INV-1050&quot;,&quot;Eva Costa&quot;,&quot;594.00&quot;],[&quot;INV-1051&quot;,&quot;Mira Chan&quot;,&quot;1025.00&quot;],[&quot;INV-1052&quot;,&quot;Sofia Ross&quot;,&quot;1456.00&quot;],[&quot;INV-1053&quot;,&quot;Alex Foster&quot;,&quot;1887.00&quot;],[&quot;INV-1054&quot;,&quot;Owen Reed&quot;,&quot;218.00&quot;],[&quot;INV-1055&quot;,&quot;Eva Costa&quot;,&quot;649.00&quot;],[&quot;INV-1056&quot;,&quot;Mira Chan&quot;,&quot;1080.00&quot;],[&quot;INV-1057&quot;,&quot;Sofia Ross&quot;,&quot;1511.00&quot;],[&quot;INV-1058&quot;,&quot;Alex Foster&quot;,&quot;1942.00&quot;],[&quot;INV-1059&quot;,&quot;Owen Reed&quot;,&quot;273.00&quot;],[&quot;INV-1060&quot;,&quot;Eva Costa&quot;,&quot;704.00&quot;],[&quot;INV-1061&quot;,&quot;Mira Chan&quot;,&quot;1135.00&quot;],[&quot;INV-1062&quot;,&quot;Sofia Ross&quot;,&quot;1566.00&quot;],[&quot;INV-1063&quot;,&quot;Alex Foster&quot;,&quot;1997.00&quot;],[&quot;INV-1064&quot;,&quot;Owen Reed&quot;,&quot;328.00&quot;],[&quot;INV-1065&quot;,&quot;Eva Costa&quot;,&quot;759.00&quot;],[&quot;INV-1066&quot;,&quot;Mira Chan&quot;,&quot;1190.00&quot;],[&quot;INV-1067&quot;,&quot;Sofia Ross&quot;,&quot;1621.00&quot;],[&quot;INV-1068&quot;,&quot;Alex Foster&quot;,&quot;2052.00&quot;],[&quot;INV-1069&quot;,&quot;Owen Reed&quot;,&quot;383.00&quot;],[&quot;INV-1070&quot;,&quot;Eva Costa&quot;,&quot;814.00&quot;],[&quot;INV-1071&quot;,&quot;Mira Chan&quot;,&quot;1245.00&quot;],[&quot;INV-1072&quot;,&quot;Sofia Ross&quot;,&quot;1676.00&quot;],[&quot;INV-1073&quot;,&quot;Alex Foster&quot;,&quot;2107.00&quot;],[&quot;INV-1074&quot;,&quot;Owen Reed&quot;,&quot;438.00&quot;],[&quot;INV-1075&quot;,&quot;Eva Costa&quot;,&quot;869.00&quot;],[&quot;INV-1076&quot;,&quot;Mira Chan&quot;,&quot;1300.00&quot;],[&quot;INV-1077&quot;,&quot;Sofia Ross&quot;,&quot;1731.00&quot;],[&quot;INV-1078&quot;,&quot;Alex Foster&quot;,&quot;2162.00&quot;],[&quot;INV-1079&quot;,&quot;Owen Reed&quot;,&quot;493.00&quot;],[&quot;INV-1080&quot;,&quot;Eva Costa&quot;,&quot;924.00&quot;],[&quot;INV-1081&quot;,&quot;Mira Chan&quot;,&quot;1355.00&quot;],[&quot;INV-1082&quot;,&quot;Sofia Ross&quot;,&quot;1786.00&quot;],[&quot;INV-1083&quot;,&quot;Alex Foster&quot;,&quot;117.00&quot;],[&quot;INV-1084&quot;,&quot;Owen Reed&quot;,&quot;548.00&quot;],[&quot;INV-1085&quot;,&quot;Eva Costa&quot;,&quot;979.00&quot;],[&quot;INV-1086&quot;,&quot;Mira Chan&quot;,&quot;1410.00&quot;],[&quot;INV-1087&quot;,&quot;Sofia Ross&quot;,&quot;1841.00&quot;],[&quot;INV-1088&quot;,&quot;Alex Foster&quot;,&quot;172.00&quot;],[&quot;INV-1089&quot;,&quot;Owen Reed&quot;,&quot;603.00&quot;],[&quot;INV-1090&quot;,&quot;Eva Costa&quot;,&quot;1034.00&quot;],[&quot;INV-1091&quot;,&quot;Mira Chan&quot;,&quot;1465.00&quot;],[&quot;INV-1092&quot;,&quot;Sofia Ross&quot;,&quot;1896.00&quot;],[&quot;INV-1093&quot;,&quot;Alex Foster&quot;,&quot;227.00&quot;],[&quot;INV-1094&quot;,&quot;Owen Reed&quot;,&quot;658.00&quot;],[&quot;INV-1095&quot;,&quot;Eva Costa&quot;,&quot;1089.00&quot;],[&quot;INV-1096&quot;,&quot;Mira Chan&quot;,&quot;1520.00&quot;],[&quot;INV-1097&quot;,&quot;Sofia Ross&quot;,&quot;1951.00&quot;],[&quot;INV-1098&quot;,&quot;Alex Foster&quot;,&quot;282.00&quot;],[&quot;INV-1099&quot;,&quot;Owen Reed&quot;,&quot;713.00&quot;],[&quot;INV-1100&quot;,&quot;Eva Costa&quot;,&quot;1144.00&quot;]],&quot;limit&quot;:3,&quot;query&quot;:&quot;&quot;,&quot;page&quot;:0,&quot;sort&quot;:0,&quot;numeric&quot;:[2],&quot;descending&quot;:false,&quot;selected&quot;:[],&quot;hidden&quot;:[],&quot;removed&quot;:[]}">
+  <div class="bs-row"><input data-slot="input" type="search" id="run-invoices-table-search" name="run-invoices-table-search" value="" placeholder="Filter rows…" aria-label="Filter Invoices" data-input="query"><button type="button" data-slot="button" data-variant="outline" data-size="default" popovertarget="run-invoices-table-cols" aria-busy="false">Columns</button><div id="run-invoices-table-cols" popover data-slot="popover"><div class="bs-stack"><label><input type="checkbox" data-change="column" data-arg="1" checked>Client</label><label><input type="checkbox" data-change="column" data-arg="2" checked>Amount</label></div></div></div>
+  <div class="bs-results"><div data-slot="table"><table aria-label="Invoices">
+  <thead><tr><th scope="col">Pick</th><th scope="col" aria-sort="ascending"><button type="button" data-click="sort" data-arg="0">Invoice ↑</button></th><th scope="col" aria-sort="none"><button type="button" data-click="sort" data-arg="1">Client ↕</button></th><th scope="col" aria-sort="none"><button type="button" data-click="sort" data-arg="2">Amount ↕</button></th></tr></thead>
+  <tbody><tr><td><input type="checkbox" data-change="row" data-arg="0" aria-label="Select row 1" ></td><td>INV-1001</td><td>Mira Chan</td><td>475.00</td></tr><tr><td><input type="checkbox" data-change="row" data-arg="1" aria-label="Select row 2" ></td><td>INV-1002</td><td>Sofia Ross</td><td>906.00</td></tr><tr><td><input type="checkbox" data-change="row" data-arg="2" aria-label="Select row 3" ></td><td>INV-1003</td><td>Alex Foster</td><td>1337.00</td></tr></tbody></table>
+</div>
+<div class="bs-row"><button type="button" data-slot="button" data-variant="outline" data-size="sm" data-click="bulk" disabled aria-busy="false">Remove (0)</button><output aria-live="polite">100 rows · 1/34</output>
+  <button type="button" data-click="back" aria-label="Previous rows" disabled>‹</button>
+  <button type="button" data-click="forward" aria-label="Next rows" >›</button>
+</div></div>
+</div></section></div></div><div role="tabpanel" tabindex="0" id="result-data-table-panel-1" aria-labelledby="result-data-table-tab-1" hidden><div data-slot="code-block">
+  <div class="bs-code-head"><span>main.blood</span><button type="button" data-copy data-click="copy-code" data-arg="starter-source-data-table"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code id="starter-source-data-table">namespace demo
+
+pub fn starter_invoices() -&gt; html.Html {
+    let clients = [&quot;Mira Chan&quot;, &quot;Sofia Ross&quot;, &quot;Alex Foster&quot;, &quot;Owen Reed&quot;, &quot;Eva Costa&quot;]
+    let rows: Vec&lt;Vec&lt;str&gt;&gt; = []
+    for i in 0..100 {
+        let amount = 85 + (i * 431 + 390) % 2100
+        rows.push([&quot;INV-${1001 + i}&quot;, clients[i % clients.len()].clone(), &quot;$amount.00&quot;])
+    }
+    let table = bloodshad.data_table(&quot;run-invoices-table&quot;, bloodshad.DataTable {
+        title: &quot;Invoices&quot;,
+        headers: [&quot;Invoice&quot;, &quot;Client&quot;, &quot;Amount&quot;],
+        rows: rows,
+        numeric: [2],
+        limit: 3,
+    })
+    html&quot;&lt;section class=\&quot;run-invoices-panel\&quot; style=\&quot;width:min(100%,500px)\&quot;&gt;$table&lt;/section&gt;&quot;
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let body = starter_invoices()
+        let assets = bloodshad.client_assets(body, &quot;https://cleanslice.github.io/bloodshad/v0.4.0&quot;)
+        let page = html&quot;&quot;&quot;
+            &lt;!doctype html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+              &lt;head&gt;
+                &lt;meta charset=&quot;utf-8&quot;&gt;
+                &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+                &lt;title&gt;Bloodshad starter&lt;/title&gt;
+                $assets
+                &lt;style&gt;
+                  body { margin:0; padding:24px 16px; color:var(--foreground); font:14px system-ui }
+                  main { max-width:510px; margin:auto }
+                &lt;/style&gt;
+              &lt;/head&gt;
+              &lt;body&gt;&lt;main&gt;$body&lt;/main&gt;&lt;/body&gt;
+            &lt;/html&gt;
+            &quot;&quot;&quot;
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}
+</code></pre>
+</div></div></div>
+    <div class="run-playback" aria-hidden="true">
+  <div><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg> Condensed replay</div>
+  <div data-frame="0">
+  <strong>Install packages</strong>
+  <pre><code>blood new demo
+cd demo
+blood pkg add html
+blood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad</code></pre>
+</div><div data-frame="1">
+  <strong>Write main.blood</strong>
+  <pre><code>pub fn starter_invoices() -&gt; html.Html {
+    let clients = [&quot;Mira Chan&quot;, &quot;Sofia Ross&quot;, &quot;Alex Foster&quot;, &quot;Owen Reed&quot;, &quot;Eva Costa&quot;]
+    let rows: Vec&lt;Vec&lt;str&gt;&gt; = []
+    for i in 0..100 {
+        let amount = 85 + (i * 431 + 390) % 2100
+        rows.push([&quot;INV-${1001 + i}&quot;, clients[i % clients.len()].clone(), &quot;$amount.00&quot;])
+    }
+    let table = bloodshad.data_table(&quot;run-invoices-table&quot;, bloodshad.DataTable {
+        title: &quot;Invoices&quot;,
+        headers: [&quot;Invoice&quot;, &quot;Client&quot;, &quot;Amount&quot;],
+        rows: rows,
+        numeric: [2],
+        limit: 3,
+    })
+    html&quot;&lt;section class=\&quot;run-invoices-panel\&quot; style=\&quot;width:min(100%,500px)\&quot;&gt;$table&lt;/section&gt;&quot;
+}</code></pre>
+</div><div data-frame="2">
+  <strong>Check the project</strong>
+  <pre><code>blood check</code></pre>
+</div><div data-frame="3">
+  <strong>Generate the page</strong>
+  <pre><code>blood run &gt; index.html</code></pre>
+</div>
+</div>
+  </div>
+</div>
+</div></div><div role="tabpanel" tabindex="0" id="starters-panel-3" aria-labelledby="starters-tab-3" hidden><div class="home-start">
+  <div class="home-command">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
+  <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+</svg></button>
+  <div class="command-body"><code id="home-agent-settings"><span class="setup">Install Bloodshad v0.4.0 in this Blood project using Blood 0.0.25. </span>Build notification settings with email and push switches, a digest frequency selector and a reset button.<span class="setup"> Use public Bloodshad components and bloodshad.client_assets with the matching CSS and runtime. Run blood check, render with blood run and verify the interaction in a browser. Follow https://raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md</span></code><button type="button" data-slot="toggle" data-bs-item data-click="toggle" data-keydown="toggle" aria-label="Full prompt" aria-pressed="false" id="more-home-agent-settings" aria-controls="home-agent-settings" data-bs-root=""><span>Full prompt</span><span>Less</span></button></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="default" data-click="copy-code" data-arg="home-agent-settings" aria-label="Copy agent prompt" title="Copy agent prompt" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>Copy prompt</span></button>
+</div>
+  <a class="home-speed screen-speed" href="#bundle">
+  <span class="speed-test">Standalone settings</span>
+  <span class="speed-values"><span><strong>0 kB</strong> JS</span><span><strong>0 kB</strong> Wasm</span></span>
+  <span class="speed-link">How it works <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
+</a>
+  <div class="agent-run" data-bs-root id="run-settings">
+  <section class="run-log">
+  <div class="run-head"><h3>Recorded agent run</h3><button type="button" data-slot="button" data-variant="outline" data-size="sm" data-click="run-replay" id="replay-settings" aria-pressed="false" aria-busy="false"><span>Replay</span><span>Skip</span></button></div>
+  <p><strong>15s</strong> to first build</p>
+  <ol><li data-step="0"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Install Bloodshad<time datetime="PT3S">3s</time></li><li data-step="1"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Add notification controls<time datetime="PT12S">12s</time></li><li data-step="2"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Run blood check<time datetime="PT14S">14s</time></li><li data-step="3"><span><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /> </svg></span>Render HTML<time datetime="PT15S">15s</time></li></ol>
+  <a href="https://github.com/CleanSlice/bloodshad/blob/main/docs/AGENT-RUNS.md" target="_blank" rel="noopener">98 prompt tokens · 0 build retries <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+</section>
+  <div class="run-result">
+    <a href="#examples/settings">Open example <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+    <div data-bs-root data-slot="tabs" data-bs-items=":scope > [role=tablist] > [role=tab]"><div role="tablist" aria-label="Starter view"><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-settings-tab-0" tabindex="0" aria-selected="true" aria-controls="result-settings-panel-0" >Preview</button><button type="button" role="tab" data-bs-item data-click="tabs" data-keydown="tabs" id="result-settings-tab-1" tabindex="-1" aria-selected="false" aria-controls="result-settings-panel-1" >Code</button></div><div role="tabpanel" tabindex="0" id="result-settings-panel-0" aria-labelledby="result-settings-tab-0" ><div class="run-preview"><form id="run-prefs-form" class="bs-stack" method="dialog">
+  <div class="bs-row"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> </svg><strong>Notifications</strong></div>
+  <label data-slot="switch"><input type="checkbox" name="run-prefs-email" id="run-prefs-email" checked role="switch"><span aria-hidden="true"></span>Email alerts</label>
+  <label data-slot="switch"><input type="checkbox" name="run-prefs-push" id="run-prefs-push" role="switch"><span aria-hidden="true"></span>Push notifications</label>
+  <div data-slot="field"><label data-slot="label" for="run-prefs-digest">Digest frequency</label><select data-slot="native-select" id="run-prefs-digest" name="run-prefs-digest" aria-label="Digest frequency"><option value="daily">Every day</option><option value="weekly" selected>Once a week</option><option value="never">Never</option></select></div>
+  <button type="reset" data-slot="button" data-variant="outline" data-size="sm">Reset to defaults</button>
+</form></div></div><div role="tabpanel" tabindex="0" id="result-settings-panel-1" aria-labelledby="result-settings-tab-1" hidden><div data-slot="code-block">
+  <div class="bs-code-head"><span>main.blood</span><button type="button" data-copy data-click="copy-code" data-arg="starter-source-settings"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg> Copy code</button></div>
+  <pre tabindex="0"><code id="starter-source-settings">namespace demo
+
+pub fn starter_settings() -&gt; html.Html {
+    let email = bloodshad.switch(&quot;run-prefs-email&quot;, &quot;Email alerts&quot;, bloodshad.Choice { checked: true })
+    let push = bloodshad.switch(&quot;run-prefs-push&quot;, &quot;Push notifications&quot;)
+    let digest = bloodshad.native_select(&quot;run-prefs-digest&quot;, &quot;Digest frequency&quot;, [
+        bloodshad.Item { value: &quot;daily&quot;, text: &quot;Every day&quot; },
+        bloodshad.Item { value: &quot;weekly&quot;, text: &quot;Once a week&quot; },
+        bloodshad.Item { value: &quot;never&quot;, text: &quot;Never&quot; }
+    ], &quot;weekly&quot;)
+    html&quot;&quot;&quot;
+        &lt;form id=&quot;run-prefs-form&quot; class=&quot;bs-stack&quot; method=&quot;dialog&quot;&gt;
+          &lt;div class=&quot;bs-row&quot;&gt;${bloodshad.icon(&quot;bell&quot;)}&lt;strong&gt;Notifications&lt;/strong&gt;&lt;/div&gt;
+          $email
+          $push
+          ${bloodshad.field(&quot;run-prefs-digest&quot;, &quot;Digest frequency&quot;, digest)}
+          &lt;button type=&quot;reset&quot; data-slot=&quot;button&quot; data-variant=&quot;outline&quot; data-size=&quot;sm&quot;&gt;Reset to defaults&lt;/button&gt;
+        &lt;/form&gt;
+        &quot;&quot;&quot;
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let body = starter_settings()
+        let assets = bloodshad.client_assets(body, &quot;https://cleanslice.github.io/bloodshad/v0.4.0&quot;)
+        let page = html&quot;&quot;&quot;
+            &lt;!doctype html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+              &lt;head&gt;
+                &lt;meta charset=&quot;utf-8&quot;&gt;
+                &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+                &lt;title&gt;Bloodshad starter&lt;/title&gt;
+                $assets
+                &lt;style&gt;
+                  body { margin:0; padding:24px 16px; color:var(--foreground); font:14px system-ui }
+                  main { max-width:510px; margin:auto }
+                &lt;/style&gt;
+              &lt;/head&gt;
+              &lt;body&gt;&lt;main&gt;$body&lt;/main&gt;&lt;/body&gt;
+            &lt;/html&gt;
+            &quot;&quot;&quot;
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}
+</code></pre>
+</div></div></div>
+    <div class="run-playback" aria-hidden="true">
+  <div><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" /> </svg> Condensed replay</div>
+  <div data-frame="0">
+  <strong>Install packages</strong>
+  <pre><code>blood new demo
+cd demo
+blood pkg add html
+blood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad</code></pre>
+</div><div data-frame="1">
+  <strong>Write main.blood</strong>
+  <pre><code>pub fn starter_settings() -&gt; html.Html {
+    let email = bloodshad.switch(&quot;run-prefs-email&quot;, &quot;Email alerts&quot;, bloodshad.Choice { checked: true })
+    let push = bloodshad.switch(&quot;run-prefs-push&quot;, &quot;Push notifications&quot;)
+    let digest = bloodshad.native_select(&quot;run-prefs-digest&quot;, &quot;Digest frequency&quot;, [
+        bloodshad.Item { value: &quot;daily&quot;, text: &quot;Every day&quot; },
+        bloodshad.Item { value: &quot;weekly&quot;, text: &quot;Once a week&quot; },
+        bloodshad.Item { value: &quot;never&quot;, text: &quot;Never&quot; }
+    ], &quot;weekly&quot;)
+    html&quot;&quot;&quot;
+        &lt;form id=&quot;run-prefs-form&quot; class=&quot;bs-stack&quot; method=&quot;dialog&quot;&gt;
+          &lt;div class=&quot;bs-row&quot;&gt;${bloodshad.icon(&quot;bell&quot;)}&lt;strong&gt;Notifications&lt;/strong&gt;&lt;/div&gt;
+          $email
+          $push
+          ${bloodshad.field(&quot;run-prefs-digest&quot;, &quot;Digest frequency&quot;, digest)}
+          &lt;button type=&quot;reset&quot; data-slot=&quot;button&quot; data-variant=&quot;outline&quot; data-size=&quot;sm&quot;&gt;Reset to defaults&lt;/button&gt;
+        &lt;/form&gt;
+        &quot;&quot;&quot;
+}</code></pre>
+</div><div data-frame="2">
+  <strong>Check the project</strong>
+  <pre><code>blood check</code></pre>
+</div><div data-frame="3">
+  <strong>Generate the page</strong>
+  <pre><code>blood run &gt; index.html</code></pre>
+</div>
+</div>
+  </div>
+</div>
+</div></div></div></div><div role="tabpanel" tabindex="0" id="get-started-panel-1" aria-labelledby="get-started-tab-1" hidden><div class="home-start manual-install">
+  <div class="home-command">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
+  <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+</svg></button>
+  <div class="command-body"><code id="home-package">blood pkg add html &amp;&amp; blood pkg add github:CleanSlice/<wbr>bloodshad@v0.4.0 <span>--path ui</span> <span>--name bloodshad</span></code></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="icon" data-click="copy-code" data-arg="home-package" aria-label="Copy install command" title="Copy install command" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg></button>
+</div>
   <a class="home-speed" href="#benchmarks" data-click="startup-results">
   <span class="speed-test">Local startup · 1,000 toggles</span>
   <span class="speed-values">
@@ -154,17 +708,15 @@
   <span class="speed-link">Benchmarks <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
 </a>
   <p>Run inside a Blood project. <a href="#installation">Installation guide <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a></p>
-</div></div><div role="tabpanel" tabindex="0" id="get-started-panel-2" aria-labelledby="get-started-tab-2" hidden><div class="home-start">
-  <h2>Build ridiculously fast UIs in Blood</h2>
-  <div class="home-facts">96 components. No React or Vue required.</div>
+</div></div><div role="tabpanel" tabindex="0" id="get-started-panel-2" aria-labelledby="get-started-tab-2" hidden><div class="home-start manual-install">
   <div class="home-command">
-    <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
+  <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-click="drips" aria-label="Animated drops" aria-pressed="true" title="Hide animated drops" aria-busy="false"><svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
   <path d="M10 1C8.7 3.9 3 9.5 3 13.2A7 7 0 0 0 17 13.2C17 9.5 11.3 3.9 10 1Z"/>
   <path d="M6 13.2Q6 16 8.6 17.1" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
 </svg></button>
-    <code id="home-cli">bloodshad init &amp;&amp; bloodshad add <span>--all</span></code>
-    <button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-click="copy-code" data-arg="home-cli" aria-label="Copy install command" title="Copy install command" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg></button>
-  </div>
+  <div class="command-body"><code id="home-cli">bloodshad init &amp;&amp; bloodshad add <span>--all</span></code></div>
+  <button type="button" data-slot="button" data-variant="default" data-size="icon" data-click="copy-code" data-arg="home-cli" aria-label="Copy install command" title="Copy install command" aria-busy="false"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg></button>
+</div>
   <a class="home-speed" href="#benchmarks" data-click="startup-results">
   <span class="speed-test">Local startup · 1,000 toggles</span>
   <span class="speed-values">
@@ -174,7 +726,38 @@
   <span class="speed-link">Benchmarks <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span>
 </a>
   <p>Edit the source in your project. <a href="https://github.com/CleanSlice/bloodshad/blob/v0.4.0/docs/CLI.md" target="_blank" rel="noopener">Set up the CLI first <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></p>
-</div></div></div></div>
+</div></div></div>
+</div>
+  <section class="bundle-demo" id="bundle" tabindex="-1" aria-labelledby="bundle-title">
+  <div class="section-heading">
+    <h2 id="bundle-title">How much code does your page need?</h2>
+    <a href="#docs/webassembly">Build options <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+  </div>
+  <div class="build-picker" data-bs-root data-bs-items="input">
+    <fieldset>
+      <legend>Add components to a page of native form fields.</legend>
+      <div><label data-slot="checkbox"><input type="checkbox" name="use-toggle" id="use-toggle" data-bs-item="" data-change="bundle" value="toggle" checked><span aria-hidden="true"></span>Toggle</label><label data-slot="checkbox"><input type="checkbox" name="use-tabs" id="use-tabs" data-bs-item="" data-change="bundle" value="core"><span aria-hidden="true"></span>Tabs</label><label data-slot="checkbox"><input type="checkbox" name="use-data-table" id="use-data-table" data-bs-item="" data-change="bundle" value="full"><span aria-hidden="true"></span>Data table</label></div>
+    </fieldset>
+    <div class="build-report" aria-live="polite" aria-atomic="true"><div data-build="native" hidden>
+  <div class="build-values"><strong>Native controls</strong><span>0 kB Wasm · 0 kB JS</span></div>
+  <progress data-slot="progress" aria-label="Wasm size relative to Full" max="100" value="0">0%</progress>
+  <p>HTML and CSS are enough for these switches and inputs.</p>
+</div><div data-build="toggle" >
+  <div class="build-values"><strong>Core</strong><span>31.1 kB Wasm · 4.6 kB JS</span></div>
+  <progress data-slot="progress" aria-label="Wasm size relative to Full" max="100" value="21">21%</progress>
+  <p>Compile just Toggle with the CLI to shrink Wasm to 7.9 kB.</p>
+</div><div data-build="core" hidden>
+  <div class="build-values"><strong>Core</strong><span>31.1 kB Wasm · 4.6 kB JS</span></div>
+  <progress data-slot="progress" aria-label="Wasm size relative to Full" max="100" value="21">21%</progress>
+  <p>One Core module handles all the selected controls.</p>
+</div><div data-build="full" hidden>
+  <div class="build-values"><strong>Full</strong><span>146.0 kB Wasm · 4.6 kB JS</span></div>
+  <progress data-slot="progress" aria-label="Wasm size relative to Full" max="100" value="100">100%</progress>
+  <p>Data Table needs sorting, filtering and pagination handlers.</p>
+</div></div>
+  </div>
+  <p>Blood picks a client when it renders your page. Sizes show compressed v0.4.0 files, excluding HTML and CSS.</p>
+</section>
   <section class="home-benefits" aria-labelledby="why-title">
   <div class="section-heading">
     <h2 id="why-title">Why Bloodshad?</h2>
@@ -279,8 +862,8 @@
   <p class="bench-key">Startup measures navigation to ready. Isolated repeats it with cross-origin isolation. Render measures HTML generation. Click ends at the DOM update, before paint. Gzip includes HTML, JS and Wasm.</p>
   <details data-slot="collapsible" ><summary>Compare three application screens</summary><div class="bench-screens">
   <p class="bench-key">Medians from 33 fresh visits per screen on localhost. First paint is the first visible content. DOM measures the first Enter press to the observed change. First input includes the next paint and is rounded to 8 ms.</p>
-  <h4>Dashboard · Change month</h4><div data-slot="table"><table aria-label="Dashboard · Change month"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Core</td><td>16.0 ms</td><td>8.6 ms</td><td>1.5 ms</td><td>8.0 ms</td><td>37.2 kB</td></tr><tr><td>shadcn/ui</td><td>16.0 ms</td><td>18.5 ms</td><td>600.0 µs</td><td>8.0 ms</td><td>90.3 kB</td></tr><tr><td>shadcn-vue</td><td>16.0 ms</td><td>18.0 ms</td><td>1.2 ms</td><td>16.0 ms</td><td>70.7 kB</td></tr></tbody></table></div><h4>Authentication · Reveal password</h4><div data-slot="table"><table aria-label="Authentication · Reveal password"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Core</td><td>12.0 ms</td><td>8.0 ms</td><td>1.3 ms</td><td>8.0 ms</td><td>37.0 kB</td></tr><tr><td>shadcn/ui</td><td>12.0 ms</td><td>15.0 ms</td><td>1.2 ms</td><td>8.0 ms</td><td>84.9 kB</td></tr><tr><td>shadcn-vue</td><td>12.0 ms</td><td>12.5 ms</td><td>1.2 ms</td><td>8.0 ms</td><td>45.4 kB</td></tr></tbody></table></div><h4>Data Table · Sort 100 invoices</h4><div data-slot="table"><table aria-label="Data Table · Sort 100 invoices"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Full</td><td>20.0 ms</td><td>14.3 ms</td><td>4.9 ms</td><td>8.0 ms</td><td>153.5 kB</td></tr><tr><td>shadcn/ui</td><td>20.0 ms</td><td>20.7 ms</td><td>1.9 ms</td><td>8.0 ms</td><td>86.8 kB</td></tr><tr><td>shadcn-vue</td><td>20.0 ms</td><td>18.6 ms</td><td>2.3 ms</td><td>8.0 ms</td><td>47.4 kB</td></tr></tbody></table></div>
-  <p class="bench-key">These fixtures use shared styles and local data. <a href="https://github.com/CleanSlice/bloodshad/blob/main/bench/SCREENS.md" target="_blank" rel="noopener">Screen tests and limitations <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></p>
+  <div id="test-dashboard" tabindex="-1"><h4>Dashboard · Change month</h4><div data-slot="table"><table aria-label="Dashboard · Change month"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Core</td><td>16.0 ms</td><td>8.6 ms</td><td>1.5 ms</td><td>8.0 ms</td><td>37.2 kB</td></tr><tr><td>shadcn/ui</td><td>16.0 ms</td><td>18.5 ms</td><td>600.0 µs</td><td>8.0 ms</td><td>90.3 kB</td></tr><tr><td>shadcn-vue</td><td>16.0 ms</td><td>18.0 ms</td><td>1.2 ms</td><td>16.0 ms</td><td>70.7 kB</td></tr></tbody></table></div></div><div id="test-authentication" tabindex="-1"><h4>Authentication · Reveal password</h4><div data-slot="table"><table aria-label="Authentication · Reveal password"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Core</td><td>12.0 ms</td><td>8.0 ms</td><td>1.3 ms</td><td>8.0 ms</td><td>37.0 kB</td></tr><tr><td>shadcn/ui</td><td>12.0 ms</td><td>15.0 ms</td><td>1.2 ms</td><td>8.0 ms</td><td>84.9 kB</td></tr><tr><td>shadcn-vue</td><td>12.0 ms</td><td>12.5 ms</td><td>1.2 ms</td><td>8.0 ms</td><td>45.4 kB</td></tr></tbody></table></div></div><div id="test-data-table" tabindex="-1"><h4>Data Table · Sort 100 invoices</h4><div data-slot="table"><table aria-label="Data Table · Sort 100 invoices"><thead><tr><th scope="col">UI</th><th scope="col">First paint</th><th scope="col">Ready</th><th scope="col">DOM</th><th scope="col">First input</th><th scope="col">Gzip</th></tr></thead><tbody><tr><td>Bloodshad Full</td><td>20.0 ms</td><td>14.3 ms</td><td>4.9 ms</td><td>8.0 ms</td><td>153.5 kB</td></tr><tr><td>shadcn/ui</td><td>20.0 ms</td><td>20.7 ms</td><td>1.9 ms</td><td>8.0 ms</td><td>86.8 kB</td></tr><tr><td>shadcn-vue</td><td>20.0 ms</td><td>18.6 ms</td><td>2.3 ms</td><td>8.0 ms</td><td>47.4 kB</td></tr></tbody></table></div></div>
+  <p class="bench-key">These separate test pages use shared styles and local data. They omit the library stylesheets and differ from the starter previews. <a href="https://github.com/CleanSlice/bloodshad/blob/main/bench/SCREENS.md" target="_blank" rel="noopener">Screen tests and limitations <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></p>
 </div></details>
   <div class="bench-foot">
     <p>Medians from 33 runs on localhost · Chromium 161 · Apple M5 Pro · 2026-12-27</p>
@@ -5366,7 +5949,11 @@ bloodshad.card(&quot;Storage&quot;, &quot;64 GB of 100 GB used&quot;, usage)</co
     </div>
   </div>
 </section>
-  <footer class="bottom"><span>Bloodshad · v0.4.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></footer>
+  <footer class="bottom">
+    <span>Built with Bloodshad v0.4.0</span>
+    <span class="visit-stats"><span id="visit-ready" hidden></span><span id="visit-wasm" hidden></span><span>0 JS frameworks</span></span>
+    <a href="https://github.com/CleanSlice/bloodshad/tree/main/gallery">View source <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a>
+  </footer>
 </div></main>
 </div>
 <div id="notice" role="status"></div>

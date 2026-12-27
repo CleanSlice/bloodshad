@@ -131,3 +131,21 @@
   .bench-screens td:nth-child(5)::before { content:"First input" }
   .bench-screens td:nth-child(6)::before { content:"Gzip" }
 }
+@container content (max-width:909px) {
+  .screen-speed { display:grid; grid-template-columns:auto auto; gap:4px 12px; padding:7px 16px }
+  .screen-speed .speed-values { grid-row:1; grid-column:1/-1; justify-self:center }
+  .screen-speed .speed-test { justify-self:end }
+  .screen-speed .speed-link { justify-self:start }
+}
+@container content (max-width:600px) {
+  .screen-speed { font-size:12px; padding:8px 12px; gap:4px 8px; border-radius:18px }
+  .screen-speed .speed-values { display:grid; grid-template-columns:auto auto; justify-items:center; row-gap:2px }
+  .screen-speed .speed-values strong { font-size:14px }
+  .screen-speed .speed-values span:nth-child(3) { padding-left:0; margin-left:0 }
+  .screen-speed .speed-values span:nth-child(3)::before { display:none }
+}
+@container content (max-width:379px) {
+  .screen-speed { padding-inline:6px; column-gap:5px }
+  .screen-speed .speed-link { gap:2px }
+  .screen-speed .speed-values span { gap:3px }
+}

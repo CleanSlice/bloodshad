@@ -91,7 +91,7 @@
 :is([data-slot=checkbox],[data-slot=switch]):has(:disabled) { cursor:not-allowed; opacity:.5 }
 [data-slot=checkbox] span { width:17px; height:17px; background:var(--background); border:1px solid var(--input); border-radius:5px; display:grid; place-content:center }
 [data-slot=checkbox] input:checked + span { background:var(--primary); border-color:var(--primary) }
-[data-slot=checkbox] input:checked + span:after { content:""; width:4px; height:8px; border:solid white; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg) }
+[data-slot=checkbox] input:checked + span:after { content:""; width:4px; height:8px; border:solid var(--primary-foreground); border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg) }
 [data-slot=switch] { justify-content:space-between; gap:20px }
 [data-slot=switch] span { order:1; width:36px; height:21px; border-radius:20px; background:var(--input); padding:3px; transition:background .16s }
 [data-slot=switch] span:after { content:""; display:block; width:15px; height:15px; background:#fff; box-shadow:0 1px 3px #0002; border-radius:50%; transition:transform .16s }
