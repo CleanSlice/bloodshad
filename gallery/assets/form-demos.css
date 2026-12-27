@@ -1,72 +1,123 @@
-/* Account flows share the component tokens with the rest of the gallery. */
-.auth-screen, #account-prefs {
-  border:1px solid var(--border);
-  border-radius:calc(var(--radius) * 1.5);
-  background:var(--card);
-  color:var(--card-foreground);
+/* Respond to the space left by the site navigation and embedded previews. */
+#demo-authentication, #demo-settings {
+  container: account / inline-size;
   overflow-wrap:anywhere;
 }
 .auth-screen {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  min-height:530px;
-  overflow:hidden;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  gap:32px;
+  max-width:960px;
 }
-.auth-brand {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:space-between;
-  padding:clamp(28px,4vw,58px);
-  color:#fff;
-  background:
-    linear-gradient(168deg,#131317 10%,transparent 95%),
-    url(wave.svg) center bottom 0 / auto 188px no-repeat,
-    #18181c;
+.auth-guide { padding:20px; background:var(--muted); border-radius:calc(var(--radius) + 4px) }
+.auth-guide p { margin:12px 0 0; color:var(--muted-foreground); font-size:14px; line-height:20px }
+#auth-panel { min-width:0; outline:none }
+:is(#auth-panel,#account-prefs) [data-slot=card] {
+  padding:0;
+  gap:24px;
+  border:0;
+  box-shadow:none;
+  background:transparent;
+  grid-template-columns:minmax(0,1fr);
 }
-.auth-brand h2 {
-  font-size:clamp(32px,3.5vw,54px);
-  line-height:1.06;
-  letter-spacing:-.05em;
-  margin:25px 0 16px;
+.auth-guide h2, :is(#auth-panel,#account-prefs) [data-slot=card] h3 {
+  margin:0;
+  font-weight:600;
+  font-size:16px;
+  line-height:24px;
+  letter-spacing:-.025em;
 }
-.auth-brand p { max-width:34ch; color:#d3d3dc; line-height:1.65; font-size:15px; margin:0 0 48px }
-#auth-panel { display:grid; place-items:center; padding:clamp(20px,4vw,52px); outline:none }
-#auth-panel [data-slot=card] { max-width:356px; width:100%; border:0; padding:0; gap:20px }
-:is(#auth-panel,#account-prefs) [data-slot=card] h3 { font-size:24px; letter-spacing:-.04em; margin-bottom:6px }
-:is(#auth-panel,#account-prefs) form { gap:18px }
-:is(#auth-panel,#account-prefs) [data-slot=field] { min-width:0 }
-:is(#auth-panel,#account-prefs) [data-slot=field] input { min-width:0 }
+:is(#auth-panel,#account-prefs) [data-slot=card] header p {
+  margin-top:4px;
+  font-size:14px;
+  line-height:20px;
+}
+:is(#auth-panel,#account-prefs) [data-slot=field] {
+  min-width:0;
+  gap:6px;
+  grid-template-columns:minmax(0,1fr);
+}
+:is(#auth-panel,#account-prefs) form {
+  display:grid;
+  gap:16px;
+  grid-template-columns:minmax(0,1fr);
+}
+:is(#auth-panel,#account-prefs) [data-slot=label] { font-weight:500; font-size:14px; line-height:20px }
+:is(#auth-panel,#account-prefs) small { font-size:12px; line-height:18px }
+:is(#auth-panel,#account-prefs) [data-slot=field] :is(input,select,textarea) {
+  min-width:0;
+  padding-block:7px;
+  line-height:20px;
+}
+:is(#auth-panel,#account-prefs) [data-slot=field] :is(input,select) { height:36px }
+#auth-panel [data-slot=input-group] input { height:34px }
+#auth-panel [data-slot=input-group] { padding-inline:12px 2px }
+#auth-panel [data-slot=input-group]:has([aria-invalid=true]) { border-color:var(--destructive) }
+:is(#auth-panel,#account-prefs) [data-slot=button][data-size=default] { min-height:36px; height:auto; padding:7px 14px; font-weight:500; line-height:20px }
 :is(#auth-panel,#account-prefs) form:has([aria-invalid=true]) output { color:#b91c1c }
 .dark :is(#auth-panel,#account-prefs) form:has([aria-invalid=true]) output { color:#ff8993 }
-.auth-links { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; margin-inline:-12px }
+.auth-links { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between }
+.auth-links [data-slot=button] { padding-inline:0; color:var(--muted-foreground); font-size:14px }
+.auth-links [data-slot=button]:hover { background:transparent; color:var(--foreground); text-decoration:underline; text-underline-offset:3px }
 
-#account-prefs { --prefs-space:22px; padding:clamp(16px,3.2vw,40px) }
-#account-prefs.compact { --prefs-space:12px }
-.prefs-person,.prefs-person .bs-row { display:flex; align-items:center; gap:14px }
-.prefs-person { justify-content:space-between; flex-wrap:wrap; padding-bottom:var(--prefs-space); border-bottom:1px solid var(--border) }
-.prefs-person small { display:block; color:var(--muted-foreground); font-size:13px }
-#account-prefs [data-slot=tabs] { margin-top:var(--prefs-space) }
-#account-prefs [role=tablist] { max-width:100%; overflow-x:auto; scrollbar-width:thin }
-#account-prefs [role=tab] { flex:none; min-height:34px }
-#account-prefs [role=tabpanel] { text-align:left; color:inherit; margin-top:var(--prefs-space) }
-#account-prefs [data-slot=card] { padding:0; gap:var(--prefs-space); border:0; max-width:570px; margin-inline:auto }
+#account-prefs { --prefs-space:16px; --prefs-gap:24px; max-width:1008px }
+#account-prefs.compact { --prefs-space:10px; --prefs-gap:16px }
+.prefs-person,.prefs-person > .bs-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.prefs-person { justify-content:space-between; padding-bottom:var(--prefs-gap); border-bottom:1px solid var(--border) }
+.prefs-person > .bs-row { flex-wrap:nowrap; min-width:0; max-width:100% }
+.prefs-person [data-slot=avatar] { width:36px; height:36px; font-size:13px }
+.prefs-person strong { font-size:14px; line-height:20px; font-weight:600 }
+.prefs-person small { display:block; color:var(--muted-foreground) }
+.prefs-settings { margin-top:var(--prefs-gap) }
+#prefs-section { height:44px; margin-bottom:var(--prefs-gap) }
+#account-prefs [role=tablist] { display:none }
+#account-prefs [role=tabpanel] { min-width:0; text-align:left; color:inherit; font-size:14px; margin:0 }
+#account-prefs [data-slot=card] { gap:var(--prefs-gap) }
 #account-prefs form button[type=submit] { justify-self:start }
-#account-prefs form,.pref-controls { display:grid; gap:var(--prefs-space) }
+#account-prefs form,.pref-controls { display:grid; gap:var(--prefs-space); grid-template-columns:minmax(0,1fr) }
+.pref-controls { padding-bottom:var(--prefs-gap); border-bottom:1px solid var(--border) }
 #account-prefs [data-slot=item],#account-prefs dialog .bs-row { flex-wrap:wrap }
-#account-prefs [data-slot=switch] span { flex:none }
-#account-prefs > p { border-top:1px solid var(--border); margin:calc(var(--prefs-space) * 1.5) 0 0; padding-top:var(--prefs-space); color:var(--muted-foreground); font-size:13px }
-@media (min-width:860px) {
-  #account-prefs [data-slot=tabs] { display:grid; grid-template-columns:200px minmax(0,1fr); gap:28px }
-  #account-prefs [role=tablist] { flex-direction:column; gap:4px; background:transparent; align-self:start }
-  #account-prefs [role=tab] { text-align:left; font-size:14px }
-  #account-prefs [role=tab][aria-selected=true] { background:var(--muted); box-shadow:none }
-  #account-prefs [role=tabpanel] { margin:0; padding-inline:32px; min-height:340px; border-left:1px solid var(--border) }
+#account-prefs [data-slot=item] { padding:0 0 var(--prefs-space) }
+#account-prefs [data-slot=switch] { justify-content:flex-start; gap:10px; font-weight:400 }
+#account-prefs [data-slot=switch] span { order:0; flex:none }
+#account-prefs [data-slot=switch]:not(:last-child) { padding-bottom:var(--prefs-space); border-bottom:1px solid var(--border) }
+#account-prefs > p { margin:var(--prefs-gap) 0 0; color:var(--muted-foreground); font-size:12px; line-height:18px }
+#account-prefs [data-slot=radio-group] label { font-weight:400 }
+#account-prefs dialog { max-width:min(420px,calc(100% - 32px)) }
+#account-prefs dialog .bs-row { justify-content:flex-end }
+@container account (min-width:700px) {
+  .auth-screen { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:clamp(32px,5cqi,64px) }
 }
-@media (max-width:720px) {
-  .auth-screen { grid-template-columns:minmax(0,1fr); min-height:0 }
-  .auth-brand { padding:20px; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; background-size:100%,75%,auto; background-position:center,right -50% top 10% }
-  .auth-brand > div { display:none }
-  #auth-panel { padding-block:32px }
-  #account-prefs [role=tablist] { display:flex }
+@container account (min-width:896px) {
+  #prefs-section { display:none }
+  #account-prefs [data-slot=tabs] { display:grid; grid-template-columns:208px minmax(0,1fr); gap:32px }
+  #account-prefs [role=tablist] {
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:0;
+    background:transparent;
+    position:sticky;
+    top:24px;
+    align-self:start;
+  }
+  #account-prefs [role=tab] {
+    text-align:left;
+    font-size:14px;
+    line-height:20px;
+    font-weight:400;
+    color:var(--foreground);
+    height:auto;
+    min-height:36px;
+    padding:8px 12px;
+  }
+  #account-prefs [role=tab]:hover { background:var(--accent) }
+  #account-prefs [role=tab][aria-selected=true] { background:var(--muted); box-shadow:none; font-weight:500 }
+  #account-prefs > p { margin-left:240px }
+}
+@container account (max-width:479px) {
+  :is(#auth-panel,#account-prefs) [data-slot=field] :is(input,select,textarea):not([inputmode=numeric]), #prefs-section { font-size:16px }
+  #account-prefs [data-slot=switch] { min-height:36px }
+  #account-prefs form button[type=submit] { width:100% }
 }

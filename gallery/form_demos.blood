@@ -77,16 +77,14 @@ priv fn auth_card(mode: str) -> html.Html {
 }
 
 pub fn authentication() -> html.Html {
-    let sample = bloodshad.badge(html"Local demo", .Outline)
     html"""
         <div class="auth-screen">
-          <div class="auth-brand">
-            <img src="assets/dark.svg" width="137" height="31" alt="Bloodshad">
-            <div><h2>One workspace.<br>All your projects.</h2>
-              <p>Explore account flows in your browser. The demo never sends your details to a server.</p></div>
-            $sample
-          </div>
           <div id="auth-panel" tabindex="-1">${auth_card("login")}</div>
+          <aside class="auth-guide" aria-label="About this demo">
+            <h2>Local demo</h2>
+            <p>Try signing in with a sample address such as taylor@example.com and a made-up password.</p>
+            <p>Blood checks each field in your browser. No credentials are stored and no emails are sent.</p>
+          </aside>
         </div>
         """
 }
@@ -247,10 +245,13 @@ priv fn preference_reset() -> html.Html {
 
 pub fn settings() -> html.Html {
     let sections: Vec<bloodshad.Tab> = []
+    let options: Vec<bloodshad.Item> = []
     for section in settings_sections() {
+        options.push(bloodshad.Item { value: "${sections.len()}", text: section.clone() })
         sections.push(bloodshad.Tab { label: section.clone(), panel: preference_card(section) })
     }
     let menu = bloodshad.tabs("prefs-menu","Workspace settings",sections)
+    let picker = bloodshad.native_select("prefs-section","Workspace settings",options,"0",html.Attrs.new().set("data-change","prefs-section"))
     html"""
         <div id="account-prefs">
           <div class="prefs-person">
@@ -260,7 +261,9 @@ pub fn settings() -> html.Html {
             </div></div>
             ${preference_reset()}
           </div>
-          $menu
+          <div class="prefs-settings" data-mount="prefs-nav" data-emit="prefs-tab">
+            $picker$menu
+          </div>
           <p>Demo settings are saved only in this browser. Use sample data.</p>
         </div>
         """
@@ -301,6 +304,22 @@ pub fn form_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
     match e.action {
         "auth-step" => auth_open(mut out, e.arg),
         "auth-submit" => auth_submit(e, mut out),
+        "prefs-nav" => out.attr("#account-prefs [role=tablist]","aria-orientation","vertical"),
+        "prefs-tab" => out.send("value","#prefs-section",e.value),
+        "prefs-section" => {
+            let index = std.num.parse_u64(e.value) ?? std.u64.MAX
+            if index < settings_sections().len() {
+                out.send("forward","id:prefs-menu-tab-$index","","tabs")
+            }
+        },
+        "tabs" => {
+            // Use the same roving focus behavior for the vertical settings menu.
+            if e.id.starts_with("prefs-menu-tab-") && (e.key == "ArrowUp" || e.key == "ArrowDown") {
+                let vertical = e.clone()
+                vertical.key = if e.key == "ArrowUp" { "ArrowLeft" } else { "ArrowRight" }
+                bloodshad.update(vertical,mut out)
+            }
+        },
         "prefs-load" => out.send("load", "@self", "bloodshad.demo.${e.arg}", "prefs-restore"),
         "prefs-restore" => {
             if e.value.is_empty() { return }
@@ -350,4 +369,17 @@ test "local sign up compares passwords and keeps the credential out of effects" 
 test "billing estimate distinguishes monthly and annual plans" {
     assert plan_cost([]) == "USD 30 per month"
     assert plan_cost([bloodshad.Node { id: "pref-seats", value: "5" },bloodshad.Node { id: "pref-cycle", value: "yearly" }]) == "USD 480 per year"
+}
+
+test "small and large settings navigations share the same panel" {
+    let out = bloodshad.Effects {}
+    form_demo_event(bloodshad.Event { action: "prefs-section", value: "1" }, mut out)
+    assert out.list[0].op == "forward"
+    assert out.list[0].target == "id:prefs-menu-tab-1"
+    assert out.list[0].name == "tabs"
+    form_demo_event(bloodshad.Event { action: "prefs-section", value: "not-a-tab" }, mut out)
+    assert out.list.len() == 1
+    form_demo_event(bloodshad.Event { action: "prefs-tab", value: "4" }, mut out)
+    assert out.list[1].target == "#prefs-section"
+    assert out.list[1].value == "4"
 }
