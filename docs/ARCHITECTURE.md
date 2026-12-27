@@ -37,7 +37,20 @@ Use typed data and immutable inputs at the view boundary. A view returns HTML an
 
 Effects address `@self`, `@root`, `@dialog`, indexed items such as `@0`, literal IDs prefixed by `id:`, root-relative selectors prefixed by `>`, or document selectors. Construct selectors from known component identifiers. Use text patches for strings and `Effects.render` with HTML templates for markup. Keep credentials and sensitive records out of serialized state. Client validation helps the user. An application accepting real credentials must validate them on its server.
 
-The global model contains routes, search, category and display preferences. The site persists display preferences and explicit demo settings in browser storage. [Data examples](../gallery/data_demos.blood) and [form examples](../gallery/form_demos.blood) illustrate local models, event actions, validation, filtering and partial updates. Reloading clears transient tasks and table edits.
+The global model contains routes, search, category, display preferences and the shared invoice view. The site persists display preferences and explicit demo edits in browser storage. The **Install Bloodshad** link goes to the Home installer. The Package tab links to the separate Installation guide.
+
+## Forma Studio
+
+The [five screens](../gallery/demos.blood) use the same app dispatcher as the rest of the site. They run without a backend. To trace an interaction, start in the [invoice ledger](../gallery/invoices.blood).
+
+1. A new invoice form submits the customer, project, whole-dollar amount and date to Blood. The sample covers January through June 2026 and allows up to 60 invoices. Blood validates the fields, assigns an invoice number and keeps entries in posting order.
+2. The two tables call the public `bloodshad.data_table` renderer. It owns filtering, sorting, numeric comparison, pagination, selection and visible columns. A mount action or a table update forwards the visible row controls to Blood. Each original row index resolves to a stable invoice number. The application supplies the customer, project, status and receipt control in those cells. Values stay escaped and the sort keys stay numeric.
+3. Opening a receipt dispatches `iv-open`. The local payment action updates the shared records. The [dashboard](../gallery/data_demos.blood) derives totals, trend lines, monthly details and recent transactions for its active period. The table and the dashboard share changes, including bulk removals. Their search, period and chart controls are transient. The Home and Themes previews use fixed samples.
+4. The browser adapter stores the edited ledger under `bloodshad.examples.invoices`. An empty storage value restores the fixtures. A serialized empty list represents a deliberately emptied table. Resetting the ledger leaves task and profile changes intact.
+
+[Tasks](../gallery/tasks_demo.blood) stores its own versioned state in `bloodshad.demo.tasks.v1`. The selected task, owner, priority, status and notes survive a reload. The original rendered task state is captured before restoration so the demo can reset to its initial contents. Filters start clear on reload.
+
+[Authentication and Settings](../gallery/form_demos.blood) demonstrate local validation, a sample verification code, profile previews and per-section preferences. The application clears password and code inputs when leaving authentication. It stores no sign-in credentials. The billing controls calculate a preview. They have no payment or email integration. Use fictitious data. A browser can partition storage between the embedded site and a direct GitHub Pages visit.
 
 ## Live examples
 

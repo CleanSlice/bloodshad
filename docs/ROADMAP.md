@@ -1,5 +1,9 @@
 # Roadmap
 
+## Live gallery
+
+- [Forma Studio](ARCHITECTURE.md#forma-studio) links the dashboard and invoice ledger and includes local authentication, settings and task workflows. The gallery uses the packed event protocol and shares the package's existing browser adapter.
+
 ## Shipped in 0.4.0
 
 - Select CSS, Core or Full from rendered Blood components. Compile a smaller client for one or more pages with the native CLI.

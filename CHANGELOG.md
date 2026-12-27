@@ -1,5 +1,12 @@
 # Changelog
 
+## Gallery updates after 0.4.0
+
+- Open the Home installer from the sidebar and the mobile menu. The installation guide keeps its original links.
+- Connect the dashboard, invoice history and data table. Create invoices, mark payments, reopen receipts and inspect month and customer details.
+- Add an interactive studio portfolio, demo sign-in, live profile and billing previews, editable tasks, notes and local resets.
+- Reuse the packed event protocol and keep static documentation out of the gallery Wasm. Versioned package assets are unchanged.
+
 ## 0.4.0 · 2026-12-27
 
 - Detect nested interactions in Blood-generated HTML. Static pages can load CSS alone. [Build a custom client](docs/CLI.md) from one or more pages and explicit dependencies for content inserted later.

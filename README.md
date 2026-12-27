@@ -96,9 +96,20 @@ When upgrading from 0.3, use a matching set of assets from one version directory
 ## Learn from the site
 
 - Start with the [application architecture](docs/ARCHITECTURE.md), [theming](docs/THEMING.md) and [accessibility notes](docs/ACCESSIBILITY.md).
-- Explore [Dashboard](https://cleanslice.github.io/bloodshad/#examples/dashboard), [Authentication](https://cleanslice.github.io/bloodshad/#examples/authentication), [Settings](https://cleanslice.github.io/bloodshad/#examples/settings), [Data Table](https://cleanslice.github.io/bloodshad/#examples/data-table) and [Tasks](https://cleanslice.github.io/bloodshad/#examples/tasks). The examples use illustrative local data. Authentication demonstrates validation only. No messages or payments are sent.
 - Copy a [block](https://cleanslice.github.io/bloodshad/#blocks) or choose a [palette and radius](https://cleanslice.github.io/bloodshad/#themes). Permanent links open the application directly on GitHub Pages. The custom domain embeds this application in Bonsite.
 - Review the [porting notes](docs/PORTING.md), [roadmap](docs/ROADMAP.md), [animation inventory](docs/MOTION.md) and [changes](CHANGELOG.md).
+
+### Try Forma Studio
+
+The five examples use fictional data. Changes stay in your browser. No account is created and no money moves.
+
+1. Open [Authentication](https://cleanslice.github.io/bloodshad/#examples/authentication), choose **Use demo credentials**, sign in and fill the sample code. Open the dashboard.
+2. In [Dashboard](https://cleanslice.github.io/bloodshad/#examples/dashboard), choose **June**. Select the month below the chart to inspect its invoices.
+3. Follow **Manage invoices** to the [Data Table](https://cleanslice.github.io/bloodshad/#examples/data-table). Open **INV-1053** and mark it paid. **View dashboard** shows June revenue rising from $4,450 to $5,370 with the original sample data.
+4. In [Tasks](https://cleanslice.github.io/bloodshad/#examples/tasks), assign a launch task, add a note and change its status. Reload to check the saved work.
+5. In [Settings](https://cleanslice.github.io/bloodshad/#examples/settings), preview a profile edit, discard it or save it. Change seats and billing frequency to see the local estimate.
+
+Use **Reset demo** in Tasks or the Data Table to restore that dataset. **Manage data** in Settings resets the demo preferences. See [how the examples share state](docs/ARCHITECTURE.md#forma-studio).
 
 ## Component API
 
