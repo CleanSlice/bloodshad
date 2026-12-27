@@ -157,7 +157,9 @@ priv fn route(mut s: Model, hash: str, mut out: bloodshad.Effects) {
         } else { filter(s, mut out) }
     }
     out.send("title", "", "$title · Bloodshad")
-    let anchor = hash == "#playground" || hash == "#benchmarks"
+    let screen = hash == "#test-dashboard" || hash == "#test-authentication" || hash == "#test-data-table"
+    if screen { out.attr("#benchmarks details","open","") }
+    let anchor = screen || hash == "#playground" || hash == "#benchmarks" || hash == "#bundle"
     let target = if anchor { hash.clone() } else { "#view-$section" }
     out.send("focus", if s.focus_search { "#search" } else { target }, "", "still")
     s.focus_search = false
@@ -211,7 +213,10 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
         "site-link" => {
             if !e.modified {
                 out.send("close", "#site-sheet[open]")
-                if e.arg == "install-home" && e.hash == "#home" { route(mut s, e.hash, mut out) }
+                if e.arg == "install-home" {
+                    out.send("forward","id:get-started-tab-0","","tabs")
+                    if e.hash == "#home" { route(mut s, e.hash, mut out) }
+                }
             }
         },
         "copy-code" => {
@@ -265,6 +270,7 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
         "copied" => notice(mut out, "Copied to clipboard"),
         "denied" => {
             if e.id == "install" { out.send("hash","","installation") }
+            if e.id.starts_with("home-agent") { out.attr("id:more-${e.id}","aria-pressed","true") }
             notice(mut out, "Clipboard unavailable. Copy the selected text.")
         },
         "storage-error" => notice(mut out, "Browser storage unavailable"),
@@ -288,6 +294,8 @@ pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
         out.send("focus","@self","","still")
     }
     bloodshad.update(e, mut out)
+    starter_event(e, mut out)
+    bundle_event(e, mut out)
     index_event(e, mut out)
     playground_event(e, mut out)
     handle(e, mut s, mut out)

@@ -19,10 +19,11 @@ const tmp = mkdtempSync(join(tmpdir(),"bloodshad-"))
 const cwd = join(tmp,"demo")
 const run = (...args) => execFileSync("blood",args,{cwd,encoding:"utf8",maxBuffer:8*1024*1024})
 const browser = await chromium.launch()
+const starters = ["dashboard","authentication","data-table","settings"]
 const server = createServer((req,res) => {
   const file = new URL(req.url,"http://localhost").pathname
   const type = {js:"text/javascript",css:"text/css",wasm:"application/wasm",jpg:"image/jpeg",svg:"image/svg+xml"}[file.split(".").pop()]
-  if (["/", "/examples", "/core", "/custom", "/static"].includes(file)) {
+  if (["/", "/examples", "/core", "/custom", "/static", ...starters.map(id => "/"+id)].includes(file)) {
     res.setHeader("Content-Type","text/html; charset=utf-8")
     res.end(readFileSync(join(cwd,file === "/" ? "index.html" : file.slice(1)+".html")))
   } else if (/^\/(?:assets|public|release)\/[\w.-]+$/.test(file) && type) {
@@ -58,6 +59,12 @@ try {
   const starter = await page.locator("#quick-start").textContent()
   assert.equal(starter,readFileSync("docs/quick-start.txt","utf8"))
   const paths = source => local ? source.replaceAll(`https://cleanslice.github.io/bloodshad/${version}`,"release") : source
+  for (const id of starters) {
+    const source = await page.locator("#starter-source-"+id).textContent()
+    writeFileSync(join(cwd,"main.blood"),paths(source))
+    run("check")
+    writeFileSync(join(cwd,id+".html"),run("run"))
+  }
   const main = paths(starter)
   const custom = await page.locator("#core-module").textContent()
   assert.ok(custom.includes('bloodshad.client_build_assets(body, "public")'))
@@ -143,8 +150,33 @@ try {
     }
     assert.deepEqual(wasm,[client])
   }
+  for (const id of starters) {
+    wasm.length = 0
+    await page.goto(url+"/"+id)
+    if (id === "settings") {
+      assert.equal(await page.locator('script,link[rel=preload]').count(),0)
+      await page.locator("#run-prefs-push").press("Space")
+      assert.equal(await page.locator("#run-prefs-push").isChecked(),true)
+      await page.getByRole("button",{name:"Reset to defaults"}).click()
+      assert.equal(await page.locator("#run-prefs-push").isChecked(),false)
+      assert.deepEqual(wasm,[])
+    } else {
+      await ready()
+      assert.deepEqual(wasm,[id === "data-table" ? "bloodshad-full.wasm" : "bloodshad.wasm"])
+      if (id === "dashboard") {
+        await page.getByRole("tab",{name:"May"}).click()
+        assert.match(await page.getByRole("tabpanel").innerText(),/12,480/)
+      } else if (id === "authentication") {
+        await page.locator("[data-click=password]").click()
+        assert.equal(await page.locator("#run-auth-password").getAttribute("type"),"text")
+      } else {
+        await page.getByRole("button",{name:/Amount/}).click()
+        assert.match(await page.locator("tbody tr").first().innerText(),/99\.00/)
+      }
+    }
+  }
   assert.deepEqual(failures,[])
-  console.log("OK – clean "+(local ? "source install" : "GitHub package")+" and "+code.length+" copied snippets")
+  console.log("OK – clean "+(local ? "source install" : "GitHub package")+" and "+code.length+" copied snippets and four complete starters")
 } finally {
   server.close()
   await browser.close()

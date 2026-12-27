@@ -11,8 +11,7 @@ priv fn command_line(command: str) -> html.Html {
     html.Html.concat(runs)
 }
 
-priv fn install_panel(id: str, content: html.Html, note: html.Html, count: u64, summary: html.Html) -> html.Html {
-    let agent = id == "home-agent"
+pub fn install_field(id: str, content: html.Html, agent: bool) -> html.Html {
     let label = if agent { "Copy agent prompt" } else { "Copy install command" }
     let drop = html"""
         <svg viewBox="0 0 20 22" width="18" height="20" fill="currentColor" aria-hidden="true">
@@ -25,39 +24,52 @@ priv fn install_panel(id: str, content: html.Html, note: html.Html, count: u64, 
         attrs: html.Attrs.new().set("data-click","drips").set("aria-label","Animated drops")
             .set("aria-pressed","true").set("title","Hide animated drops")
     })
-    let copy = bloodshad.button(bloodshad.icon("copy"), bloodshad.Button {
-        variant: .Secondary, size: .Icon,
+    let caption = if agent { html"<span>Copy prompt</span>" } else { html.Html.empty() }
+    let copy = bloodshad.button(html"${bloodshad.icon("copy")}$caption", bloodshad.Button {
+        size: if agent { .Default } else { .Icon }
         attrs: html.Attrs.new().set("data-click","copy-code").set("data-arg",id)
             .set("aria-label",label).set("title",label)
     })
+    let more = if agent {
+        bloodshad.toggle("Full prompt", html"<span>Full prompt</span><span>Less</span>", false,
+            html.Attrs.new().set("id","more-$id").set("aria-controls",id).set("data-bs-root",""))
+    } else { html.Html.empty() }
     html"""
-        <div class="home-start">
-          <h2>Build ridiculously fast UIs in Blood</h2>
-          <div class="home-facts">$count components. No React or Vue required.</div>
-          <div class="home-command">
-            $motion
-            <code id="$id">$content</code>
-            $copy
-          </div>
+        <div class="home-command">
+          $motion
+          <div class="command-body"><code id="$id">$content</code>$more</div>
+          $copy
+        </div>
+        """
+}
+
+priv fn command_panel(id: str, command: str, note: html.Html, summary: html.Html) -> html.Html {
+    html"""
+        <div class="home-start manual-install">
+          ${install_field(id,command_line(command),false)}
           $summary
           <p>$note</p>
         </div>
         """
 }
 
-priv fn installer(count: u64, summary: html.Html) -> html.Html {
-    let guide = command_line("raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md")
-    let prompt = html"Install Bloodshad v0.4.0 in this project. Use bloodshad.client_assets to select the client. Run blood check. Follow https://$guide"
-    let agent_note = html"Paste this prompt into your coding agent."
+priv fn installer(count: u64, starters: html.Html, summary: html.Html) -> html.Html {
     let package_note = html"Run inside a Blood project. <a href=\"#installation\">Installation guide ${bloodshad.icon("arrow-right")}</a>"
     let source_note = html"""
         Edit the source in your project. <a href="https://github.com/CleanSlice/bloodshad/blob/v0.4.0/docs/CLI.md" target="_blank" rel="noopener">Set up the CLI first ${bloodshad.icon("arrow-up-right")}</a>
         """
-    bloodshad.tabs("get-started", "Installation method", [
-        bloodshad.Tab { label: "Agent", panel: install_panel("home-agent", prompt, agent_note, count, summary) },
-        bloodshad.Tab { label: "Package", panel: install_panel("home-package", command_line(install().replace("\n"," && ")), package_note, count, summary) },
-        bloodshad.Tab { label: "CLI", panel: install_panel("home-cli", command_line("bloodshad init && bloodshad add --all"), source_note, count, summary) },
+    let methods = bloodshad.tabs("get-started", "Installation method", [
+        bloodshad.Tab { label: "Agent", panel: starters.clone() },
+        bloodshad.Tab { label: "Package", panel: command_panel("home-package", install().replace("\n"," && "), package_note, summary) },
+        bloodshad.Tab { label: "CLI", panel: command_panel("home-cli", "bloodshad init && bloodshad add --all", source_note, summary) },
     ])
+    html"""
+        <div class="home-install">
+          <h2>Fast to build. <span>Ridiculously fast to run.</span></h2>
+          <p class="home-facts">$count Blood components for your coding agent. No React or Vue required.</p>
+          $methods
+        </div>
+        """
 }
 
 priv struct Benefit {
@@ -102,11 +114,12 @@ priv fn benefits(benchmarks: html.Html) -> html.Html {
         """
 }
 
-pub fn home(count: u64, demo: html.Html, benchmarks: Benchmarks) -> html.Html {
+pub fn home(count: u64, demo: html.Html, starters: html.Html, benchmarks: Benchmarks) -> html.Html {
     let arrow = bloodshad.icon("arrow-up-right")
     html"""
         <section data-view id="view-home" tabindex="-1">
-          <div class="home-install">${installer(count, benchmarks.summary)}</div>
+          ${installer(count, starters, benchmarks.summary)}
+          ${bundle_explorer(benchmarks)}
           ${benefits(benchmarks.details)}
           <div id="playground" tabindex="-1">
             <div class="section-heading"><h2>Component playground</h2><a href="#components">All components $arrow</a></div>

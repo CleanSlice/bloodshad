@@ -76,6 +76,7 @@ priv fn tile(entry: Example, code: str, api: str, related: html.Html) -> html.Ht
 }
 
 pub struct Sources {
+    pub starters: html.Html
     pub benchmarks: Benchmarks
     pub examples: str
     pub api: str
@@ -124,6 +125,7 @@ pub fn page(src: Sources) -> html.Html {
         <link rel="stylesheet" href="assets/playground.css"><link rel="stylesheet" href="assets/shell.css">
         <link rel="stylesheet" href="assets/home.css"><link rel="stylesheet" href="assets/benchmarks.css">
         <script type="module" src="bloodshad.js"></script>
+        <script type="module" src="assets/visit.js"></script>
         </head>
         <body data-mount="start">
         <div class="workspace">
@@ -131,7 +133,7 @@ pub fn page(src: Sources) -> html.Html {
         <main class="content" aria-labelledby="page-title" tabindex="0">
         <div class="wrap">
           <div id="page-start" aria-hidden="true"></div>
-          ${home(count, playground(src.playground), src.benchmarks)}
+          ${home(count, playground(src.playground), src.starters, src.benchmarks)}
           <section data-view id="view-components" hidden tabindex="-1">
             <p class="intro summary"><span id="count">$count</span> components. Open a preview to see the API, examples and source.</p>
             ${toolbar()}
@@ -145,7 +147,11 @@ pub fn page(src: Sources) -> html.Html {
           ${examples()}
           ${blocks(src.blocks)}
           ${themes()}
-          <footer class="bottom"><span>Bloodshad · v0.4.0</span><a href="https://github.com/CleanSlice/bloodshad">GitHub $arrow</a></footer>
+          <footer class="bottom">
+            <span>Built with Bloodshad v0.4.0</span>
+            <span class="visit-stats"><span id="visit-ready" hidden></span><span id="visit-wasm" hidden></span><span>0 JS frameworks</span></span>
+            <a href="https://github.com/CleanSlice/bloodshad/tree/main/gallery">View source $arrow</a>
+          </footer>
         </div></main>
         </div>
         <div id="notice" role="status"></div>

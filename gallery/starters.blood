@@ -1,0 +1,149 @@
+namespace gallery
+
+// Seconds from the first terminal command in each recorded session.
+// See docs/AGENT-RUNS.md for setup, scope and follow-up changes.
+priv struct Run {
+    slug: str
+    task: str
+    label: str
+    created: str
+    times: Vec<u64>
+    prompt_tokens: u64
+    preview: html.Html
+}
+
+priv fn sessions() -> Vec<Run> {
+    [
+        Run {
+            slug: "dashboard", label: "Dashboard"
+            task: "Build a revenue dashboard with May and June tabs, a weekly area chart and recent invoices. Use sample data."
+            created: "Add chart and invoices", times: [3,36,38,40], prompt_tokens: 102, preview: starter_dashboard()
+        },
+        Run {
+            slug: "authentication", label: "Authentication"
+            task: "Build a sign-in form with email validation and a password reveal button. Keep credentials in the browser."
+            created: "Add email and password", times: [3,19,20,22], prompt_tokens: 100, preview: starter_authentication()
+        },
+        Run {
+            slug: "data-table", label: "Data table"
+            task: "Build a searchable invoice table with numeric sorting, row selection and pagination. Generate 100 sample invoices."
+            created: "Build the invoice table", times: [2,25,26,27], prompt_tokens: 100, preview: starter_invoices()
+        },
+        Run {
+            slug: "settings", label: "Settings"
+            task: "Build notification settings with email and push switches, a digest frequency selector and a reset button."
+            created: "Add notification controls", times: [3,12,14,15], prompt_tokens: 98, preview: starter_settings()
+        },
+    ]
+}
+
+priv fn recorded_steps(run: Run) -> html.Html {
+    let steps: Vec<html.Html> = []
+    let labels = ["Install Bloodshad", run.created.clone(), "Run blood check", "Render HTML"]
+    for i in 0..labels.len() {
+        steps.push(html"""
+            <li data-step="$i"><span>${bloodshad.icon("check")}</span>${labels[i]}<time datetime="PT${run.times[i]}S">${run.times[i]}s</time></li>
+            """)
+    }
+    let play = bloodshad.button(html"<span>Replay</span><span>Skip</span>", bloodshad.Button {
+        variant: .Outline, size: .Sm
+        attrs: html.Attrs.new().set("data-click","run-replay")
+            .set("id","replay-${run.slug}").set("aria-pressed","false")
+    })
+    html"""
+        <section class="run-log">
+          <div class="run-head"><h3>Recorded agent run</h3>$play</div>
+          <p><strong>${run.times[3]}s</strong> to first build</p>
+          <ol>${html.Html.concat(steps)}</ol>
+          <a href="https://github.com/CleanSlice/bloodshad/blob/main/docs/AGENT-RUNS.md" target="_blank" rel="noopener">${run.prompt_tokens} prompt tokens · 0 build retries ${bloodshad.icon("arrow-up-right")}</a>
+        </section>
+        """
+}
+
+// Display representative commands and the actual starter source during replay.
+// The log uses elapsed seconds from the run. Playback is deliberately condensed.
+priv fn playback(code: str) -> html.Html {
+    let setup = "blood new demo\ncd demo\n${install()}"
+    let excerpt = code.split("namespace demo\n\n")[1].split("\npub fn main")[0].trim()
+    let blocks = [setup, excerpt, "blood check", "blood run > index.html"]
+    let labels = ["Install packages","Write main.blood","Check the project","Generate the page"]
+    let panels: Vec<html.Html> = []
+    for i in 0..labels.len() {
+        panels.push(html"""
+            <div data-frame="$i">
+              <strong>${labels[i]}</strong>
+              <pre><code>${blocks[i]}</code></pre>
+            </div>
+            """)
+    }
+    html"""
+        <div class="run-playback" aria-hidden="true">
+          <div>${bloodshad.icon("clock-3")} Condensed replay</div>
+          ${html.Html.concat(panels)}
+        </div>
+        """
+}
+
+priv fn run_panel(run: Run, code: str) -> html.Html {
+    let slug = run.slug.clone()
+    let view = bloodshad.tabs("result-$slug", "Starter view", [
+        bloodshad.Tab { label: "Preview", panel: html"<div class=\"run-preview\">${run.preview}</div>" },
+        bloodshad.Tab { label: "Code", panel: codebox("starter-source-$slug","main.blood",code) }
+    ])
+    html"""
+        <div class="agent-run" data-bs-root id="run-$slug">
+          ${recorded_steps(run)}
+          <div class="run-result">
+            <a href="#examples/$slug">Open example ${bloodshad.icon("arrow-right")}</a>
+            $view
+            ${playback(code)}
+          </div>
+        </div>
+        """
+}
+
+// Assemble the standalone program from the same functions used for the preview.
+pub fn starter_tabs(bench: Benchmarks) -> html.Html needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let main = std.sys.Fs.read_text("gallery/starter-main.txt")?
+    let tabs: Vec<bloodshad.Tab> = []
+    for run in sessions() {
+        let name = if run.slug == "data-table" { "invoices" } else { run.slug.clone() }
+        let source = std.sys.Fs.read_text("gallery/starter_$name.blood")?
+        let code = source.replace("namespace gallery","namespace demo")
+        code.push("\n")
+        code.push(main.replace("starter_NAME","starter_$name"))
+        let id = if run.slug == "dashboard" { "home-agent" } else { "home-agent-${run.slug}" }
+        let prompt = html"""
+            <span class="setup">Install Bloodshad v0.4.0 in this Blood project using Blood 0.0.25. </span>${run.task}<span class="setup"> Use public Bloodshad components and bloodshad.client_assets with the matching CSS and runtime. Run blood check, render with blood run and verify the interaction in a browser. Follow https://raw.githubusercontent.com/CleanSlice/bloodshad/v0.4.0/README.md</span>
+            """
+        let summary = screen_summary(bench,run.slug,run.label,run.preview)
+        let body = html"""
+            <div class="home-start">
+              ${install_field(id,prompt,true)}
+              $summary
+              ${run_panel(run,code)}
+            </div>
+            """
+        tabs.push(bloodshad.Tab { label: run.label.clone(), panel: body })
+    }
+    bloodshad.tabs("starters", "Choose a starter", tabs)
+}
+
+// Replay recorded milestones in a few seconds. An independent timer belongs to
+// each button, so switching examples never directs a pending step to another run.
+pub fn starter_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    let step: u64 = match e.action {
+        "run-replay" => if e.checked { 4 } else { 0 },
+        "run-installed" => 1,
+        "run-written" => 2,
+        "run-checked" => 3,
+        "run-rendered" => 4,
+        _ => return,
+    }
+    out.attr("@root","data-stage","$step")
+    out.attr("@self","aria-pressed","${step < 4}")
+    if step < 4 {
+        let next = ["run-installed","run-written","run-checked","run-rendered"]
+        out.send("delay","@self",if step == 1 { "1950" } else { "950" },next[step])
+    } else { out.send("cancel","@self") }
+}

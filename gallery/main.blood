@@ -34,9 +34,11 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
         for file in std.sys.Fs.list("ui")? {
             if file.name.ends_with(".blood") { api.push(std.sys.Fs.read_text("ui/${file.name}")?) }
         }
+        let benchmarks = comparison(std.sys.Fs.read_text("bench/results.json")?, std.sys.Fs.read_text("bench/screens.json")?)?
         let result = page(Sources {
             examples: source, api: api
-            benchmarks: comparison(std.sys.Fs.read_text("bench/results.json")?, std.sys.Fs.read_text("bench/screens.json")?)?
+            starters: starter_tabs(benchmarks)?
+            benchmarks: benchmarks
             blocks: std.sys.Fs.read_text("gallery/blocks.blood")?
             starter: std.sys.Fs.read_text("docs/quick-start.txt")?
             playground: std.sys.Fs.read_text("gallery/playground.blood")?

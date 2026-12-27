@@ -58,7 +58,7 @@ test("startup claims use library toggles and keep bare framework controls separa
       if (count === 1000) {
         const sign = percent > 0 ? "−" : percent < 0 ? "+" : ""
         const summaries = page.split('class="home-speed"').slice(1)
-        assert.equal(summaries.length,3)
+        assert.equal(summaries.length,2)
         for (const html of summaries) {
           const link = html.split("</a>")[0]
           assert.ok(link.includes("Local startup · 1,000 toggles"))
@@ -72,7 +72,7 @@ test("startup claims use library toggles and keep bare framework controls separa
 })
 
 test("the gallery preloads the module it actually runs and ships no benchmark clients",async () => {
-  assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script type="module" src="bloodshad.js">'])
+  assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script type="module" src="bloodshad.js">','<script type="module" src="assets/visit.js">'])
   assert.ok(page.includes('<link rel="modulepreload" href="bloodshad.js">'))
   const name = page.match(/<meta name="bloodshad-module" content="([^"]+)">/)[1]
   assert.ok(page.includes('<link rel="preload" as="fetch" href="'+name+'" crossorigin>'))
@@ -107,13 +107,26 @@ test("screen tables use all trusted visits and the published medians", async () 
   const panels = page.split('class="bench-screens"')[1].split("</details>")[0]
   const visible = [...panels.matchAll(/<tbody>(.*?)<\/tbody>/gs)].map(m => m[1])
   assert.equal(visible.length,3)
+  const settings = page.split('class="home-speed screen-speed" href="#bundle"')[1].split("</a>")[0]
+  assert.match(settings,/0 kB<\/strong> JS/)
+  assert.match(settings,/0 kB<\/strong> Wasm/)
   const labels = ["shadcn/ui","shadcn-vue"]
   const ms = n => (Math.round(n*10)/10).toFixed(1)+" ms"
   for (const [index,screen] of ["dashboard","authentication","data-table"].entries()) {
+    const link = page.split('class="home-speed screen-speed" href="#test-'+screen+'"')[1].split("</a>")[0]
+    const base = screens.rows.find(row=>row.screen===screen && row.engine==="bloodshad")
+    assert.ok(link.includes("test · localhost"))
+    assert.ok(link.includes(ms(base.readyMs)+"</strong> ready"))
+    assert.ok(link.includes(((base.htmlBytes+base.jsBytes+base.wasmBytes)/1000).toFixed(1)+" kB gzip"))
     for (const engine of ["bloodshad","shadcn","shadcn-vue"]) {
       const find = record => record.screen === screen && record.engine === engine
       const row = screens.rows.find(find)
       const raw = screens.results.find(find)
+      if (engine !== "bloodshad") {
+        const diff = Math.round(100*(1-base.readyMs/row.readyMs))
+        const signed = (diff>0 ? "−" : diff<0 ? "+" : "")+Math.abs(diff)
+        assert.ok(link.includes(signed+"%</strong> vs "+(engine==="shadcn" ? "shadcn/ui" : "shadcn-vue")))
+      }
       assert.equal(row.renderMs, median(raw.renderMs))
       for (const field of ["htmlBytes","jsBytes","wasmBytes","client"]) assert.equal(row[field],raw[field])
       assert.equal(raw.visits.length,screens.samples)

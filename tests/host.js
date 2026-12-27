@@ -49,8 +49,8 @@ try {
     assert.deepEqual(inner, [width,height,width])
     assert.ok(await root.locator(".content").evaluate(el => el.scrollWidth <= el.clientWidth + 1))
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
-    const benefits = await root.locator(".home-comparison").boundingBox()
-    assert.ok(benefits.y < height - 24 && benefits.y + benefits.height > height)
+    const starter = await root.locator("#run-dashboard").boundingBox()
+    assert.ok(starter.y < height - 24 && starter.x + starter.width <= width)
     assert.equal(await agent.getAttribute("aria-selected"),"true")
     await root.locator("#home-agent").waitFor()
     if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
@@ -65,6 +65,12 @@ try {
     await pkg.press("ArrowLeft")
     await root.locator("#home-agent").waitFor()
     if (width === 390 || width === 1280) {
+      await root.locator("#starters-tab-3").click()
+      await root.locator("#run-prefs-form").waitFor()
+      await root.locator("#starters-tab-0").click()
+      await root.locator('#view-home a[href="#test-dashboard"]:visible').click()
+      await root.locator("#test-dashboard:focus").waitFor()
+      await pkg.click()
       await root.locator('#view-home a[href="#benchmarks"]:visible').click()
       await root.locator("#benchmarks:focus").waitFor()
       await root.locator('#bench-tab-1').click()
@@ -74,6 +80,7 @@ try {
         ["Bloodshad","Toggle only","Full","shadcn/ui","shadcn-vue","React only","Vue only"])
       await root.locator('#bench-tab-1').press("End")
       await root.locator('.bench-results[data-toggles="1000"]').waitFor()
+      await agent.click()
     }
     await root.locator('#view-home a[href="#playground"]:visible').click()
     await root.locator("#playground:focus").waitFor()
@@ -125,7 +132,7 @@ try {
   await page.keyboard.press("Escape")
   await root.locator("#find-action").waitFor({state:"hidden"})
   assert.deepEqual(errors, [])
-  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, installation tabs, benefits, scrolling, search, live snippets and charts at seven widths")
+  console.log("OK – bloodshad.org PNG icon, both frames, Wasm, installation tabs, agent starters, scrolling, search, live snippets and charts at seven widths")
 } finally {
   await browser.close()
 }

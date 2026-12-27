@@ -1,0 +1,99 @@
+namespace gallery
+
+// Resolve the library feature map in the native renderer. The gallery client
+// only needs the largest required bundle and the measured Toggle-only case.
+priv fn required(id: str) -> str {
+    let features = bloodshad.client_component(id)
+    if !features.interactive() { return "native" }
+    if features.needs_full() { return "full" }
+    if features.toggle && !features.navigation { return "toggle" }
+    "core"
+}
+
+priv fn selection(items: [bloodshad.Node]) -> str {
+    let build = "native"
+    for item in items {
+        if !item.selected { continue }
+        if item.value == "full" { return "full" }
+        if build == "native" || item.value == "core" { build = item.value.clone() }
+    }
+    build
+}
+
+pub fn bundle_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
+    if e.action != "bundle" { return }
+    let choice = selection(e.items)
+    out.hide(">[data-build]",true)
+    out.hide(">[data-build=$choice]",false)
+}
+
+priv fn build_option(id: str, label: str) -> html.Html {
+    bloodshad.checkbox("use-$id",label,bloodshad.Choice {
+        checked: id == "toggle"
+        attrs: html.Attrs.new().set("data-bs-item","").set("data-change","bundle").set("value",required(id))
+    })
+}
+
+priv fn build_result(id: str, sizes: [u64]) -> html.Html {
+    let bytes = match id {
+        "native" => 0,
+        "full" => sizes[3],
+        _ => sizes[2],
+    }
+    let js = if bytes == 0 { 0 } else { sizes[0] }
+    let label = match id {
+        "native" => "Native controls",
+        "full" => "Full",
+        _ => "Core",
+    }
+    let tip = match id {
+        "native" => "HTML and CSS are enough for these switches and inputs.",
+        "full" => "Data Table needs sorting, filtering and pagination handlers.",
+        "toggle" => "Compile just Toggle with the CLI to shrink Wasm to ${decimal(sizes[1].to_f64()/1000.0)} kB.",
+        _ => "One Core module handles all the selected controls.",
+    }
+    let flags = html.Attrs.new().flag("hidden", id != "toggle")
+    let ratio = (bytes * 100 / sizes[3]).to_u32()
+    let wasm_size = if bytes == 0 { "0" } else { decimal(bytes.to_f64()/1000.0) }
+    let js_size = if js == 0 { "0" } else { decimal(js.to_f64()/1000.0) }
+    html"""
+        <div data-build="$id" $flags>
+          <div class="build-values"><strong>$label</strong><span>$wasm_size kB Wasm · $js_size kB JS</span></div>
+          ${bloodshad.progress("Wasm size relative to Full",ratio)}
+          <p>$tip</p>
+        </div>
+        """
+}
+
+pub fn bundle_explorer(bench: Benchmarks) -> html.Html {
+    let states: Vec<html.Html> = []
+    for id in ["native","toggle","core","full"] {
+        states.push(build_result(id,bench.sizes))
+    }
+    html"""
+        <section class="bundle-demo" id="bundle" tabindex="-1" aria-labelledby="bundle-title">
+          <div class="section-heading">
+            <h2 id="bundle-title">How much code does your page need?</h2>
+            <a href="#docs/webassembly">Build options ${bloodshad.icon("arrow-right")}</a>
+          </div>
+          <div class="build-picker" data-bs-root data-bs-items="input">
+            <fieldset>
+              <legend>Add components to a page of native form fields.</legend>
+              <div>${build_option("toggle","Toggle")}${build_option("tabs","Tabs")}${build_option("data-table","Data table")}</div>
+            </fieldset>
+            <div class="build-report" aria-live="polite" aria-atomic="true">${html.Html.concat(states)}</div>
+          </div>
+          <p>Blood picks a client when it renders your page. Sizes show compressed v0.4.0 files, excluding HTML and CSS.</p>
+        </section>
+        """
+}
+
+test "starter client selection follows Bloodshad feature groups" {
+    let toggle = bloodshad.Node { value: required("toggle"), selected: true }
+    let tabs = bloodshad.Node { value: required("tabs"), selected: true }
+    let invoices = bloodshad.Node { value: required("data-table"), selected: true }
+    assert selection([]) == "native"
+    assert selection([toggle.clone()]) == "toggle"
+    assert selection([tabs.clone(),toggle.clone()]) == "core"
+    assert selection([invoices,toggle,tabs]) == "full"
+}
