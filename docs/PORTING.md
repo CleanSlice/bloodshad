@@ -34,5 +34,6 @@ A password field with an accessible visibility button, multiple files with a key
 
 - A public Blood function, a working example, keyboard access where interactive, and a documented path to its source.
 - A single implementation used by both the gallery and library consumers.
+- For interactive ports, register the component slug, rendered slots and actions in [client selection](../ui/client.blood). Exercise a nested instance, an explicit dependency and a CLI build. Confirm that native controls still work without Wasm.
 - Dynamic text and attributes are escaped. IDs refer to the correct instance. Native form semantics are preserved.
 - No Vue, React, Reka, Radix or other JavaScript framework dependency in the browser.

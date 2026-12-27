@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · 2026-12-27
+
+- Detect nested interactions in Blood-generated HTML. Static pages can load CSS alone. [Build a custom client](docs/CLI.md) from one or more pages and explicit dependencies for content inserted later.
+- Change the default `bloodshad.wasm` to Core with a compact event protocol. For the previous JSON event ABI or advanced handlers, select `bloodshad-full.wasm`. See the [upgrade instructions](README.md#choose-the-smallest-client-for-your-page). Versioned 0.3.0 resources remain available.
+- Place the measured startup comparison below the install prompt. Compare Core, a Toggle-only build and Full against the registry components. Add [screen fixtures](bench/SCREENS.md) for dashboard tabs, password visibility and invoice sorting.
+
 ## 0.3.0 · 2026-12-27
 
 - Frame the install prompt with animated red drops generated in Blood. The control remembers the motion preference and respects reduced motion.

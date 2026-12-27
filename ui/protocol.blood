@@ -102,6 +102,7 @@ pub fn movement(key: str) -> u32 {
 
 /// Compact client protocol. Each word is a little-endian u32. A string is its
 /// byte length followed by UTF-8. The browser counterpart lives in runtime/wire.js.
+@derive(Copy)
 priv struct WireReader {
     at: u64 = 0
     bad: bool = false

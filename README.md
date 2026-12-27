@@ -14,7 +14,7 @@ Use the sidebar to copy the installation commands or jump straight to one of fiv
 
 Bloodshad targets web pages. The `bloodshad` package renders semantic HTML using Blood’s official `html` package. The gallery is itself a compiled Blood program. The [Blood application](gallery/controller.blood) handles routes, search, color settings, forms and state transitions in WebAssembly. A small JavaScript module connects these functions to browser events, focus and the DOM. Forms, details, popovers and dialogs use browser primitives. There is no Vue, React, npm or Tailwind dependency at runtime.
 
-[Compare startup, HTML rendering, DOM updates and download sizes](https://cleanslice.github.io/bloodshad/#benchmarks) for 1, 100 and 1,000 Toggle components in Bloodshad, Bloodshad Core, shadcn/ui and shadcn-vue. Custom React and Vue buttons provide a baseline. The [method and raw data](bench/) cover both ordinary static hosting and cross-origin isolation on localhost. The test uses shared CSS and excludes library stylesheets.
+[Compare startup and download sizes](https://cleanslice.github.io/bloodshad/#benchmarks) for one, 100 and 1,000 toggles in Bloodshad, shadcn/ui and shadcn-vue. The [test protocol](bench/) covers standard localhost, cross-origin isolation and a simulated 10 Mbps connection. [Three screen tests](bench/SCREENS.md) track first paint, readiness and the first keyboard interaction. These tests use shared styles and omit library stylesheets.
 
 ## Set up
 
@@ -25,7 +25,7 @@ blood new demo
 cd demo
 blood toolchain use 0.0.25
 blood pkg add html
-blood pkg add github:CleanSlice/bloodshad@v0.3.0 --path ui --name bloodshad
+blood pkg add github:CleanSlice/bloodshad@v0.4.0 --path ui --name bloodshad
 ```
 
 Use this [tested entry point](docs/quick-start.txt) as `main.blood`. See the [source installer](docs/CLI.md) if you prefer to edit component files in your project.
@@ -35,20 +35,19 @@ namespace demo
 
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
-        let save = bloodshad.button(html"Save changes", bloodshad.Button {})
+        let favorite = bloodshad.toggle("Favorite", html"Favorite")
         let alerts = bloodshad.switch("alerts", "Email alerts", bloodshad.Choice { checked: true })
+        let body = html"<main class=\"bs-stack\">$alerts$favorite</main>"
+        let assets = bloodshad.client_assets(body, "https://cleanslice.github.io/bloodshad/v0.4.0")
         let page = html"""
             <!doctype html>
             <html lang="en">
             <head>
               <meta charset="utf-8">
               <title>Bloodshad demo</title>
-              <link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.wasm" crossorigin>
-              <link rel="modulepreload" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js">
-              <link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.css">
-              <script type="module" src="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad.js"></script>
+              $assets
             </head>
-            <body><main class="bs-stack">$alerts$save</main></body>
+            <body>$body</body>
             </html>
             """
         std.sys.Stdio.write_out(page.as_str())?
@@ -63,20 +62,36 @@ blood check
 blood run > index.html
 ```
 
-Serve the file over HTTP. You should see a checked switch and a red button. Press Tab and Space to toggle the switch. For self-hosting, copy `bloodshad.css`, `bloodshad.js` and `bloodshad.wasm` together from the same release. Serve the JS as a module and use `application/wasm` for the binary.
+Serve the file with `python3 -m http.server 4050 --bind 127.0.0.1`. Open [the demo](http://127.0.0.1:4050/), then press Tab and Space to toggle **Email alerts** and **Favorite**. The browser runs the switch natively. Blood handles the Favorite button.
 
 ### Choose the smallest client for your page
 
-- **CSS only** works for static content and native controls such as a plain checkbox, link or text input. Omit both preloads and the script if your page uses no Blood interactions.
-- **Core** (47.4 kB of Wasm with gzip) covers common forms, tabs, menus, dialogs, pickers, trees and layout controls. To use it, replace the Wasm preload in Quick Start with the two lines below, keeping both at the original indentation. Keep the same CSS and ES module. You can also copy the complete [Core starter](https://cleanslice.github.io/bloodshad/#docs/webassembly).
-- **Full** (146.1 kB of Wasm with gzip) is the default. Use it for Calendar, Range Calendar, Data Table, Tags Input, Stepper, Code Block, Questionnaire, Sonner, Rich Notifications, Virtual Scroll and Message Scroller. Include it if any nested component needs it. Core has no automatic fallback.
+Call `bloodshad.client_assets(body, base)` once in the document head with the complete rendered body and a trusted asset directory. Blood checks component slots and actions, including nested children, hidden panels and templates, before sending the document. There is no runtime scan for dependencies.
 
-```html
-<meta name="bloodshad-module" content="bloodshad-core.wasm">
-<link rel="preload" as="fetch" href="https://cleanslice.github.io/bloodshad/v0.3.0/bloodshad-core.wasm" crossorigin>
+| Rendered page | What the browser requests |
+| --- | --- |
+| Static content, native inputs or a plain button | CSS only |
+| Common controls such as Toggle, Tabs, Dialog or Select | CSS, the adapter and Core (`bloodshad.wasm`) |
+| Calendar, Data Table, advanced fields, code blocks, notifications or virtual lists | CSS, the adapter and Full (`bloodshad-full.wasm`) |
+
+To include a component that appears only after the initial render, replace the `let assets` line in Quick Start with the following lines, using the same indentation.
+
+```blood
+let client = bloodshad.client_features(body.as_str())
+client.merge(bloodshad.client_component("calendar"))
+let assets = client.assets("https://cleanslice.github.io/bloodshad/v0.4.0")
 ```
 
-The adapter resolves the meta value relative to its own URL. When self-hosting, keep the selected Wasm file beside the adapter and use its actual URL in the preload. The [benchmarks](bench/) show total compressed test page sizes, including the shared JS adapter and HTML.
+For a **page-specific build**, install the [Bloodshad CLI](docs/CLI.md) from this release and replace the same line with `let assets = bloodshad.client_build_assets(body, "public")`. Render first and run the build after each change.
+
+```sh
+blood run > index.html
+bloodshad build index.html
+```
+
+The CLI links just the required handler groups. On the [Toggle fixture](bench/), the Wasm download falls from 146.0 kB for Full to 31.1 kB for Core and 7.9 kB for Toggle alone, with gzip. The shared adapter adds 4.6 kB and the optional library stylesheet adds 7.0 kB. A static page needs neither the adapter nor Wasm. Shared CSS rules stay intact. Pass all pages sharing a client to a single build and list components inserted later, for example `bloodshad build index.html settings.html calendar`. See the [CLI guide](docs/CLI.md) for pages that start empty.
+
+When upgrading from 0.3, use a matching set of assets from one version directory. Core is now the default. If you previously relied on the full dispatcher or on `bs_event`, `bs_init`, `bs_step` or `bs_match`, explicitly preload `bloodshad-full.wasm` and set `<meta name="bloodshad-module" content="bloodshad-full.wasm">` to select it. The adapter resolves the module relative to its own URL. Serve Wasm as `application/wasm`. Earlier versioned URLs still serve their original builds.
 
 ## Learn from the site
 

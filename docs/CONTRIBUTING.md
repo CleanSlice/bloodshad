@@ -27,7 +27,7 @@ node tests/consumer.js --source
 
 Check small screens and keyboard behavior manually. A new component needs source extraction, a unique anchor and accessible naming. Extend interaction tests and document any limitations. The consumer test reads the rendered Copy code text, compiles it in a separate package and exercises its standalone module.
 
-For a performance change, follow the [benchmark protocol](../bench/README.md). Compare the same hosting profile, preserve the raw samples and report the workload and browser. The main build uses the committed report and does not install comparison clients.
+For a performance change, follow the [benchmark protocol](../bench/README.md). Compare the same hosting profile, preserve the raw samples and report the workload and browser. The Toggle runner builds the CLI from this checkout. Run the [screen benchmark](../bench/SCREENS.md) separately. Only publish complete runs after checking the results against the recorded assets. The main build uses the committed report and does not install comparison clients.
 
 ## Release
 

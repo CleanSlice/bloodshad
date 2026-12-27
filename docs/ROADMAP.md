@@ -1,5 +1,11 @@
 # Roadmap
 
+## Shipped in 0.4.0
+
+- Select CSS, Core or Full from rendered Blood components. Compile a smaller client for one or more pages with the native CLI.
+- Measure transfer and startup under network throttling. Compare three interactive screen fixtures, first paint and first keyboard feedback.
+- Link the installation prompt to one benchmark summary and publish the underlying results.
+
 ## Shipped in 0.3.0
 
 - Apply size optimization to the gallery and the full consumer module. Offer an opt-in Core binary for common interactions.
@@ -23,8 +29,7 @@ The source installer copies component families from a local checkout. The browse
 
 ## Next release
 
-- Measure the impact of smaller Wasm builds on slower connections. Track startup and transferred bytes together.
-
+- Profile shared handler groups and CSS before splitting them further. Check size and keyboard behavior with dynamic content.
 - Extend calendar keyboard traversal and localized input. Add async, grouped and multi-value composite pickers.
 - Support variable-height rows, accessible row actions, typed column formatters and server-driven pagination.
 - Add multiple chart series, axes and number formatting. Keep nonvisual value access.

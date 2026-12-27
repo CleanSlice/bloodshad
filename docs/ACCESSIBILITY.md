@@ -26,3 +26,7 @@ The application uses native focus restoration, labeled regions, status messages 
 Run the [browser checks](CONTRIBUTING.md). The suite uses axe-core with WCAG 2 A, 2 AA and 2.1 AA tags on selected states. It also traverses every example and checks the site at 320, 390, 768, 1024, 1280, 1440 and 1920 CSS pixels. Automated scans cover only a subset of accessibility requirements.
 
 Manually inspect keyboard order and visible focus, 200 percent zoom, color contrast under custom colors, reduced motion and screen-reader announcements on the browsers you ship. Calendar grid shortcuts, assistive technology coverage of virtual rows and cross-browser overlay behavior remain areas for further testing.
+
+## Selective clients
+
+Check a keyboard path in the deployed build after removing handlers. Rendered hidden tabs and templates participate in client selection, but a dialog created on demand needs an explicit dependency. Check its trigger, Tab cycle, Escape and focus return. A static page can still use native checkboxes, switches and disclosure controls without loading scripts.

@@ -1,6 +1,6 @@
 # Component inventory
 
-[Bloodshad 0.3.0](https://bloodshad.org/) has 96 live examples. The first table covers the union of the two upstream component indexes. The second table distinguishes additional Bloodshad patterns, chart variants and table capabilities.
+[Bloodshad 0.4.0](https://bloodshad.org/) has 96 live examples. The first table covers the union of the two upstream component indexes. The second table distinguishes additional Bloodshad patterns, chart variants and table capabilities.
 
 Compared the [React base catalogue](https://ui.shadcn.com/docs/components) and [Vue catalogue](https://www.shadcn-vue.com/docs/components) on 2026-12-27. The separate AI Elements registries are outside this table. “Yes” means listed on that index, including legacy entries. An extension may be documented upstream as a recipe.
 
