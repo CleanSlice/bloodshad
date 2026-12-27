@@ -1,0 +1,35 @@
+namespace comparison
+
+priv fn render(count: u64) -> html.Html {
+    let toggles: Vec<html.Html> = []
+    for i in 1..=count {
+        let label = "Item $i"
+        toggles.push(bloodshad.toggle(label, html"$label"))
+    }
+    html"<div>${html.Html.concat(toggles)}</div>"
+}
+
+// Time complete HTML strings in memory. Compilation, startup and I/O stay outside the loop.
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let count = std.num.parse_u64(args[0]) ?? 0
+        let batch = std.num.parse_u64(args[1]) ?? 0
+        let rounds = std.num.parse_u64(args[2]) ?? 0
+        assert count > 0 && batch > 0 && rounds > 0
+        let page = render(count)
+        let bytes = page.as_str().len()
+        let timings: Vec<u64> = []
+        for _ in 0..rounds {
+            let total = 0u64
+            let start = std.sys.Clock.now()
+            for _ in 0..batch { total += render(count).as_str().len() }
+            let elapsed = std.sys.Clock.now() - start
+            assert total == bytes * batch
+            timings.push(elapsed)
+        }
+        std.sys.Stdio.write_out(std.json.encode(timings))?
+        std.sys.Stdio.write_out("\n")?
+        std.sys.Stdio.write_out(page.as_str())?
+    }
+}

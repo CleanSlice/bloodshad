@@ -1,0 +1,200 @@
+// Standalone measurements. Nothing from this directory is bundled into the site.
+import { execFileSync } from "node:child_process"
+import { createServer } from "node:http"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { gzipSync } from "node:zlib"
+import { cpus, arch, platform, release } from "node:os"
+import { fileURLToPath } from "node:url"
+import { build } from "esbuild"
+import { chromium } from "playwright"
+import assert from "node:assert/strict"
+
+process.chdir(fileURLToPath(new URL("../",import.meta.url)))
+process.env.NODE_ENV = "production"
+const { tree } = await import("./react.mjs")
+const { app } = await import("./vue.mjs")
+const { renderToString: reactSSR } = await import("react-dom/server")
+const { renderToString: vueSSR } = await import("vue/server-renderer")
+const engines = ["bloodshad", "react", "vue"]
+const sizes = [1,100,1000]
+const quick = process.argv.includes("--quick")
+const warmup = quick ? 3 : 20
+const samples = quick ? 3 : 33
+const clicks = 10
+function percentile(list, fraction) {
+  const ordered = [...list].sort((a,b) => a - b)
+  const position = (ordered.length - 1) * fraction
+  const lower = ordered[Math.floor(position)]
+  return lower + (ordered[Math.ceil(position)] - lower) * (position % 1)
+}
+const median = list => percentile(list,0.5)
+const read = file => readFileSync(file, "utf8")
+const run = (...args) => execFileSync("blood", args, {encoding:"utf8"})
+const exe = ".build/bench/render"
+mkdirSync(".build/bench",{recursive:true})
+run("--frozen","build","comparison.main","--release","-o",exe)
+
+async function ssr(engine, count) {
+  const batch = 1000 / count
+  const rounds = samples + warmup
+  if (engine === "bloodshad") {
+    const output = execFileSync(exe, [count, batch, rounds].map(String), {encoding:"utf8"})
+    const split = output.indexOf("\n")
+    return {html:output.slice(split+1), times:JSON.parse(output.slice(0,split)).slice(warmup).map(ns => ns / batch / 1e6)}
+  }
+  const render = engine === "react" ? () => reactSSR(tree(count)) : () => vueSSR(app(count))
+  const html = await render()
+  const times = []
+  for (let i = 0; i < rounds; i++) {
+    let bytes = 0
+    const start = process.hrtime.bigint()
+    if (engine === "react") {
+      for (let j = 0; j < batch; j++) bytes += render().length
+    } else {
+      for (let j = 0; j < batch; j++) bytes += (await render()).length
+    }
+    const ns = Number(process.hrtime.bigint() - start)
+    assert.equal(bytes, html.length * batch)
+    if (i >= warmup) times.push(ns / batch / 1e6)
+  }
+  return {html,times}
+}
+
+async function client(engine) {
+  if (engine === "bloodshad") return read("dist/bloodshad.js")
+  const boot = engine === "react" ?
+    'import {hydrateRoot} from "react-dom/client"; import {tree} from "./react.mjs"; hydrateRoot(root, tree(count, ready))' :
+    'import {app} from "./vue.mjs"; app(count, ready).mount(root)'
+  const result = await build({
+    stdin:{contents:'const root=document.querySelector("main"), count=Number(root.dataset.count); function ready(){document.documentElement.dataset.bloodshad="ready"}\n'+boot,resolveDir:fileURLToPath(new URL(".",import.meta.url))},
+    bundle:true, minify:true, format:"esm", platform:"browser", write:false,
+    define:{"process.env.NODE_ENV":'"production"',__VUE_OPTIONS_API__:"true",__VUE_PROD_DEVTOOLS__:"false",__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:"false"}
+  })
+  return result.outputFiles[0].contents
+}
+
+const files = new Map()
+function add(path, type, body) {
+  const data = gzipSync(body,{level:9})
+  files.set(path,{type,data})
+  return data.length
+}
+
+const results = []
+for (const engine of engines) {
+  const js = add("/"+engine+".js","text/javascript",await client(engine))
+  const wasm = engine === "bloodshad" ? add("/bloodshad.wasm","application/wasm",readFileSync("dist/bloodshad.wasm")) : 0
+  for (const count of sizes) {
+    const {html,times} = await ssr(engine,count)
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,">
+      <style>button{width:80px;height:36px}button[aria-pressed=true]{background:black;color:white}</style>
+      <script>
+        const watcher = new MutationObserver(() => {
+          if (document.documentElement.dataset.bloodshad === "ready") {
+            window.readyTime = performance.now()
+            watcher.disconnect()
+          }
+        })
+        watcher.observe(document.documentElement, {attributes:true, attributeFilter:["data-bloodshad"]})
+      </script>
+      <main data-count="${count}">${html}</main><script type="module" src="/${engine}.js"></script></html>`
+    const documentBytes = add("/"+engine+"/"+count,"text/html",page)
+    console.log(engine,count,"HTML ms",median(times).toFixed(6),"gzip JS/Wasm",js,wasm)
+    results.push({engine,count,render:times,ready:[],update:[],gzip:{html:documentBytes,js,wasm}})
+  }
+}
+
+// Keep the HTTP path, compression and cache policy the same for all three fixtures.
+const server = createServer((request,response) => {
+  const file = files.get(request.url)
+  if (!file) return response.writeHead(404).end()
+  response.writeHead(200,{
+    "Content-Type":file.type, "Content-Encoding":"gzip","Content-Length":file.data.length,
+    "Cache-Control":"no-store", "Cross-Origin-Opener-Policy":"same-origin",
+    "Cross-Origin-Embedder-Policy":"require-corp"
+  })
+  response.end(file.data)
+})
+const browser = await chromium.launch()
+await new Promise(resolve => server.listen(0,"127.0.0.1",resolve))
+const origin = "http://127.0.0.1:"+server.address().port
+async function visit({engine,count,gzip}) {
+  const context = await browser.newContext({viewport:{width:1280,height:800}})
+  try {
+    const page = await context.newPage()
+    const errors = []
+    page.setDefaultTimeout(8000)
+    page.on("pageerror", error => errors.push(error.message))
+    page.on("console", message => {
+      if (["warning","error"].includes(message.type())) errors.push(message.text())
+    })
+    await page.goto(origin+"/"+engine+"/"+count)
+    await page.waitForFunction(() => window.readyTime > 0)
+    const sample = await page.evaluate(async ({count,clicks}) => {
+      if (!crossOriginIsolated) throw new Error("High resolution timers unavailable")
+      const buttons = document.querySelectorAll("main button")
+      if (buttons.length !== count) throw new Error("Button count mismatch")
+      for (const [i,button] of buttons.entries()) {
+        const label = "Item "+(i+1)
+        if (button.type !== "button" || button.textContent !== label ||
+            button.ariaLabel !== label || button.ariaPressed !== "false") throw new Error("Different markup")
+      }
+      const times = []
+      // One warm-up pair, then independent on/off pairs across the list.
+      for (let i=0; i<clicks+2; i++) {
+        const button = buttons[Math.floor(i/2) * 47 % count]
+        const next = i%2 === 0 ? "true" : "false"
+        const time = await new Promise((resolve,reject) => requestAnimationFrame(() => {
+          const timeout = setTimeout(() => reject(new Error("Toggle did not update")),2000)
+          const observer = new MutationObserver(() => {
+            const elapsed = performance.now() - start
+            observer.disconnect()
+            clearTimeout(timeout)
+            if (button.ariaPressed !== next) reject(new Error("Wrong button state"))
+            resolve(elapsed)
+          })
+          observer.observe(button,{attributes:true,attributeFilter:["aria-pressed"]})
+          const start = performance.now()
+          button.click()
+        }))
+        if (i >= 2) times.push(time)
+      }
+      const bytes = [...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")]
+        .reduce((sum,entry) => sum + entry.encodedBodySize,0)
+      return {ready:window.readyTime,times,bytes}
+    },{count,clicks})
+    assert.deepEqual(errors,[])
+    assert.equal(sample.bytes,gzip.html+gzip.js+gzip.wasm)
+    return {ready:sample.ready,update:median(sample.times)}
+  } finally {
+    await context.close()
+  }
+}
+
+try {
+  // Rotate engine order within each size. Use a fresh context for every navigation.
+  for (let round = -1; round < samples; round++) {
+    for (const count of sizes) {
+      const group = results.filter(row => row.count === count)
+      for (let i=0; i<group.length; i++) {
+        const row = group[(i+round+group.length)%group.length]
+        const {ready,update} = await visit(row)
+        if (round >= 0) { row.ready.push(ready); row.update.push(update) }
+      }
+    }
+    if (round>=0 && (round+1)%5===0) console.log("Finished round",round+1)
+  }
+} finally {
+  await browser.close()
+  server.close()
+}
+const versions = JSON.parse(read("bench/package.json")).devDependencies
+const environment = {date:new Date().toISOString().slice(0,10),cpu:cpus()[0].model,os:[platform(),arch(),release()].join(" "),
+  blood:run("--version").trim(),node:process.version,chromium:browser.version(),...versions}
+const rows = results.map(({engine,count,render,ready,update,gzip}) => ({
+  engine,count,renderMs:median(render),readyMs:median(ready),updateMs:median(update),
+  readyQ1:percentile(ready,0.25),readyQ3:percentile(ready,0.75),
+  jsBytes:gzip.js,wasmBytes:gzip.wasm,htmlBytes:gzip.html
+}))
+console.table(rows)
+writeFileSync(".build/bench/report.json", JSON.stringify({environment,samples,warmup,clicks,rows,results},null,2)+"\n")
