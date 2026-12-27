@@ -262,8 +262,7 @@ priv fn handle(e: bloodshad.Event, mut s: Model, mut out: bloodshad.Effects) {
 
 @export("bs_event")
 pub fn dispatch(input: [u8], mut result: [u8]) -> u32 {
-    let text = std.text.from_utf8_slice(input) ?? ""
-    let e = std.json.decode<bloodshad.Event>(text) ?? bloodshad.Event {}
+    let e = bloodshad.Event.decode(input)
     let out = bloodshad.Effects {}
     let s = std.json.decode<Model>(e.app) ?? Model {}
     bloodshad.update(e, mut out)

@@ -39,6 +39,12 @@ pub struct Event {
     pub fields: Vec<Node> = []
 }
 
+/// Decode a browser event at the Wasm boundary. Invalid input gives an empty event.
+pub fn Event.decode(input: [u8]) -> Event {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    std.json.decode<Event>(text) ?? Event {}
+}
+
 @derive(std.Json)
 pub struct Patch {
     pub op: str

@@ -11,6 +11,7 @@ cd demo
 test -s public/bloodshad.css
 test -s public/bloodshad.js
 test -s public/bloodshad.wasm
+test -s public/bloodshad-core.wasm
 cp -R vendor "$scratch/base"
 for name in $(awk '!seen[$2]++{print $1}' "$root/.build/components.txt"); do
     echo "Checking $name"

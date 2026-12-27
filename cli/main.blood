@@ -76,6 +76,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.NotFound } {
             for ext in ["css", "js", "wasm"] {
                 copy("$root/dist/bloodshad.$ext", "public/bloodshad.$ext")?
             }
+            copy("$root/dist/bloodshad-core.wasm", "public/bloodshad-core.wasm")?
             if !std.sys.Fs.exists(config)? { std.sys.write_text(config, setup)? }
             if !manifest.contains("\"html\"") { dependency("html")? }
             if !manifest.contains("\"./vendor/bloodshad\"") { dependency("./vendor/bloodshad")? }

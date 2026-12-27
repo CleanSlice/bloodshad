@@ -3,18 +3,21 @@ BLOOD ?= blood
 PORT ?= 4050
 WASM_CC ?= $(or $(BLOOD_CC),$(firstword $(wildcard /opt/homebrew/opt/llvm/bin/clang /usr/local/opt/llvm/bin/clang)),clang)
 
+WASM_FLAGS := --target wasm32 --emit cdylib --release --opt z --lto full
+
 .PHONY: build test verify dev serve
 build:
 	mkdir -p dist/assets .build
 	$(BLOOD) --frozen build gallery.main -o .build/gallery
 	.build/gallery
-	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init --target wasm32 --emit cdylib -o dist/bloodshad.wasm
-	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build gallery.dispatch --target wasm32 --emit cdylib -o dist/site.wasm
+	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init $(WASM_FLAGS) -o dist/bloodshad.wasm
+	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build core_client.dispatch $(WASM_FLAGS) -o dist/bloodshad-core.wasm
+	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build gallery.dispatch $(WASM_FLAGS) -o dist/site.wasm
 	cp ui/bloodshad.css runtime/bloodshad.js dist/
 	cp gallery/assets/* brand/* dist/assets/
 	cp -R licenses LICENSE dist/
-	mkdir -p dist/v0.2.1
-	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/v0.2.1/
+	mkdir -p dist/v0.3.0
+	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/bloodshad-core.wasm dist/v0.3.0/
 	touch dist/.nojekyll
 
 test:

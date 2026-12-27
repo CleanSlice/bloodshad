@@ -45,3 +45,48 @@ test('every component has a unique link, compiled example and source file', asyn
   }
   assert.equal((page.match(/<code id="sample-[^"]+">[^<]+<\/code>/g) || []).length, links.length)
 })
+
+test('Core and full clients stay within their compressed size budgets',async () => {
+  const {gzipSync} = await import('node:zlib')
+  const size = async name => gzipSync(await readFile("dist/"+name+".wasm"),{level:9}).length
+  const core = await size("bloodshad-core")
+  const full = await size("bloodshad")
+  const gallery = await size("site")
+  assert.ok(core <= 52000, "Core grew to "+core+" bytes")
+  assert.ok(full <= 160000, "Full client grew to "+full+" bytes")
+  assert.ok(gallery <= 270000, "Gallery grew to "+gallery+" bytes")
+})
+
+test('Core emits the same patches as the full client for common actions',async () => {
+  const {instance:core} = await WebAssembly.instantiate(await readFile("dist/bloodshad-core.wasm"))
+  const dispatch = ({exports:wasm},event) => {
+    const input = Buffer.from(JSON.stringify(event))
+    const ptr = wasm.blood_alloc(input.length,16)
+    const out = wasm.blood_alloc(8192,16)
+    try {
+      new Uint8Array(wasm.memory.buffer,ptr,input.length).set(input)
+      const length = wasm.bs_event(ptr,input.length,out,8192)
+      assert.ok(length <= 8192)
+      return JSON.parse(Buffer.from(wasm.memory.buffer,out,length).toString())
+    } finally { wasm.blood_free(out,8192); wasm.blood_free(ptr,input.length) }
+  }
+  for (const event of [
+    {action:"toggle",kind:"click",checked:false},
+    {action:"tabs",kind:"keydown",key:"End",items:[{},{disabled:true},{}]},
+    {action:"key",key:"Tab",last:true,modal:true},
+    {action:"key",key:"Escape"},
+    {action:"password",checked:true},
+    {action:"digits",value:"01x2"},
+    {action:"slider",value:"20",arg:"50"},
+    {action:"slide",arg:"next",state:"0",items:[{},{}]},
+    {action:"resize",key:"ArrowRight",state:"40"},
+    {action:"menu",kind:"keydown",key:"ArrowRight",items:[{controls:"child"}]}
+  ]) {
+    const expected = dispatch(instance,event)
+    assert.ok(expected.length>0,event.action)
+    assert.deepEqual(dispatch(core,event),expected,event.action)
+  }
+  const calendar = {slot:"calendar",action:"month",value:"2024-01-01",arg:"next"}
+  assert.ok(dispatch(instance,calendar).some(p=>p.op==="html"))
+  assert.deepEqual(dispatch(core,calendar),[])
+})

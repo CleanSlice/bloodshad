@@ -236,10 +236,9 @@ priv fn pick(e: Event, mut out: Effects) {
     }
 }
 
-pub fn update(e: Event, mut out: Effects) {
+/// Shared controls, forms, menus and layout. No model-driven HTML renderers.
+pub fn update_core(e: Event, mut out: Effects) {
     controls_event(e, mut out)
-    table_event(e, mut out)
-    calendar_event(e, mut out)
     layout_event(e, mut out)
     match e.action {
         "tabs" | "toggle" | "menu" | "page" | "accordion" | "roving" => navigate(e, mut out),
@@ -265,12 +264,19 @@ pub fn update(e: Event, mut out: Effects) {
         "tip" => out.send("remove", "@self", "", "data-dismissed"),
         _ => (),
     }
-    conversation_event(e, mut out)
     tree_event(e, mut out)
+    if e.key == "Escape" { out.attr("[data-slot=tooltip]:is(:hover,:focus-within)", "data-dismissed", "") }
+}
+
+/// Include the model-driven components alongside the core controls.
+pub fn update(e: Event, mut out: Effects) {
+    table_event(e, mut out)
+    calendar_event(e, mut out)
+    update_core(e, mut out)
+    conversation_event(e, mut out)
     notification_event(e, mut out)
     virtual_event(e, mut out)
     fields_event(e, mut out)
-    if e.key == "Escape" { out.attr("[data-slot=tooltip]:is(:hover,:focus-within)", "data-dismissed", "") }
 }
 
 test "event wire format and submitted options" {

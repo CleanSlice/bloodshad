@@ -1,0 +1,6 @@
+Package {
+    name: "core_client"
+    caps: []
+    deps: [Dep { name: "bloodshad" }]
+    ffi: Ffi { symbols: ["bs_event"] }
+}

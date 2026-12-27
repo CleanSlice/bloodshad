@@ -1,4 +1,4 @@
 Workspace {
-    members: ["ui", "runtime", "gallery", "cli", "bench"]
+    members: ["ui", "runtime", "runtime/core", "gallery", "cli", "bench"]
     toolchain: "0.0.25"
 }
