@@ -1,0 +1,221 @@
+namespace bloodshad
+
+/// Preorder rows. Start at depth 0, increasing by one for each child level.
+/// A leaf's value is emitted on selection, or used as its URL in nested_navigation.
+pub struct Branch {
+    pub text: str
+    pub value: str = ""
+    pub depth: u32 = 0
+    pub expanded: bool = false
+}
+
+priv fn valid_tree(rows: [Branch]) -> bool {
+    if rows.is_empty() || rows[0].depth != 0 { return false }
+    for i in 1..rows.len() {
+        if rows[i].depth > rows[i - 1].depth + 1 { return false }
+    }
+    true
+}
+
+priv fn has_children(rows: [Branch], i: u64) -> bool {
+    i + 1 < rows.len() && rows[i + 1].depth > rows[i].depth
+}
+
+priv fn branches(title: str, rows: [Branch], links: bool) -> html.Html {
+    if !valid_tree(rows) { return html.Html.empty() }
+    let parts: Vec<html.Html> = []
+    // Each contiguous subtree has a sibling set. Flat rows need explicit ARIA metadata.
+    let parent: Vec<u64> = [0]
+    let owners: Vec<u64> = []
+    let indices: Vec<u64> = []
+    let sizes: Vec<u64> = [0]
+    for i in 0..rows.len() {
+        let depth = rows[i].depth.to_u64()
+        let owner = parent[depth]
+        owners.push(owner)
+        sizes[owner] += 1
+        indices.push(sizes[owner])
+        sizes.push(0)
+        if depth + 1 == parent.len() { parent.push(i + 1) }
+        else { parent[depth + 1] = i + 1 }
+    }
+    let level: u32 = 0
+    for i in 0..rows.len() {
+        let entry = rows[i]
+        let folder = has_children(rows, i)
+        let visible = entry.depth <= level
+        if visible { level = if folder && entry.expanded { entry.depth + 1 } else { entry.depth } }
+        let indent = html.Css.Value.number(entry.depth.to_f32())
+        let attrs = html.Attrs.new().flag("hidden", !visible).css_var("--bs-depth", indent)
+            .set("tabindex", if i == 0 { "0" } else { "-1" })
+            .set("aria-level", "${entry.depth + 1}").set("role", "treeitem").set("aria-label", entry.text)
+            .set("aria-setsize", "${sizes[owners[i]]}").set("aria-posinset", "${indices[i]}")
+            .flag("data-bs-item").set("data-value", "${entry.depth}").set("data-arg", entry.value)
+            .set("data-click", "tree").set("data-keydown", "tree")
+        if folder {
+            attrs = attrs.clone().set("aria-expanded", "${entry.expanded}").flag("data-active", entry.expanded)
+        } else if !links { attrs = attrs.clone().set("aria-selected", "false") }
+        if links && !folder {
+            parts.push(html"<a href=\"${entry.value}\" $attrs>${entry.text}</a>")
+        } else {
+            parts.push(html"<button type=\"button\" $attrs>${entry.text}</button>")
+        }
+    }
+    let slot = if links { "nested-navigation" } else { "tree-view" }
+    html"<div role=\"tree\" data-slot=\"$slot\" aria-label=\"$title\" data-bs-root>${html.Html.concat(parts)}</div>"
+}
+
+pub fn tree_view(title: str, rows: [Branch]) -> html.Html {
+    branches(title, rows, false)
+}
+
+pub fn nested_navigation(title: str, rows: [Branch]) -> html.Html {
+    html"<nav aria-label=\"$title\">${branches(title, rows, true)}</nav>"
+}
+
+priv fn node_depth(node: Node) -> u64 {
+    std.num.parse_u64(node.value) ?? 0
+}
+
+priv fn tree_action(e: Event, mut out: Effects) {
+    if e.index >= e.items.len() { return }
+    let i = e.index
+    let depth = node_depth(e.items[i])
+    let folder = i + 1 < e.items.len() && node_depth(e.items[i + 1]) > depth
+    let expanded = e.items[i].active
+    let target = i
+    let toggle = false
+    let select = false
+    let move_by: u32 = 0
+    if e.kind == "click" {
+        toggle = folder
+        select = !folder
+    } else if e.key == "ArrowLeft" {
+        if expanded { toggle = true }
+        else {
+            while target > 0 && node_depth(e.items[target]) >= depth { target -= 1 }
+            if depth == 0 { target = i }
+        }
+    } else if e.key == "ArrowRight" {
+        if !folder { return }
+        if expanded { target += 1 }
+        else { toggle = true }
+    } else {
+        move_by = movement(e.key)
+        if move_by == 0 { return }
+    }
+    if e.kind == "keydown" { out.send("prevent") }
+    if toggle {
+        out.attr("@self", "aria-expanded", "${!expanded}")
+        out.send("flag", "@self", "${!expanded}", "data-active")
+    }
+    let visible: Vec<u64> = []
+    let current: u64 = 0
+    let level: u64 = 0
+    for j in 0..e.items.len() {
+        let d = node_depth(e.items[j])
+        let show = d <= level
+        if toggle { out.hide("@$j", !show) }
+        if !show { continue }
+        if i == j { current = visible.len() }
+        visible.push(j)
+        let open = if toggle && i == j { !expanded } else { e.items[j].active }
+        level = if open { d + 1 } else { d }
+    }
+    if move_by != 0 && !visible.is_empty() {
+        if move_by == 1 { move_by = 6 }
+        if move_by == 2 { move_by = 7 }
+        target = visible[step(move_by, current.to_u32(), visible.len().to_u32(), 0).to_u64()]
+    }
+    out.attr(">[role=treeitem][tabindex='0']", "tabindex", "-1")
+    out.attr("@$target", "tabindex", "0")
+    out.send("focus", "@$target")
+    if select && e.slot == "tree-view" {
+        out.attr(">[aria-selected=true]", "aria-selected", "false")
+        out.attr("@self", "aria-selected", "true")
+        out.send("emit", "@root", e.arg)
+    }
+}
+
+priv fn menu_level(root: str, rows: [Branch], first: u64) -> html.Html {
+    let elements: Vec<html.Html> = []
+    let depth = rows[first].depth
+    let parent = if depth == 0 { "" } else { root.clone() }
+    for i in first..rows.len() {
+        if rows[i].depth < depth { break }
+        if rows[i].depth > depth { continue }
+        let entry = rows[i]
+        if has_children(rows, i) {
+            let id = "$root-sub-$i"
+            let inner = menu_level(root, rows, i + 1)
+            elements.push(html"""
+                <button type="button" role="menuitem" data-bs-item data-keydown="menu" tabindex="-1" popovertarget="$id" aria-controls="$id" aria-haspopup="menu">${entry.text}<span aria-hidden="true">›</span></button>
+                <div popover id="$id" role="menu" aria-label="${entry.text}" data-slot="nested-dropdown-menu" data-bs-root data-toggle="menu">$inner</div>
+                """)
+        } else {
+            elements.push(html"<button type=\"button\" role=\"menuitem\" data-bs-item data-click=\"menu\" data-keydown=\"menu\" tabindex=\"-1\" value=\"${entry.value}\" data-arg=\"$parent\">${entry.text}</button>")
+        }
+    }
+    html.Html.concat(elements)
+}
+
+pub fn nested_dropdown_menu(id: str, title: str, rows: [Branch]) -> html.Html {
+    if !valid_tree(rows) { return html.Html.empty() }
+    let attrs = html.Attrs.new().set("popovertarget", id).set("aria-haspopup", "menu").set("aria-controls", id)
+        .set("data-keydown", "menu-trigger").set("data-arg", id).set("id", "$id-trigger")
+    let control = button(html"$title<span aria-hidden=\"true\">⌄</span>", Button { variant: .Outline, attrs: attrs })
+    let entries = menu_level(id, rows, 0)
+    html"$control<div id=\"$id\" role=\"menu\" data-bs-root data-toggle=\"menu\" popover aria-label=\"$title\" data-slot=\"dropdown-menu\">$entries</div>"
+}
+
+pub fn breadcrumb_collapsing(id: str, title: str, parents: [Link], current: str) -> html.Html {
+    if parents.len() <= 2 { return breadcrumb(title, parents, current) }
+    let entries: Vec<html.Html> = []
+    for i in 1..parents.len() {
+        entries.push(html"<a href=\"${parents[i].href}\" role=\"menuitem\" data-click=\"menu\" data-keydown=\"menu\" data-bs-item tabindex=\"-1\">${parents[i].title}</a>")
+    }
+    html"""
+        <nav data-slot="breadcrumb" aria-label="$title"><ol>
+          <li><a href="${parents[0].href}">${parents[0].title}</a><span aria-hidden="true">/</span></li>
+          <li><button type="button" aria-label="Show path" aria-haspopup="menu" aria-controls="$id" popovertarget="$id" data-keydown="menu-trigger" data-arg="$id">…</button>
+          <div popover id="$id" data-slot="dropdown-menu" role="menu" aria-label="$title" data-bs-root data-toggle="menu">${html.Html.concat(entries)}</div>
+          <span aria-hidden="true">/</span></li>
+          <li aria-current="page">$current</li>
+        </ol></nav>
+        """
+}
+
+pub fn tree_event(e: Event, mut out: Effects) {
+    if e.action == "tree" { tree_action(e, mut out) }
+    if e.action != "menu" { return }
+    if e.kind == "keydown" && e.key == "ArrowRight" && e.index < e.items.len() {
+        let child = e.items[e.index].controls.clone()
+        if !child.is_empty() {
+            out.send("prevent")
+            out.send("show", "id:$child")
+        }
+    }
+    if e.slot != "nested-dropdown-menu" { return }
+    if e.kind == "click" && !e.arg.is_empty() {
+        out.send("dismiss", "id:${e.arg}")
+        out.send("focus", "id:${e.arg}-trigger")
+    }
+    if e.key == "ArrowLeft" || e.key == "Escape" {
+        out.send("prevent")
+        out.send("dismiss", "@root")
+        out.send("focus", "@previous")
+    }
+}
+
+test "branch rendering rejects orphaned child rows and skips collapsed levels" {
+    assert tree_view("Files", [Branch { text: "Missing parent", depth: 1 }]).is_empty()
+    let rows = [Branch { text: "Library" }, Branch { text: "Button", depth: 1 }, Branch { text: "Docs" }]
+    assert tree_view("Files", rows).as_str().contains("hidden")
+    assert nested_dropdown_menu("ext", "Export", rows).as_str().contains("ext-sub-0")
+    let out = Effects {}
+    tree_event(Event {
+        action: "tree", kind: "keydown", key: "ArrowDown"
+        items: [Node { value: "0" }, Node { value: "1" }, Node { value: "0" }]
+    }, mut out)
+    assert out.list[3].target == "@2"
+}
