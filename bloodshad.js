@@ -1,3 +1,62 @@
+// Binary transport for size-optimized clients. Field order matches ui/protocol.blood.
+const utf8 = new TextEncoder()
+const reader = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
+const eventText = ["kind", "action", "key", "id", "root", "slot", "arg", "value", "state", "app", "hash"]
+const eventFlags = ["checked", "opened", "editing", "modal", "popup", "shift", "first", "last", "modified"]
+const nodeText = ["id", "value", "text", "controls"]
+const nodeFlags = ["selected", "disabled", "active"]
+
+export function encodeWire(event) {
+  const items = event.items || [], fields = event.fields || []
+  // UTF-8 needs at most three bytes per UTF-16 code unit.
+  const space = (obj, keys) => keys.reduce((n, key) => n + 4 + 3 * (obj[key]?.length || 0), 0)
+  let capacity = 16 + space(event, eventText)
+  for (const list of [items, fields]) for (const node of list) capacity += 4 + space(node, nodeText)
+  const bytes = new Uint8Array(capacity)
+  const view = new DataView(bytes.buffer)
+  let at = 0
+  function word(n) {
+    view.setUint32(at, n, true)
+    at += 4
+  }
+  function flags(obj, keys) {
+    word(keys.reduce((n, key, bit) => obj[key] ? n | (1 << bit) : n, 0))
+  }
+  function text(obj, keys) {
+    for (const key of keys) {
+      const value = obj[key] || ""
+      const size = value ? utf8.encodeInto(value, bytes.subarray(at + 4)).written : 0
+      word(size)
+      at += size
+    }
+  }
+  flags(event, eventFlags)
+  word(event.index)
+  text(event, eventText)
+  for (const list of [items, fields]) {
+    word(list.length)
+    for (const node of list) {
+      flags(node, nodeFlags)
+      text(node, nodeText)
+    }
+  }
+  return bytes.subarray(0, at)
+}
+
+export function decodeWire(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+  let at = 0
+  function text() {
+    const n = view.getUint32(at, true)
+    at += 4
+    if (n > bytes.length - at) throw Error("Invalid Bloodshad patch")
+    at += n
+    return n ? reader.decode(bytes.subarray(at - n, at)) : ""
+  }
+  const patches = []
+  while (at < bytes.length) patches.push({ op: text(), target: text(), value: text(), name: text() })
+  return patches
+}
 // Browser transport for Blood. The same adapter serves the package and the docs.
 const moduleURL = new URL(document.querySelector('meta[name="bloodshad-module"]')?.content || "bloodshad.wasm", import.meta.url)
 const binary = await fetch(moduleURL)
@@ -16,15 +75,18 @@ function allocate(n) {
   return p
 }
 function dispatch(event) {
-  const input = encoder.encode(JSON.stringify(event))
+  const input = wasm.bs_dispatch ? encodeWire(event) : encoder.encode(JSON.stringify(event))
   const ptr = allocate(input.length)
   try {
     new Uint8Array(wasm.memory.buffer, ptr, input.length).set(input)
     for (let size = 8192; size <= 16 * 1024 * 1024;) {
       const cap = size, output = allocate(cap)
       try {
-        size = wasm.bs_event(ptr, input.length, output, cap) >>> 0
-        if (size <= cap) return JSON.parse(decoder.decode(new Uint8Array(wasm.memory.buffer, output, size)))
+        size = (wasm.bs_dispatch || wasm.bs_event)(ptr, input.length, output, cap) >>> 0
+        if (size <= cap) {
+          const bytes = new Uint8Array(wasm.memory.buffer, output, size)
+          return wasm.bs_dispatch ? decodeWire(bytes) : JSON.parse(decoder.decode(bytes))
+        }
       } finally { wasm.blood_free(output, cap) }
     }
     throw Error("Bloodshad response too large")
