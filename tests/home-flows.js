@@ -10,28 +10,44 @@ export async function homeFlows(page) {
   }
   await goHome()
   await page.evaluate(() => document.fonts.ready)
+  const tabs = home.getByRole("tablist",{name:"Installation method"})
+  const agentTab = tabs.getByRole("tab",{name:"Agent"})
+  const packageTab = tabs.getByRole("tab",{name:"Package"})
+  const cliTab = tabs.getByRole("tab",{name:"CLI"})
+  assert.deepEqual(await tabs.getByRole("tab").allTextContents(),["Agent","Package","CLI"])
+  assert.equal(await agentTab.getAttribute("aria-selected"),"true")
+  const prompt = home.locator("#home-agent")
+  assert.match(await prompt.textContent(),/CSS, JS module and Wasm.*blood check/)
+  assert.doesNotMatch(await home.locator(".home-command:visible").textContent(),/\$/)
   for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1280,720],[1440,1000],[1920,1080]]) {
     await page.setViewportSize({width,height})
-    const visible = await home.evaluate(view => {
-      const rect = selector => view.querySelector(selector).getBoundingClientRect()
-      const pane = view.closest(".content").getBoundingClientRect()
-      const command = rect("#home-package")
-      const benefits = rect(".benefit-grid")
-      return command.top > pane.top && command.bottom < rect("#why-title").top &&
-        command.right < rect("[data-arg=home-package]").left &&
-        benefits.top < pane.bottom - 16 && benefits.bottom > pane.bottom
-    })
-    assert.ok(visible, "Install and beginning of benefits at " + width)
+    for (const [tab,id] of [[agentTab,"home-agent"],[packageTab,"home-package"],[cliTab,"home-cli"]]) {
+      await tab.click()
+      const visible = await home.evaluate((view,id) => {
+        const rect = selector => view.querySelector(selector).getBoundingClientRect()
+        const pane = view.closest(".content").getBoundingClientRect()
+        const command = rect("#"+id)
+        const benefits = rect(".benefit-grid")
+        return command.top > pane.top && command.bottom < rect("#why-title").top &&
+          command.right < rect("[data-arg="+id+"]").left &&
+          benefits.top < pane.bottom - 16 && benefits.bottom > pane.bottom
+      },id)
+      assert.ok(visible, id + " and beginning of benefits at " + width)
+    }
   }
-  const packageTab = home.getByRole("tab",{name:"Package"})
-  const cliTab = home.getByRole("tab",{name:"CLI"})
   const copy = async id => {
     const command = home.locator("#"+id)
     await command.waitFor()
     const value = await command.textContent()
-    await home.getByRole("button",{name:"Copy install command"}).click()
+    const name = id === "home-agent" ? "Copy agent prompt" : "Copy install command"
+    await home.getByRole("button",{name,exact:true}).click()
     await page.waitForFunction(async expected => (await navigator.clipboard.readText()) === expected, value)
   }
+  await cliTab.press("ArrowRight")
+  assert.equal(await agentTab.getAttribute("aria-selected"),"true")
+  await copy("home-agent")
+  await agentTab.press("ArrowRight")
+  assert.equal(await packageTab.getAttribute("aria-selected"),"true")
   await copy("home-package")
   await packageTab.press("ArrowRight")
   assert.equal(await cliTab.getAttribute("aria-selected"),"true")

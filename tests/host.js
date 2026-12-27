@@ -22,6 +22,20 @@ try {
   assert.equal((await png.body()).readUInt32BE(16),64)
   const root = page.frameLocator("iframe[title^=Bloodshad]").frameLocator("iframe[title=Bloodshad]")
   await Promise.all([wasm,root.locator('html[data-bloodshad=ready]').waitFor()])
+  const tabs = root.getByRole("tablist",{name:"Installation method"})
+  const agent = tabs.getByRole("tab",{name:"Agent"})
+  const pkg = tabs.getByRole("tab",{name:"Package"})
+  const cli = tabs.getByRole("tab",{name:"CLI"})
+  const checkCopy = async id => {
+    const notice = root.locator("#notice:not(:empty)")
+    await notice.waitFor({state:"hidden"})
+    await root.locator("[data-arg="+id+"]").click()
+    await notice.waitFor()
+    if (await notice.textContent() !== "Copied to clipboard") {
+      const content = root.locator("#"+id)
+      assert.equal(await content.evaluate(() => window.getSelection().toString()), await content.textContent())
+    }
+  }
   for (const width of [1280,390,320,768,1024,1440,1920]) {
     const height = width < 500 ? 844 : 900
     await page.setViewportSize({width,height})
@@ -37,20 +51,19 @@ try {
     assert.equal((await page.locator("iframe[title^=Bloodshad]").boundingBox()).height, height)
     const benefits = await root.locator(".benefit-grid").boundingBox()
     assert.ok(benefits.y < height - 24 && benefits.y + benefits.height > height)
+    assert.equal(await agent.getAttribute("aria-selected"),"true")
+    await root.locator("#home-agent").waitFor()
     if ([390,1280].includes(width)) await page.screenshot({path:".build/bloodshad-"+width+".png"})
-    await root.locator("#get-started-tab-0").press("ArrowRight")
-    await root.locator("#home-cli").waitFor()
-    await root.locator("#get-started-tab-1").press("ArrowLeft")
+    if (width === 1280) await checkCopy("home-agent")
+    await agent.press("ArrowRight")
     await root.locator("#home-package").waitFor()
-    if (width === 1280) {
-      await root.locator("[data-arg=home-package]").click()
-      const notice = root.locator("#notice:not(:empty)")
-      await notice.waitFor()
-      if (await notice.textContent() !== "Copied to clipboard") {
-        const command = root.locator("#home-package")
-        assert.equal(await command.evaluate(() => window.getSelection().toString()), await command.textContent())
-      }
-    }
+    await pkg.press("ArrowRight")
+    await root.locator("#home-cli").waitFor()
+    await cli.press("ArrowLeft")
+    await root.locator("#home-package").waitFor()
+    if (width === 1280) await checkCopy("home-package")
+    await pkg.press("ArrowLeft")
+    await root.locator("#home-agent").waitFor()
     await root.locator('#view-home a[href="#playground"]:visible').click()
     await root.locator("#playground:focus").waitFor()
     await root.locator("#play-tab-2").click()

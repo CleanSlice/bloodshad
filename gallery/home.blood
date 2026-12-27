@@ -11,18 +11,21 @@ priv fn command_line(command: str) -> html.Html {
     html.Html.concat(runs)
 }
 
-priv fn install_panel(id: str, command: str, note: html.Html) -> html.Html {
+priv fn install_panel(id: str, content: html.Html, note: html.Html) -> html.Html {
+    let agent = id == "home-agent"
+    let label = if agent { "Copy agent prompt" } else { "Copy install command" }
+    let marker = if agent { bloodshad.icon("sparkles") } else { html"&#36;" }
     let copy = bloodshad.button(bloodshad.icon("copy"), bloodshad.Button {
         variant: .Secondary, size: .Icon,
         attrs: html.Attrs.new().set("data-click","copy-code").set("data-arg",id)
-            .set("aria-label","Copy install command").set("title","Copy install command")
+            .set("aria-label",label).set("title",label)
     })
     html"""
         <div class="home-start">
           <h2>Build your UI in Blood</h2>
           <div class="home-command">
-            <span aria-hidden="true">&#36;</span>
-            <code id="$id">${command_line(command)}</code>
+            <span aria-hidden="true">$marker</span>
+            <code id="$id">$content</code>
             $copy
           </div>
           <nav aria-label="Get started">
@@ -37,13 +40,17 @@ priv fn install_panel(id: str, command: str, note: html.Html) -> html.Html {
 }
 
 priv fn installer(count: u64) -> html.Html {
+    let guide = command_line("raw.githubusercontent.com/CleanSlice/bloodshad/v0.2.0/README.md")
+    let prompt = html"Install Bloodshad v0.2.0 in this project. Load the matching CSS, JS module and Wasm, then run blood check. Follow https://$guide"
+    let agent_note = html"Paste this prompt into your coding agent."
     let package_note = html"$count typed components. <a href=\"#installation\">Installation guide ${bloodshad.icon("arrow-right")}</a>"
     let source_note = html"""
         Edit the source in your project. <a href="https://github.com/CleanSlice/bloodshad/blob/v0.2.0/docs/CLI.md" target="_blank" rel="noopener">Set up the CLI first ${bloodshad.icon("arrow-up-right")}</a>
         """
     bloodshad.tabs("get-started", "Installation method", [
-        bloodshad.Tab { label: "Package", panel: install_panel("home-package", install().replace("\n"," && "), package_note) },
-        bloodshad.Tab { label: "CLI", panel: install_panel("home-cli", "bloodshad init && bloodshad add --all", source_note) },
+        bloodshad.Tab { label: "Agent", panel: install_panel("home-agent", prompt, agent_note) },
+        bloodshad.Tab { label: "Package", panel: install_panel("home-package", command_line(install().replace("\n"," && ")), package_note) },
+        bloodshad.Tab { label: "CLI", panel: install_panel("home-cli", command_line("bloodshad init && bloodshad add --all"), source_note) },
     ])
 }
 

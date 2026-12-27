@@ -35,6 +35,12 @@
   color:var(--foreground); font:13px/1.6 var(--mono); white-space:normal; text-wrap:balance;
 }
 .home-command code span { white-space:nowrap }
+.home-command:has(#home-agent) { padding-block:15px; border-radius:20px }
+.home-command:has(#home-agent) > span { color:var(--muted-foreground); font-size:18px }
+.home-command #home-agent {
+  font:400 14px/1.55 Inter,system-ui,sans-serif; letter-spacing:-.01em;
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
 .home-command [data-slot=button] {
   width:36px; height:36px; flex:none; border-radius:50%; box-shadow:none;
   color:var(--muted-foreground); background:var(--muted);
@@ -86,4 +92,6 @@
 @container content (max-height:510px) {
   .home-start h2 { margin-bottom:12px }
   .home-start nav,.home-start p { margin-top:10px }
+  .home-command:has(#home-agent) { padding-block:10px }
+  .home-command #home-agent { font-size:13px; line-height:1.45 }
 }
