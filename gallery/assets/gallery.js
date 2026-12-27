@@ -181,3 +181,9 @@ for (const card of cards) {
 window.addEventListener("hashchange", route)
 filter()
 route()
+
+$("#command-demo").closest("[data-bs-picker]").addEventListener("bloodshad:change", ({detail}) => {
+  if (detail.value === "toggle-theme") theme.click()
+  if (detail.value === "view-buttons") location.hash = "component/button"
+  if (detail.value === "open-installation") location.hash = "installation"
+})

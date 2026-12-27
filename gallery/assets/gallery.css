@@ -155,3 +155,4 @@ svg { flex:none; vertical-align:middle }
   .wave { right:-3%; width:50%; opacity:.9 }
   .categories { mask-image:linear-gradient(90deg,black calc(100% - 18px),transparent) }
 }
+.preview > [data-bs-picker] { width:min(100%,265px) }

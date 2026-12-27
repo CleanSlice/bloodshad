@@ -11,7 +11,9 @@ build:
 	BLOOD_CC="$(WASM_CC)" $(BLOOD) --frozen build runtime.init --target wasm32 --emit cdylib -o dist/bloodshad.wasm
 	cp ui/bloodshad.css runtime/bloodshad.js dist/
 	cp gallery/assets/* dist/assets/
-	cp -R licenses dist/
+	cp -R licenses LICENSE dist/
+	mkdir -p dist/v0.1.0
+	cp dist/bloodshad.css dist/bloodshad.js dist/bloodshad.wasm dist/v0.1.0/
 	touch dist/.nojekyll
 
 test:

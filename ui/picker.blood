@@ -1,0 +1,76 @@
+namespace bloodshad
+
+pub struct Picker {
+    pub id: str
+    pub label: str
+    pub placeholder: str
+    pub selected: str = ""
+    pub empty: str = "No results"
+}
+
+@derive(Copy)
+priv enum Mode { Select, Search, Command }
+
+priv fn picker(opts: Picker, items: [Item], mode: Mode) -> html.Html {
+    let slot = match mode {
+        .Select => "select",
+        .Search => "combobox",
+        .Command => "command",
+    }
+    let id = opts.id.clone()
+    let value = ""
+    let label = ""
+    let options: Vec<html.Html> = []
+    for i in 0..items.len() {
+        let item = items[i].clone()
+        let selected = !item.disabled && item.value == opts.selected && !opts.selected.is_empty()
+        if selected {
+            value = item.value.clone()
+            label = item.text.clone()
+        }
+        options.push(html"<li role=\"option\" id=\"$id-option-$i\" data-value=\"${item.value}\" aria-disabled=\"${item.disabled}\" aria-selected=\"$selected\">${item.text}</li>")
+    }
+    let inline = mode is .Command
+    let attrs = html.Attrs.new().set("role", "combobox").set("aria-label", opts.label).set("id", id).set("aria-controls", "$id-list")
+    let field = if mode is .Select {
+        let text = if label.is_empty() { opts.placeholder.clone() } else { label.clone() }
+        html"<button type=\"button\" aria-expanded=\"false\" $attrs><span>$text</span>${icon("chevrons-up-down")}</button>"
+    } else {
+        let lens = icon("search")
+        html"<div class=\"bs-query\">$lens<input $attrs aria-expanded=\"$inline\" aria-autocomplete=\"list\" placeholder=\"${opts.placeholder}\" value=\"$label\" autocomplete=\"off\"></div>"
+    }
+    let visibility = html.Attrs.new().flag("hidden", !inline)
+    let empty = html.Attrs.new().flag("hidden", items.len() > 0)
+    html"""
+        <div data-slot="$slot" data-bs-picker>
+          <input type="hidden" name="$id" value="$value">
+          $field
+          <div class="bs-options" $visibility>
+            <ul id="$id-list" role="listbox" aria-label="${opts.label}">${html.Html.concat(options)}</ul>
+            <span role="status" $empty>${opts.empty}</span>
+          </div>
+        </div>
+        """
+}
+
+pub fn select(opts: Picker, items: [Item]) -> html.Html {
+    picker(opts, items, .Select)
+}
+
+pub fn combobox(opts: Picker, items: [Item]) -> html.Html {
+    picker(opts, items, .Search)
+}
+
+pub fn command(opts: Picker, items: [Item]) -> html.Html {
+    picker(opts, items, .Command)
+}
+
+test "pickers preserve selected values and ignore disabled choices" {
+    let opts = Picker { id: "lang", label: "Language", placeholder: "Choose", selected: "en" }
+    let items: Vec<Item> = [Item { text: "English", value: "en" }]
+    assert select(opts, items).as_str().contains("aria-selected=\"true\"")
+    assert combobox(opts, items).as_str().contains("value=\"English\"")
+    assert command(opts, []).as_str().contains("No results")
+    let locked = select(opts, [Item { text: "English", value: "en", disabled: true }])
+    assert !locked.as_str().contains("aria-selected=\"true\"")
+}

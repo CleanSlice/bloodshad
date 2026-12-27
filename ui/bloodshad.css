@@ -159,3 +159,24 @@ dialog[data-slot=drawer] { margin:auto auto 0; width:min(100%,650px); border-rad
   [data-slot],[data-slot] *,[data-slot] ::after { animation:none!important; transition:none!important }
 }
 .dark :is([data-slot=toggle][aria-pressed=true],[data-slot=pagination] [aria-current=page],[data-slot=button][data-variant=link]) { color:#ff7888 }
+[data-bs-picker] { position:relative; width:100%; min-width:0 }
+[data-bs-picker] :is(button,.bs-query) {
+  display:flex; align-items:center; gap:9px; padding:9px 12px; background:var(--background);
+  border:1px solid var(--input); border-radius:var(--radius); width:100%; box-shadow:var(--shadow)
+}
+[data-bs-picker] button { justify-content:space-between }
+[data-bs-picker] svg { color:var(--muted-foreground); font-size:16px }
+.bs-query input { flex:1; min-width:0; border:0; outline:0; padding:0; background:transparent }
+.bs-query:focus-within { outline:3px solid var(--ring) }
+.bs-options { position:absolute; z-index:2; width:100%; top:calc(100% + 5px); padding:5px; box-shadow:0 6px 20px #0001; background:var(--background); border-radius:var(--radius); border:1px solid var(--border) }
+.bs-options ul { margin:0; padding:0; list-style:none; overflow:auto; max-height:180px }
+.bs-options li,.bs-options span { padding:6px 9px; border-radius:5px; display:block; font-size:13px }
+.bs-options li { cursor:pointer }
+.bs-options [hidden] { display:none }
+.bs-options li[data-active],.bs-options li[aria-disabled=false]:hover { background:var(--muted) }
+.bs-options li[aria-disabled=true] { opacity:.45; cursor:not-allowed }
+.bs-options [aria-selected=true]:after { content:"✓"; float:right }
+[data-slot=command] .bs-options { position:static; margin-top:3px }
+[popover][data-slot=toast] { position:fixed; inset:auto 16px 16px auto; padding:12px 14px; max-width:calc(100vw - 32px) }
+[data-slot=toast]:popover-open { display:flex; align-items:center; gap:25px }
+[data-slot=toast] button { display:grid; place-items:center; width:24px; height:24px }

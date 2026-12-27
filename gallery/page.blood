@@ -87,11 +87,11 @@ priv fn inspector() -> html.Html {
           <p class="summary">Use Blood 0.0.25 in a new or existing web project. Run these commands from the package directory.</p>
           <div class="code-head"><span>Terminal</span><button data-copy>$copy Copy code</button></div>
           <pre tabindex="0"><code>blood pkg add html
-        blood pkg add github:CleanSlice/bloodshad@v0.1.0 --path ui</code></pre>
+        blood pkg add github:CleanSlice/bloodshad@v0.1.0 --path ui --name bloodshad</code></pre>
           <p class="summary">Load the stylesheet and browser module in your page. The module loads the compiled Blood WebAssembly alongside it.</p>
           <div class="code-head"><span>HTML</span><button data-copy>$copy Copy code</button></div>
-          <pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/bloodshad.css"&gt;
-        &lt;script type="module" src="https://cleanslice.github.io/bloodshad/bloodshad.js"&gt;&lt;/script&gt;</code></pre>
+          <pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.css"&gt;
+        &lt;script type="module" src="https://cleanslice.github.io/bloodshad/v0.1.0/bloodshad.js"&gt;&lt;/script&gt;</code></pre>
           <p class="summary"><a href="https://github.com/CleanSlice/bloodshad#readme" target="_blank" rel="noopener">Read the full setup guide $arrow</a></p>
         </dialog>
         """

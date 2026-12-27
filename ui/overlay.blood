@@ -79,3 +79,13 @@ test "modal names and menu states" {
     assert modal.as_str().contains("data-bs-open=\"prefs\"")
     assert dropdown_menu("actions", "Actions", [Item { value: "remove", text: "Delete", disabled: true }]).as_str().contains("disabled")
 }
+
+/// An announced, non-blocking notification. Call showToast(id) in the host.
+pub fn toast(id: str, message: str, close_label: str = "Dismiss") -> html.Html {
+    let close = icon("x")
+    html"""
+        <div data-slot="toast" id="$id" popover="manual" role="status">
+          $message<button type="button" popovertarget="$id" popovertargetaction="hide" aria-label="$close_label">$close</button>
+        </div>
+        """
+}

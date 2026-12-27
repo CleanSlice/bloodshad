@@ -221,6 +221,42 @@ priv fn example_scroll_area() -> html.Html {
     bloodshad.scroll_area("Categories", items)
 }
 
+priv fn example_select() -> html.Html {
+    let opts = bloodshad.Picker { id: "select-demo", label: "Language", placeholder: "Choose language", selected: "english" }
+    bloodshad.select(opts, [
+        bloodshad.Item { text: "English", value: "english" },
+        bloodshad.Item { text: "German", value: "german" },
+        bloodshad.Item { text: "Italian", value: "italian" },
+        bloodshad.Item { text: "Spanish", value: "spanish" },
+    ])
+}
+
+priv fn example_combobox() -> html.Html {
+    let opts = bloodshad.Picker { id: "combobox-demo", label: "Framework", placeholder: "Find a framework…" }
+    bloodshad.combobox(opts, [
+        bloodshad.Item { text: "Vue", value: "vue" },
+        bloodshad.Item { text: "React", value: "react" },
+        bloodshad.Item { text: "Svelte", value: "svelte" },
+        bloodshad.Item { text: "Solid", value: "solid" },
+    ])
+}
+
+priv fn example_command() -> html.Html {
+    let opts = bloodshad.Picker { id: "command-demo", label: "Commands", placeholder: "Type a command…" }
+    bloodshad.command(opts, [
+        bloodshad.Item { text: "Toggle theme", value: "toggle-theme" },
+        bloodshad.Item { text: "View buttons", value: "view-buttons" },
+        bloodshad.Item { text: "Open installation", value: "open-installation" },
+    ])
+}
+
+priv fn example_toast() -> html.Html {
+    let attrs = html.Attrs.new().set("data-bs-toast", "saved")
+    let show = bloodshad.button(html"Show toast", bloodshad.Button { variant: .Outline, attrs: attrs })
+    let message = bloodshad.toast("saved", "Changes saved")
+    html"$show$message"
+}
+
 pub fn catalogue() -> Vec<Example> {
     [
         Example {
@@ -269,6 +305,11 @@ pub fn catalogue() -> Vec<Example> {
             preview: example_dialog()
         },
         Example {
+            slug: "toast", name: "Toast", category: "Feedback", source: "overlay"
+            description: "Show a short message without taking focus."
+            preview: example_toast()
+        },
+        Example {
             slug: "progress", name: "Progress", category: "Feedback", source: "display"
             description: "Show completion of a task on a 0 to 100 scale."
             preview: example_progress()
@@ -284,9 +325,19 @@ pub fn catalogue() -> Vec<Example> {
             preview: example_radio_group()
         },
         Example {
+            slug: "select", name: "Select", category: "Forms", source: "picker"
+            description: "Pick a value from a list using the pointer or arrow keys."
+            preview: example_select()
+        },
+        Example {
             slug: "native-select", name: "Native Select", category: "Forms", source: "form"
             description: "Choose from a list with the browser’s built-in picker."
             preview: example_native_select()
+        },
+        Example {
+            slug: "combobox", name: "Combobox", category: "Forms", source: "picker"
+            description: "Filter a list of options before making a selection."
+            preview: example_combobox()
         },
         Example {
             slug: "accordion", name: "Accordion", category: "Display", source: "navigation"
@@ -392,6 +443,11 @@ pub fn catalogue() -> Vec<Example> {
             slug: "alert-dialog", name: "Alert Dialog", category: "Overlays", source: "overlay"
             description: "Ask for confirmation before a consequential action."
             preview: example_alert_dialog()
+        },
+        Example {
+            slug: "command", name: "Command", category: "Navigation", source: "picker"
+            description: "Search commands and run the highlighted action with Enter."
+            preview: example_command()
         },
         Example {
             slug: "collapsible", name: "Collapsible", category: "Display", source: "navigation"

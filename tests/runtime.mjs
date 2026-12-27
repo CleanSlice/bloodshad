@@ -36,7 +36,7 @@ test('UTF-8 search through exported linear memory', () => {
 test('every component has a unique link, compiled example and source file', async () => {
   const page = await readFile("dist/index.html", "utf8")
   const links = [...page.matchAll(/data-slug="([^"]+)" data-category="[^"]+" data-file="([^"]+)"/g)]
-  assert.ok(links.length >= 38)
+  assert.ok(links.length >= 42)
   assert.equal(links.length, new Set(links.map(entry => entry[1])).size)
   for (const [, slug, name] of links) {
     assert.ok(page.includes('href="#component/' + slug + '"'))

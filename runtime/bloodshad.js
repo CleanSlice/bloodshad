@@ -100,7 +100,7 @@ function place(pop, trigger) {
 
 const opened = new Map()
 document.addEventListener("toggle", ({ target, newState }) => {
-  if (!target.matches("[popover][data-slot]")) return
+  if (target.dataset.slot === "toast" || !target.matches("[popover][data-slot]")) return
   if (newState !== "open") return void opened.delete(target)
   const trigger = target.previousElementSibling
   opened.set(target, trigger)
@@ -139,3 +139,101 @@ for (const event of ["focusin", "pointerover"]) {
   })
 }
 document.documentElement.dataset.bloodshad = "ready"
+
+// The hidden control owns the submitted value. Keep keyboard focus on the combobox.
+function picker(root) {
+  const field = root.querySelector('[role=combobox]')
+  const value = root.querySelector('input[type=hidden]')
+  const list = root.querySelector(".bs-options")
+  const items = [...list.querySelectorAll("[role=option]")]
+  const command = root.dataset.slot === "command"
+  const query = field.tagName === "INPUT"
+  const selected = () => items.find(item => item.getAttribute("aria-selected") === "true")
+  const available = () => items.filter(item => !item.hidden && item.getAttribute("aria-disabled") !== "true")
+  function highlight(item) {
+    items.forEach(el => el.toggleAttribute("data-active", el === item))
+    if (item) {
+      field.setAttribute("aria-activedescendant", item.id)
+      item.scrollIntoView({block: "nearest"})
+    } else field.removeAttribute("aria-activedescendant")
+  }
+  function open(text = "") {
+    list.hidden = false
+    field.setAttribute("aria-expanded", "true")
+    for (const item of items) item.hidden = !matches(item.textContent, text)
+    list.querySelector("[role=status]").hidden = items.some(el => !el.hidden)
+    highlight(text ? available()[0] : selected() ?? available()[0])
+  }
+  function close() {
+    if (!command) {
+      list.hidden = true
+      field.setAttribute("aria-expanded", "false")
+      if (query) field.value = selected()?.textContent ?? ""
+    }
+    highlight(null)
+  }
+  function choose(item) {
+    if (!available().includes(item)) return
+    if (command) {
+      field.value = ""
+      open()
+    } else {
+      items.forEach(el => el.setAttribute("aria-selected", el === item))
+      value.value = item.dataset.value
+      if (!query) field.querySelector("span").textContent = item.textContent
+      close()
+    }
+    emit(root, item.dataset.value)
+  }
+  field.addEventListener("click", () => {
+    if (query) {
+      if (list.hidden) { field.select(); open() }
+    } else if (list.hidden) open()
+    else close()
+  })
+  field.addEventListener("input", () => open(field.value))
+  field.addEventListener("blur", close)
+  field.addEventListener("keydown", e => {
+    if (e.isComposing) return
+    if (e.key === "Escape" && !list.hidden && (!command || field.value)) {
+      e.preventDefault()
+      if (command) { field.value = ""; open() }
+      else close()
+    }
+    if (e.key === "Enter" && !list.hidden) {
+      e.preventDefault()
+      choose(items.find(el => el.hasAttribute("data-active")) ?? available()[0])
+    }
+    if (!["ArrowUp","ArrowDown","Home","End"].includes(e.key)) return
+    if (query && ["Home","End"].includes(e.key)) return
+    e.preventDefault()
+    if (list.hidden) { open(); return }
+    const choices = available()
+    const index = choices.findIndex(el => el.hasAttribute("data-active"))
+    highlight(choices[index < 0 ? 0 : step(commands[e.key], index, choices.length, 0)])
+  })
+  list.addEventListener("mousedown", e => e.preventDefault())
+  list.addEventListener("click", e => choose(e.target.closest("[role=option]")))
+}
+
+const initialized = new WeakSet()
+export function mount(root = document) {
+  for (const el of root.querySelectorAll("[data-bs-picker]")) {
+    if (initialized.has(el)) continue
+    picker(el)
+    initialized.add(el)
+  }
+}
+mount()
+
+const timers = new WeakMap()
+export function showToast(id, duration = 3500) {
+  const toast = document.getElementById(id)
+  if (!toast.matches(":popover-open")) toast.showPopover()
+  clearTimeout(timers.get(toast))
+  timers.set(toast, setTimeout(() => toast.hidePopover(), duration))
+}
+document.addEventListener("click", e => {
+  const trigger = e.target.closest("[data-bs-toast]")
+  if (trigger) showToast(trigger.dataset.bsToast)
+})
