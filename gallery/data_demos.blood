@@ -114,16 +114,37 @@ priv fn period_picker() -> html.Html {
     html"<div data-emit=\"dd-period\">$picker</div>"
 }
 
+priv fn transactions(id: str, rows: [Invoice]) -> html.Html {
+    let latest: Vec<html.Html> = []
+    for i in 0..std.num.min(4, rows.len()) {
+        let row = rows[rows.len() - i - 1].clone()
+        let face = bloodshad.avatar(row.client, row.initials)
+        let status = if row.paid { "Paid" } else { "Pending" }
+        let trigger = html"""
+            <span aria-hidden="true">$face</span>
+            <span class="dd-name">${row.client}<small>$status</small></span>
+            <b>USD ${row.amount}</b>${bloodshad.icon("arrow-up-right")}
+            """
+        let entries: Vec<html.Html> = []
+        for n in 0..rows.len() {
+            let item = rows[rows.len() - n - 1].clone()
+            if item.client != row.client { continue }
+            let payment = if item.paid { "Paid" } else { "Pending" }
+            entries.push(bloodshad.item(item.day, payment, html"<b>USD ${item.amount}</b>"))
+        }
+        let modal = bloodshad.Modal {
+            id: "$id-invoice-$i", title: row.client.clone(),
+            description: "Invoice history for the selected period"
+        }
+        let dialog = bloodshad.dialog(trigger, modal, html.Html.concat(entries))
+        latest.push(html"<div class=\"dd-customer\">$dialog</div>")
+    }
+    html.Html.concat(latest)
+}
+
 priv fn report(id: str, rows: Vec<Invoice>, mode: str = "area") -> html.Html {
     if rows.is_empty() {
         return bloodshad.empty("No matching invoices", "Choose dates between January and June 2026.", html.Html.empty())
-    }
-    let latest: Vec<html.Html> = []
-    for i in 0..std.num.min(4,rows.len()) {
-        let row = rows[rows.len() - i - 1].clone()
-        let face = bloodshad.avatar(row.client,row.initials)
-        let info = bloodshad.item(row.client,if row.paid { "Paid" } else { "Pending" },html"<b>USD ${row.amount}</b>")
-        latest.push(html"<div class=\"dd-customer\">$face$info</div>")
     }
     let picker = bloodshad.select(bloodshad.Picker {
         id: "$id-chart", label: "Chart type", placeholder: "Chart", selected: mode.clone(),
@@ -139,11 +160,12 @@ priv fn report(id: str, rows: Vec<Invoice>, mode: str = "area") -> html.Html {
         """
     let graph = bloodshad.card("Revenue","Payments received in USD",content)
     let state = Report { rows: rows.clone(), mode: mode.clone() }
-    let transactions = bloodshad.card("Recent transactions","Latest invoice activity",html.Html.concat(latest))
+    let activity = html"<div class=\"dd-activity\">${transactions(id,rows)}</div>"
+    let recent = bloodshad.card("Recent transactions","Select a customer to view invoice history",activity)
     html"""
         <div class="dd-overview" id="$id-overview" data-bs-root data-state="${std.json.encode(state)}">
           <div class="dd-stats" aria-live="polite">${statistics(rows)}</div>
-          <div class="dd-charts">$graph$transactions</div>
+          <div class="dd-charts">$graph$recent</div>
         </div>
         """
 }
@@ -380,6 +402,7 @@ pub fn data_demo_event(e: bloodshad.Event, mut out: bloodshad.Effects) {
             if e.action == "dd-period" {
                 state.rows = if e.value == "quarter" { invoices("2026-04-01") } else { invoices() }
                 out.render(">.dd-stats",statistics(state.rows))
+                out.render(">.dd-activity",transactions("home",state.rows))
             } else {
                 state.mode = e.value.clone()
                 if e.root == "report-overview" { out.attr("#dd-date","data-state",state.mode) }
