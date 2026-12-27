@@ -60,6 +60,9 @@ priv fn table_results(d: DataTable) -> html.Html {
         let attrs = html.Attrs.new().flag("checked",d.selected.contains(row))
         body.push(html"<tr><td><input type=\"checkbox\" data-change=\"row\" data-arg=\"$row\" aria-label=\"Select row ${row + 1}\" $attrs></td>${html.Html.concat(cells)}</tr>")
     }
+    if rows.is_empty() {
+        body.push(html"<tr><td colspan=\"${head.len()+1}\">No matching rows</td></tr>")
+    }
     let prev = html.Attrs.new().flag("disabled",page == 0)
     let next = html.Attrs.new().flag("disabled",page == last)
     let remove = button(html"Remove (${d.selected.len()})",Button { size: .Sm, variant: .Outline, disabled: d.selected.is_empty(), attrs: html.Attrs.new().set("data-click","bulk") })
@@ -82,7 +85,7 @@ pub fn data_table(id: str, data: DataTable) -> html.Html {
         cols.push(html"<label><input type=\"checkbox\" data-change=\"column\" data-arg=\"$i\" $attrs>${data.headers[i]}</label>")
     }
     let search = input("$id-search",Input { kind: .Search, placeholder: "Filter rows…", value: data.query.clone(), attrs: html.Attrs.new().set("aria-label","Filter ${data.title}").set("data-input","query") })
-    let columns = popover("$id-cols",html"Columns",html"<div class=\"bs-stack\">${html.Html.concat(cols)}</div>")
+    let columns = if cols.is_empty() { html.Html.empty() } else { popover("$id-cols",html"Columns",html"<div class=\"bs-stack\">${html.Html.concat(cols)}</div>") }
     html"""
         <div data-slot="data-table" id="$id" data-bs-root data-state="${std.json.encode(data)}">
           <div class="bs-row">$search$columns</div>
@@ -130,11 +133,11 @@ pub fn table_event(e: Event, mut out: Effects) {
         },
         "back" => {
             if d.page > 0 { d.page -= 1 }
-            restore = ">[data-click=back]:enabled"
+            restore = ">[data-click=back]:enabled,[data-click=back]:disabled + [data-click=forward]"
         },
         "forward" => {
-            d.page += 1
-            restore = ">[data-click=forward]:enabled"
+            d.page = std.u64.saturating_add(d.page,1)
+            restore = ">[data-click=forward]:enabled,[data-click=back]:has(+ [data-click=forward]:disabled)"
         },
         _ => return,
     }

@@ -1,0 +1,107 @@
+namespace bloodshad
+
+/// Single-line rows with a fixed height in CSS pixels. Overscan adds rows at each edge.
+@derive(std.Json)
+pub struct VirtualList {
+    pub rows: Vec<str>
+    pub visible: u64 = 5
+    pub row_height: u64 = 36
+    pub overscan: u64 = 2
+}
+
+priv fn row_size(list: VirtualList) -> u64 { std.num.clamp(list.row_height, 24, 200) }
+priv fn viewport(list: VirtualList) -> u64 { std.num.clamp(list.visible, 1, 100) }
+
+priv fn virtual_rows(list: VirtualList, first: u64) -> html.Html {
+    let extra = std.num.min(20, list.overscan)
+    let start = std.u64.saturating_sub(first, extra)
+    let end = std.num.min(list.rows.len(), first + viewport(list) + extra + 1)
+    let offset = (start * row_size(list)).to_f32()
+    let height = (list.rows.len() * row_size(list)).to_f32()
+    let attrs = html.Attrs.new().css_var("--bs-offset",html.Css.Value.px(offset)).css_var("--bs-track",html.Css.Value.px(height))
+    let items: Vec<html.Html> = []
+    for i in start..end {
+        items.push(html"<div role=\"listitem\" aria-posinset=\"${i+1}\" aria-setsize=\"${list.rows.len()}\" title=\"${list.rows[i]}\">${list.rows[i]}</div>")
+    }
+    html"<div role=\"list\" $attrs>${html.Html.concat(items)}</div>"
+}
+
+priv fn virtual_shell(id: str, title: str, list: VirtualList, messages: bool) -> html.Html {
+    let size = row_size(list)
+    let attrs = html.Attrs.new().css_var("--bs-row-height",html.Css.Value.px(size.to_f32())).css_var("--bs-window",html.Css.Value.px((size * viewport(list)).to_f32()))
+    let slot = if messages { "message-scroller" } else { "virtual-scroll" }
+    let controls = if messages {
+        let text = input("$id-message", Input { required: true, placeholder: "Local message", attrs: html.Attrs.new().set("aria-label","New message").set("maxlength","280") })
+        let latest = button(html"Latest",Button { variant: .Outline, size: .Sm, attrs: html.Attrs.new().set("data-click","latest").set("aria-controls","$id-window") })
+        let add = button(html"Add",Button { submit: true, size: .Sm })
+        html"<form data-submit=\"message\" method=\"post\" class=\"bs-row\">$text$add$latest</form><span class=\"bs-announcement\" role=\"status\"></span>"
+    } else { html.Html.empty() }
+    html"""
+        <div id="$id" data-bs-root data-slot="$slot" data-state="${std.json.encode(list)}" $attrs>
+          <div id="$id-window" data-scroll="virtual" role="region" aria-label="$title" tabindex="0">${virtual_rows(list,0)}</div>
+          $controls
+        </div>
+        """
+}
+
+pub fn virtual_scroll(id: str, title: str, list: VirtualList) -> html.Html {
+    virtual_shell(id,title,list,false)
+}
+
+/// A local, append-only message history. New entries follow the end of the list.
+pub fn message_scroller(id: str, title: str, list: VirtualList) -> html.Html {
+    virtual_shell(id,title,list,true)
+}
+
+pub fn virtual_event(e: Event, mut out: Effects) {
+    let messages = e.slot == "message-scroller"
+    if !messages && e.slot != "virtual-scroll" { return }
+    if messages && e.action == "latest" {
+        out.send("scroll-end",">[data-scroll]")
+        out.send("focus",">[data-scroll]","","still")
+        return
+    }
+    let add = messages && e.action == "message"
+    if add { out.send("prevent") }
+    if !add && e.action != "virtual" { return }
+    let .Ok(list) = try std.json.decode<VirtualList>(e.state) else { return }
+    if add {
+        if e.fields.is_empty() { return }
+        let message = e.fields[0].value.trim()
+        if message.is_empty() { return }
+        list.rows.push(message.clone())
+        out.attr("@root","data-state",std.json.encode(list))
+        out.render(">[data-scroll]",virtual_rows(list,std.u64.saturating_sub(list.rows.len(),viewport(list))))
+        out.send("scroll-end",">[data-scroll]")
+        out.send("value",">input","")
+        out.send("focus",">input","","still")
+        out.send("text",">[role=status]",message)
+        out.send("emit","@root",message)
+    } else {
+        let position = std.num.parse_f64(e.value) ?? 0.0
+        // Native overscroll can report fractional or negative offsets.
+        let top = std.num.clamp(position,0.0,(list.rows.len()*row_size(list)).to_f64())
+        let first = top.to_u64() / row_size(list)
+        out.render(">[data-scroll]",virtual_rows(list,first))
+    }
+}
+
+test "windowed scroll clips indices and escapes text" {
+    let list = VirtualList { rows: ["one","two","three","<x>","five","six"], visible: 2, overscan: 0 }
+    let window = virtual_rows(list,3)
+    assert window.as_str().contains("&lt;x&gt;")
+    assert window.as_str().contains("aria-posinset=\"6\"")
+    assert !window.as_str().contains(">three<")
+    let out = Effects {}
+    virtual_event(Event { action: "virtual", slot: "virtual-scroll", state: std.json.encode(list), value: "108.6" },mut out)
+    assert out.list[0].value == window.as_str()
+}
+
+test "message updates keep user text as data" {
+    let list = VirtualList { rows: [] }
+    let out = Effects {}
+    virtual_event(Event { action: "message", slot: "message-scroller", state: std.json.encode(list), fields: [Node { value: " <script> " }] },mut out)
+    assert out.list[0].op == "prevent"
+    assert out.list[2].value.contains("&lt;script&gt;")
+    assert out.list[3].op == "scroll-end"
+}
